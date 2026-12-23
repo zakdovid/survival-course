@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survival skills course</title>
+<meta name="claude:search" content="A phone-friendly survival skills course in the style of a language-learning app. Short lessons on a winding path, each with plain explanations, answers to likely follow-up questions and a quick quiz. Tracks XP, a daily streak and finished lessons, plus a separate queue of full-length videos for when there is more time.">
+<meta name="theme-color" content="#1f3d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Survival">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ec,#0f1a13);--card:light-dark(#fff,#18271d);--ink:light-dark(#14231a,#eef2e8);--mute:light-dark(#5d6b60,#9fb0a2);
+--pine:#1f3d2b;--moss:light-dark(#2f7a4a,#5fbf82);--blaze:#ff6a13;--blaze2:#d65200;--line:light-dark(#dcd8c8,#2a3d30);--lock:light-dark(#d9d6cc,#2b3a30);--good:light-dark(#2f9e57,#55c97f);--bad:light-dark(#d93a2b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
+a{color:var(--moss)}
+header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:14px;max-width:640px;margin:auto}
+.top h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1}
+.stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px}
+.stat svg{width:22px;height:22px}
+nav{display:flex;max-width:640px;margin:8px auto 0}
+nav button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#cfe0d3;font-weight:800;padding:10px 4px;min-height:44px}
+nav button[aria-selected=true]{color:#fff;border-color:var(--blaze)}
+main{max-width:640px;margin:auto;padding:0 16px 60px}
+.hero{margin:0 -16px;position:relative}
+.hero svg{display:block;width:100%;height:auto}
+.hero p{position:absolute;left:16px;bottom:14px;right:16px;margin:0;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 3px #0008}
+.bar{height:12px;border-radius:99px;background:var(--lock);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blaze);border-radius:99px;transition:width .4s}
+.unit{margin:26px 0 6px;padding:16px;border-radius:18px;background:var(--moss);color:#fff}
+.unit.off{background:var(--lock);color:var(--mute)}
+.unit h2{margin:0;font-size:22px;line-height:1.15;font-weight:900}
+.unit p{margin:4px 0 0;font-size:15px;opacity:.95}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}
+.node{width:76px;height:70px;border-radius:50%;border:0;background:var(--lock);box-shadow:0 7px 0 light-dark(#bdb9ab,#1d2a22);display:grid;place-items:center;position:relative}
+.node svg{width:34px;height:34px}
+.node.done{background:var(--moss);box-shadow:0 7px 0 light-dark(#1f5a35,#2f7a4a)}
+.node.now{background:var(--blaze);box-shadow:0 7px 0 var(--blaze2)}
+.node.now::after{content:"Start";position:absolute;top:-34px;background:var(--card);color:var(--blaze2);border:2px solid var(--line);border-radius:10px;padding:2px 10px;font-weight:900;font-size:14px;white-space:nowrap}
+.node:active{transform:translateY(4px);box-shadow:none}
+.node:disabled{cursor:default}
+.lab{font-size:14px;font-weight:700;color:var(--mute);text-align:center;margin-top:-6px;max-width:220px}
+.vq{display:grid;gap:12px;padding:18px 0}
+.vq .item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.vq h3{margin:0;font-size:17px;line-height:1.25}
+.vq small{color:var(--mute);font-size:14px;grid-column:1}
+.vq a.go{grid-column:1;font-weight:800}
+.vq .tick{grid-row:1/4;grid-column:2;width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:none;display:grid;place-items:center}
+.vq .tick.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.note{color:var(--mute);font-size:14px;margin:4px 0 0}
+/* lesson */
+#lesson{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
+#lesson.open{display:flex}
+.lhead{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;max-width:640px;width:100%;margin:auto auto 0}
+.lhead .bar{flex:1}
+.x{background:none;border:0;width:44px;height:44px;font-size:28px;line-height:1;color:var(--mute)}
+.lbody{flex:1;overflow-y:auto;padding:12px 16px 20px;max-width:640px;width:100%;margin:0 auto}
+.kick{color:var(--moss);font-weight:900;font-size:15px;margin:0}
+.lbody h2{font-size:30px;line-height:1.08;margin:4px 0 12px;font-weight:900}
+.lbody p{margin:0 0 12px}
+.ask{margin:16px 0 0;display:grid;gap:8px}
+.ask h4{margin:0;font-size:15px;color:var(--mute)}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 14px}
+summary{font-weight:800;padding:12px 0;min-height:44px;cursor:pointer}
+details p{margin:0 0 12px}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:14px;font-weight:700;min-height:52px}
+.opt.sel{border-color:var(--blaze);background:light-dark(#fff1e8,#3a2414)}
+.opt.ok{border-color:var(--good);background:light-dark(#e6f6ea,#163222)}
+.opt.no{border-color:var(--bad);background:light-dark(#fdeceb,#3a1a17)}
+.lfoot{border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.lfoot.ok{background:light-dark(#d7f2de,#173a25);border-color:transparent}
+.lfoot.no{background:light-dark(#fde1de,#3d1c18);border-color:transparent}
+.fb{max-width:640px;margin:0 auto 10px;font-weight:800}
+.fb span{display:block;font-weight:600;font-size:15px}
+.go{display:block}
+.btn{display:block;width:100%;max-width:640px;margin:auto;border:0;border-radius:16px;padding:14px;font-weight:900;font-size:18px;background:var(--blaze);color:#fff;box-shadow:0 5px 0 var(--blaze2);min-height:52px}
+.btn:disabled{background:var(--lock);color:var(--mute);box-shadow:none}
+.lfoot.ok .btn{background:var(--good);box-shadow:0 5px 0 light-dark(#1f6e3c,#2f7a4a)}
+.lfoot.no .btn{background:var(--bad);box-shadow:0 5px 0 light-dark(#9c2318,#b9473b)}
+.win{text-align:center;padding-top:30px}
+.win svg{width:150px;height:150px}
+.win .big{font-size:44px;font-weight:900;color:var(--blaze);margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Survival skills</h1>
+    <span class="stat" title="Day streak"><svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.8 1 2.8 2 3.2C11 8.6 11.3 5 12 2z"/><path fill="#ffd166" d="M12 12c.6 1.6 2.3 2.2 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.3.8-2 1.4-2.6.1.6.4 1 .9 1.1-.2-1-.2-1.8 0-2.7z"/></svg><span id="streak">0</span></span>
+    <span class="stat" title="XP"><svg viewBox="0 0 24 24"><path fill="#ffd166" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="xp">0</span></span>
+  </div>
+  <nav role="tablist">
+    <button id="t-path" role="tab" aria-selected="true">Lessons</button>
+    <button id="t-vids" role="tab" aria-selected="false">Full videos</button>
+  </nav>
+</header>
+<main>
+  <section id="v-path">
+    <div class="hero">
+      <svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b267"/><stop offset="1" stop-color="#fde4b8"/></linearGradient></defs>
+        <rect width="640" height="220" fill="url(#sky)"/>
+        <circle cx="470" cy="120" r="46" fill="#fff3d6"/>
+        <path d="M0 150 L90 80 L170 140 L260 60 L360 135 L450 85 L560 140 L640 100 V220 H0Z" fill="#8aa889"/>
+        <path d="M0 175 L70 130 L150 170 L240 115 L330 168 L430 122 L520 170 L640 135 V220 H0Z" fill="#4f7a5a"/>
+        <g fill="#1f3d2b">
+          <path d="M40 220 L62 150 L84 220Z"/><path d="M80 220 L108 135 L136 220Z"/><path d="M520 220 L548 140 L576 220Z"/><path d="M570 220 L596 155 L622 220Z"/><path d="M600 220 L626 130 L652 220Z"/>
+        </g>
+        <path d="M0 220 V196 Q320 176 640 196 V220Z" fill="#2c4a35"/>
+        <g transform="translate(300 152)"><path d="M0 44 L40 0 L80 44Z" fill="#ff6a13"/><path d="M40 0 L80 44 H58 L40 14Z" fill="#d65200"/><path d="M34 44 L40 26 L46 44Z" fill="#2c1a10"/></g>
+        <g transform="translate(400 182)"><path d="M0 14 L10 0 L20 14Z" fill="#ffb347"/><path d="M5 14 L10 5 L15 14Z" fill="#fff1a8"/><rect x="-4" y="13" width="28" height="4" rx="2" fill="#5a3a22"/></g>
+      </svg>
+      <p id="sum">0 of 46 lessons · Module 1</p>
+    </div>
+    <div class="bar" style="margin-top:12px"><i id="pbar" style="width:0"></i></div>
+    <div id="units"></div>
+  </section>
+  <section id="v-vids" hidden>
+    <p class="note" style="margin-top:18px">For when you have time for a whole video. These need internet. Tap the circle when you've watched one.</p>
+    <div class="vq" id="vq"></div>
+  </section>
+</main>
+
+<div id="lesson" role="dialog" aria-modal="true" aria-label="Lesson">
+  <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><div class="bar"><i id="lbar" style="width:0"></i></div></div>
+  <div class="lbody" id="lbody"></div>
+  <div class="lfoot" id="lfoot"><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
+</div>
+
+<script>
+{
+const U = [
+{t:"Survival priorities",g:"Know what kills people outdoors and what to do first.",L:[
+ {t:"The rule of 3s",c:[
+  {h:"What kills you, in order",b:["Survival experts use a rough rule to decide what to deal with first. You can live about <b>3 minutes</b> without air (or with heavy bleeding), <b>3 hours</b> exposed in harsh weather, <b>3 days</b> without water and <b>3 weeks</b> without food.","So the order is: breathing and bleeding, then shelter and body heat, then water, and food comes last. Movies show people hunting on day one. Real survivors spend day one staying warm and dry."],
+   q:[["Is it really exactly 3 hours?","No. The numbers are a memory aid, not a timer. In mild, dry weather you can go much longer than 3 hours without shelter. In wind, rain and near-freezing temperatures, people can get dangerously cold in less."],["Why is shelter ahead of water?","Losing body heat (hypothermia) or overheating can kill in hours. Dehydration takes days. You fix the faster killer first."],["What does 'shelter' include?","Anything that keeps your body temperature normal: the clothes you're wearing, a jacket, a tarp, a pile of leaves to lie on, or a fire. Clothing is your first shelter."]]},
+  {h:"Food is last",b:["Most people lost in the woods in the US are found within a day or two, long before hunger is a real danger. Hunting and foraging burn energy and time, and a wrong plant can make you sick.","Water matters more: in heat or with hard effort you lose it fast, and dehydration makes you tired, confused and cold."],
+   q:[["So should I never eat?","Eat what you carried. Just don't spend your energy searching for food early on. Shelter, signaling and water come first."]]}],
+  Q:[{q:"You're lost on a cold, rainy afternoon. What do you deal with first?",o:["Finding food","Getting warm and dry","Finding a stream"],a:1,w:"Cold and wet can kill in hours, so shelter and body heat come before water and food."},
+     {q:"About how long can a person go without water?",o:["3 hours","3 days","3 weeks"],a:1,w:"Roughly 3 days, less in heat or with hard effort."},
+     {q:"Why do most survival experts say food is the lowest priority?",o:["Most people are found well before hunger becomes dangerous","Wild food is always poisonous","You can't digest food when stressed"],a:0,w:"Most rescues happen within days, and people can go weeks without food."}]},
+ {t:"STOP when you're lost",c:[
+  {h:"S-T-O-P",b:["The moment you realize you're lost, the most dangerous thing you can do is keep walking fast. Panic makes people rush, take shortcuts and get more lost.","Use STOP: <b>Stop</b> where you are. <b>Think</b> about how you got here. <b>Observe</b> the area, the weather, the time and what you're carrying. <b>Plan</b> your next steps before you move."],
+   q:[["What if I feel panic anyway?","That's normal. Sit down, drink some water and take slow breaths. Do one small useful task, like checking what's in your bag. Action you choose calms you down; running doesn't."],["How long should I stop for?","Long enough to calm down and make a plan, often 10 to 15 minutes. There's no rush unless you're in immediate danger."]]},
+  {h:"Usually, stay put",b:["If someone knows your route and when you're due back, search teams will start there. Staying in one place makes you much easier to find. People who keep wandering often move away from the search area.","Move only if your spot isn't safe (rising water, rockfall, no protection from weather), if you know for sure the way back, or if nobody will be looking for you."],
+   q:[["Isn't it better to try to walk out?","Usually not, if people know where you went. Moving burns energy, risks injury and makes you a moving target. Rescuers find people who stay put faster."],["What if nobody knows where I am?","Then walking out may be your best option. Pick a clear goal, like going back to a trail or road you know, and mark your path so you can retrace it."]]}],
+  Q:[{q:"What does the O in STOP stand for?",o:["Orient","Observe","Organize"],a:1,w:"Stop, Think, Observe, Plan."},
+     {q:"Your family knows your trail and return time. You're lost but safe. What's usually best?",o:["Stay where you are and make yourself easy to find","Walk until you find a road","Climb the nearest ridge right away"],a:0,w:"Searchers start with your planned route, so staying put gets you found faster."},
+     {q:"Which is a good reason to move?",o:["You're bored","Your spot is flooding","It's getting dark"],a:1,w:"Move if staying is unsafe. Darkness is a reason to stay and prepare, not to rush."}]},
+ {t:"Tell someone, carry the essentials",c:[
+  {h:"The trip plan",b:["Before any hike, tell one person: where you're going, your route, when you'll be back, and when they should call for help if they haven't heard from you. Write it down or text it.","That one message is the reason most lost hikers get found quickly."],
+   q:[["Who do I call if someone is overdue?","911. They'll connect to the local sheriff or park rangers, who run search and rescue in most of the US."],["How late is 'too late'?","Pick a clear time with a little cushion, like 'If I haven't texted by 8 PM, call 911.' A clear rule means nobody hesitates."]]},
+  {h:"The Ten Essentials",b:["Hikers carry a short list of items that solve most emergencies: <b>navigation</b> (map, compass, phone), <b>headlamp</b>, <b>sun protection</b>, <b>first aid kit</b>, <b>knife</b>, <b>fire starter</b>, <b>emergency shelter</b> (a space blanket or bivy), <b>extra food</b>, <b>extra water</b> and <b>extra clothes</b>.","Most of it fits in a small bag and weighs a couple of pounds."],
+   q:[["Isn't my phone enough for navigation?","Phones work well until the battery dies or there's no signal. Download offline maps before you go, carry a small battery pack, and keep a paper map as backup."],["What's an emergency shelter?","A light sheet or bag that keeps wind and rain off you, like a foil space blanket or emergency bivy. It costs a few dollars and can be the difference on a cold night."]]}],
+  Q:[{q:"Which is NOT part of a good trip plan?",o:["Your route","When to call for help","Your favorite snack"],a:2,w:"Route, return time and a clear 'call for help' time are what matter."},
+     {q:"Why bring a paper map if you have your phone?",o:["Phones can die or lose signal","Paper maps are more accurate","Rangers require it"],a:0,w:"A paper map never runs out of battery."},
+     {q:"Which item from the Ten Essentials helps you spend an unplanned night out?",o:["Sunglasses","Emergency shelter","Trekking poles"],a:1,w:"An emergency shelter like a bivy keeps wind and rain off you."}]},
+ {t:"Get found: signaling",c:[
+  {h:"Threes mean help",b:["Three of anything is the universal distress signal: <b>3 whistle blasts</b>, 3 fires in a triangle, 3 flashes of light. Repeat, then pause and listen.","A whistle carries much farther than your voice and doesn't wear out your throat. Clip one to your bag."],
+   q:[["Why not just yell?","Your voice gives out fast and doesn't carry far in wind or forest. A whistle is louder, sharper and easier to keep up for hours."],["What's a signal mirror?","A small mirror you aim at a plane or distant person to flash sunlight at them. The flash can be seen for miles on a sunny day. A phone screen or anything shiny works in a pinch."]]},
+  {h:"Be seen from above",b:["Rescuers in helicopters look for things that don't belong in nature: bright colors, straight lines and movement. Spread out a bright jacket or space blanket in an open area.","Large ground signals also work. A big <b>V</b> means 'I need help', and a big <b>X</b> means 'I need medical help'. Make them several yards long with rocks, logs or by stamping snow."],
+   q:[["What about my phone with no signal?","Try texting 911: a text sometimes gets through when a call can't. Many newer phones can also send an SOS by satellite. Keep the phone off between tries to save battery."],["What's a PLB?","A personal locator beacon: a small device that sends your location to rescuers by satellite when you press a button. It works anywhere with a view of the sky and has no subscription."]]}],
+  Q:[{q:"What's the distress signal with a whistle?",o:["1 long blast","3 blasts","5 short blasts"],a:1,w:"Three of anything means help."},
+     {q:"A helicopter is searching. What helps most?",o:["Hiding under trees","Spreading something bright in an open area","Staying quiet"],a:1,w:"Bright colors and straight lines stand out from above."},
+     {q:"What does a big X on the ground tell rescuers?",o:["I've left this spot","I need medical help","All is well"],a:1,w:"V means 'need help'; X means 'need medical help'."}]},
+ {t:"The survival mindset",c:[
+  {h:"Your head is your first tool",b:["Studies of real survival stories, like those in Laurence Gonzales's <i>Deep Survival</i>, keep finding the same thing: gear and fitness matter less than attitude. The people who make it accept what has happened quickly and get to work.","People who die often refuse to believe they're lost and keep pushing on with the old plan."],
+   q:[["What does 'accept the situation' look like?","Saying out loud, 'I'm lost and I'll be out here tonight,' then switching to what you can do now: shelter, signal, water. Denial wastes daylight."],["Can I actually train this?","Yes. Practice skills until they're automatic, so you can do them under stress. Also picture scenarios ahead of time, like 'what would I do if I got lost on this trail?'"]]},
+  {h:"Small tasks, small wins",b:["Big problems feel hopeless, so break them up. 'Get rescued' is overwhelming. 'Gather an armful of dry leaves' is something you can do in 10 minutes.","Each finished task gives you a little confidence, and confidence keeps you thinking clearly. Many survivors also mention humor and thinking about the people waiting for them at home."],
+   q:[["What if I'm alone and scared at night?","Keep your hands busy with small jobs, talk to yourself calmly and plan tomorrow's tasks. Nights feel longest; most people are found in daylight."]]}],
+  Q:[{q:"According to survival research, what matters most?",o:["Expensive gear","Attitude and accepting the situation","Being very fit"],a:1,w:"Mindset keeps coming up as the deciding factor."},
+     {q:"How do you handle an overwhelming situation?",o:["Wait for it to pass","Break it into small tasks","Focus on the worst case"],a:1,w:"Small tasks create small wins and keep you thinking clearly."},
+     {q:"What's a common mistake people who don't survive make?",o:["Stopping to rest","Denying they're lost and pushing on","Building a shelter too early"],a:1,w:"Denial keeps people on a bad plan."}]}
+]},
+{t:"Shelter and staying warm",g:"Stay warm and dry, the skill that saves the most lives.",L:[
+ {t:"How your body loses heat",c:[
+  {h:"Five ways heat escapes",b:["<b>Conduction</b>: touching something colder, especially the ground. <b>Convection</b>: wind carrying heat away. <b>Radiation</b>: heat leaving your body into the cold air around you. <b>Evaporation</b>: sweat and wet clothes drying off you. <b>Breathing</b>: you exhale warm, moist air.","Every survival shelter is just a way to block these five."],
+   q:[["Which one is the worst?","When you're lying down, conduction to the ground is often the biggest. Wet clothes in wind come close, because water pulls heat away about 25 times faster than air."],["Why do I get cold when I stop hiking?","You were making lots of heat while moving and probably sweating. When you stop, your body makes less heat, and the sweat keeps cooling you. Add a layer as soon as you stop."]]},
+  {h:"Insulate from the ground",b:["Lying on bare ground pulls heat out all night. Put a thick layer between you and the earth: dry leaves, pine needles, branches, your backpack or a foam pad.","Aim for a bed at least as thick as your forearm is long once you squash it. More is better."],
+   q:[["Isn't a roof more important than a bed?","In dry weather the bed matters more. In rain you need both. Many people build a roof and then lose heat all night to the ground."]]}],
+  Q:[{q:"Sitting on cold rock steals heat by...",o:["Convection","Conduction","Radiation"],a:1,w:"Conduction is heat lost by touching something colder."},
+     {q:"Why are wet clothes so dangerous?",o:["Water pulls heat away much faster than air","They're heavy","They tear easily"],a:0,w:"Water conducts heat away far faster than air."},
+     {q:"For a night out, what's often more important than a roof?",o:["A thick bed off the ground","A tall shelter","A view"],a:0,w:"Ground insulation stops the biggest heat loss when lying down."}]},
+ {t:"Cotton kills: dressing in layers",c:[
+  {h:"Why cotton is a bad idea",b:["Cotton soaks up water and holds it against your skin. Wet cotton stops insulating and keeps cooling you. That's why outdoor people say 'cotton kills'.","Wool and synthetic fabrics like polyester and fleece keep some warmth even when damp, and dry much faster."],
+   q:[["Are jeans really that bad?","For a summer stroll, they're fine. In cold or rain, wet jeans are heavy, take hours to dry and make you colder. Avoid them for cold-weather hikes."],["Is merino wool worth it?","It's warm when damp, doesn't smell much, and is comfortable against skin. Synthetic is cheaper and dries faster. Both are fine."]]},
+  {h:"Three layers",b:["<b>Base layer</b> against your skin moves sweat away (wool or synthetic). <b>Mid layer</b> traps warm air (fleece or a puffy jacket). <b>Shell</b> blocks wind and rain.","Adjust all day: take a layer off before you start sweating, and put one on as soon as you stop. Staying dry from the inside matters as much as from the outside."],
+   q:[["Why take layers off when it's cold?","Sweat soaks your clothes, and when you stop moving the wet layers make you freezing. It's better to feel a little cool while hiking."],["What about hats and gloves?","They make a big difference because your head and hands lose heat fast and are hard to keep warm. They're small and easy to pack."]]}],
+  Q:[{q:"Which base layer is the worst choice for a cold, wet hike?",o:["Merino wool","Polyester","Cotton"],a:2,w:"Cotton holds water and stops insulating when wet."},
+     {q:"What does the shell layer do?",o:["Wicks sweat","Blocks wind and rain","Adds the most warmth"],a:1,w:"The shell is your wind and rain barrier."},
+     {q:"You're climbing a steep hill in the cold and starting to sweat. What should you do?",o:["Take off a layer","Add a layer","Speed up"],a:0,w:"Shed a layer before you sweat so your clothes stay dry."}]},
+ {t:"Spotting hypothermia",c:[
+  {h:"The 'umbles'",b:["Hypothermia means your core body temperature has dropped too low. It can happen well above freezing, especially in wind and rain.","Watch for the <b>umbles</b>: someone <b>stumbles</b>, <b>mumbles</b>, <b>fumbles</b> with zippers and <b>grumbles</b>. Strong shivering is an early sign. If shivering stops while the person is still cold and confused, it's getting serious."],
+   q:[["Can you get hypothermia in summer?","Yes. A soaked hiker in wind at 50°F (10°C) can become hypothermic. Many cases happen in cool, wet weather rather than deep cold."],["Why is confusion so dangerous?","People with hypothermia stop making good decisions and often don't realize they're in trouble. That's why you watch your partner and they watch you."]]},
+  {h:"What to do",b:["Stop heat loss right away: get out of wind and rain, replace wet clothes with dry ones, and put insulation under and around the person. Wrap them in sleeping bags or a tarp like a burrito.","If they're awake and can swallow, give warm, sweet drinks and food so their body has fuel to make heat. Handle someone who's severely cold gently, and get help."],
+   q:[["Should I rub their arms and legs?","No. Rubbing doesn't help much and can be harmful in severe cases. Insulate and add gentle heat, like warm water bottles near the chest and armpits."],["Why sweet drinks?","Sugar is quick fuel, and shivering burns lots of energy. Warmth from the drink helps a little, but the calories matter more."]]}],
+  Q:[{q:"Which is a sign of hypothermia?",o:["Stumbling and slurred speech","Sweating heavily","Feeling hungry"],a:0,w:"The umbles: stumbles, mumbles, fumbles, grumbles."},
+     {q:"A cold, confused hiker has stopped shivering. This means...",o:["They're warming up","It may be getting worse","They're fine"],a:1,w:"Shivering stopping while still cold and confused is a sign of serious hypothermia."},
+     {q:"What's the first step in treating hypothermia?",o:["Rubbing their limbs","Stopping further heat loss","Giving them alcohol"],a:1,w:"Get them out of wind and wet and insulate them first. Never give alcohol."}]},
+ {t:"Picking a shelter spot",c:[
+  {h:"Location first",b:["A good spot does half the work. Look for somewhere dry, out of the wind and close to building materials like dead leaves and branches.","Avoid valley bottoms on cold nights, because cold air sinks and collects there. Halfway up a slope is often warmer."],
+   q:[["How close should I be to water?","Close enough to fetch it, but not right beside it. Ground by streams is damp and colder, and water can rise."],["Should I shelter under a big tree?","Look up first. Dead branches, called widowmakers, can fall without warning, especially in wind."]]},
+  {h:"Spots to avoid",b:["Skip dry creek beds and gullies: a storm upstream can send a flash flood through. Avoid spots under dead trees or loose rock, and avoid hilltops in a storm.","Build small. A shelter just big enough for your body is much warmer than a roomy one, because there's less air to heat."],
+   q:[["Why is a small shelter warmer?","Your body heat warms the air inside. Less air means it warms up faster and stays warm."]]}],
+  Q:[{q:"Why avoid valley bottoms on a cold night?",o:["Cold air sinks there","Animals live there","They're too quiet"],a:0,w:"Cold air drains downhill and pools in low spots."},
+     {q:"What's a 'widowmaker'?",o:["A poisonous plant","A dead branch that can fall","A steep cliff"],a:1,w:"Always look up before you set up."},
+     {q:"What size should an emergency shelter be?",o:["As big as possible","Just big enough for your body","Big enough to stand in"],a:1,w:"Less air inside means your body heat keeps it warmer."}]},
+ {t:"Debris huts and tarps",c:[
+  {h:"The debris hut",b:["With no gear, a debris hut is the classic shelter. Prop a long, sturdy stick (the ridgepole) on a stump or forked branch so it slopes to the ground, just longer than your body. Lean smaller sticks along both sides like ribs.","Then pile leaves, pine needles and debris over it, thick enough that you can push your arm in to the elbow without seeing light, often 2 to 3 feet. Stuff the inside with dry leaves too, and crawl in feet first."],
+   q:[["How long does it take?","Often a few hours of steady work, mostly gathering debris. Start well before dark."],["Does it keep rain out?","A thick, steep pile sheds a lot of rain, which is why steep sides and lots of debris matter."]]},
+  {h:"The tarp shelter",b:["With a tarp and some cord, it's much faster. Tie a cord tight between two trees (a ridgeline), drape the tarp over it, and stake or tie down the corners in an A shape.","Point one end into the wind, and still put a bed of leaves or a pad underneath you."],
+   q:[["What knots do I need?","A few: a bowline to tie around a tree, a taut-line hitch to tighten guy lines and a trucker's hitch for a tight ridgeline. Module 9 covers them."],["What kind of tarp?","Any light, waterproof tarp about 8 by 10 feet works. Bright colors also help rescuers spot you."]]}],
+  Q:[{q:"How thick should a debris hut's covering be?",o:["A few inches","About 2 to 3 feet","However much you have"],a:1,w:"Thick enough that your arm sinks in to the elbow with no light showing."},
+     {q:"In a tarp shelter, what's the ridgeline?",o:["A cord tied between two trees","The floor","A drainage ditch"],a:0,w:"The tarp drapes over a tight cord between two trees."},
+     {q:"Which end of a tarp shelter should face the wind?",o:["The open end","A closed or narrow end","It doesn't matter"],a:1,w:"Point a low or closed end into the wind to block it."}]}
+]},
+{t:"Water",g:"Find water and make it safe to drink.",L:[]},
+{t:"Fire",g:"Light a fire reliably, even when it's wet.",L:[]},
+{t:"Navigation",g:"Read a topo map and walk a compass bearing.",L:[]},
+{t:"First aid",g:"Handle the injuries that happen far from help.",L:[]},
+{t:"Food",g:"Find safe wild food, and catch and clean a fish.",L:[]},
+{t:"Environments",g:"Adapt to cold, desert, jungle and forest.",L:[]},
+{t:"Camping, gear and knots",g:"Set up camp and tie the knots that matter.",L:[]}
+];
+const COUNTS=[5,5,4,5,5,5,5,5,7];
+const V=[
+ {id:"hw140",t:"140 Tips Every Hiker and Backpacker Should Know",s:"Homemade Wanderlust · YouTube",u:"https://youtu.be/utrdFl7E5aI"},
+ {id:"aitw",t:"Alone in the Wilderness",s:"Dick Proenneke builds a cabin alone in Alaska · free on Plex",u:"https://watch.plex.tv/show/alone-in-the-wilderness/season/0/episode/1"},
+ {id:"sman",t:"Survivorman, season 1",s:"Les Stroud survives alone with no crew · free on Tubi",u:"https://tubitv.com/series/300001749/survivorman/season-1"},
+ {id:"croc",t:"Map and compass series",s:"Columbia River Orienteering Club · YouTube",u:"https://www.youtube.com/channel/UCoaYxGKAtMnSnVVEGDWs-6g/videos"},
+ {id:"kirt",t:"Fire lighting basics",s:"Paul Kirtley · YouTube",u:"https://www.youtube.com/results?search_query=Paul+Kirtley+fire+lighting+basics"},
+ {id:"jn",t:"Off Grid with Jake and Nicole",s:"Building an off-grid homestead · YouTube",u:"https://www.youtube.com/results?search_query=Off+Grid+with+Jake+and+Nicole"}
+];
+const K="survival-v1";
+let S={done:[],xp:0,days:[],vids:[]};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const streak=()=>{let n=0,d=new Date();const has=x=>S.days.includes(x);const f=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");if(!has(f(d)))d.setDate(d.getDate()-1);while(has(f(d))){n++;d.setDate(d.getDate()-1)}return n};
+const total=COUNTS.reduce((a,b)=>a+b,0);
+const ICON={check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" opacity=".45"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".45"/></svg>'};
+const lid=(u,l)=>u+"-"+l;
+function render(){
+ $("xp").textContent=S.xp;$("streak").textContent=streak();
+ const n=S.done.length;$("pbar").style.width=(n/total*100)+"%";
+ let next=null;
+ for(let u=0;u<U.length&&!next;u++)for(let l=0;l<U[u].L.length;l++)if(!S.done.includes(lid(u,l))){next=[u,l];break}
+ $("sum").textContent=n+" of "+total+" lessons done"+(next?" · Module "+(next[0]+1):"");
+ const off=[60,-60,0];
+ $("units").innerHTML=U.map((u,ui)=>{
+  const ready=u.L.length>0;
+  const nodes=ready?u.L.map((l,li)=>{const id=lid(ui,li),d=S.done.includes(id),now=next&&next[0]===ui&&next[1]===li;
+   const cls=d?"done":now?"now":"",x=off[li%3]*(li%2?1:-1)/1.5;
+   return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now?"":"disabled"} aria-label="Lesson ${li+1}: ${l.t}${d?", done":now?", start":", locked"}">${d?ICON.check:now?ICON.star:ICON.lock}</button><div class="lab">${l.t}</div></div>`}).join("")
+   :`<p class="note" style="text-align:center">${COUNTS[ui]} lessons · being written</p>`;
+  return `<div class="unit ${ready?"":"off"}"><h2>Module ${ui+1}: ${u.t}</h2><p>${u.g}</p></div><div class="path">${nodes}</div>`}).join("");
+ $("vq").innerHTML=V.map(v=>{const on=S.vids.includes(v.id);return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener">Watch</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${v.t}" aria-pressed="${on}">${on?ICON.check:""}</button></div>`}).join("");
+}
+// lesson player
+let P=null;
+function open(u,l){const L=U[u].L[l];P={u,l,L,steps:[...L.c.map(c=>({k:"c",c})),...L.Q.map(q=>({k:"q",q})),{k:"w"}],i:0,sel:null,checked:false,miss:0};$("lesson").classList.add("open");draw()}
+function close(){$("lesson").classList.remove("open");P=null;render()}
+function draw(){
+ const s=P.steps[P.i],f=$("lfoot"),b=$("lbody");f.className="lfoot";$("fb").innerHTML="";
+ $("lbar").style.width=(P.i/(P.steps.length-1)*100)+"%";
+ const nb=$("next");nb.disabled=false;
+ if(s.k==="c"){
+  b.innerHTML=`<p class="kick">${P.L.t}</p><h2>${s.c.h}</h2>${s.c.b.map(p=>`<p>${p}</p>`).join("")}<div class="ask"><h4>You might ask</h4>${s.c.q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
+  nb.textContent="Continue";
+ }else if(s.k==="q"){
+  b.innerHTML=`<p class="kick">Quick check</p><h2>${s.q.q}</h2><div class="opts">${s.q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
+  nb.textContent="Check";nb.disabled=true;P.sel=null;P.checked=false;
+ }else{
+  const gain=10+Math.max(0,5-P.miss*2);P.gain=gain;
+  b.innerHTML=`<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><p class="kick">Lesson complete</p><div class="big">+${gain} XP</div><p>${P.miss?P.miss+" to review next time.":"No mistakes."}</p></div>`;
+  nb.textContent="Finish";
+ }
+ b.scrollTop=0;
+}
+$("lbody").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o||!P||P.checked)return;document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");P.sel=+o.dataset.i;$("next").disabled=false});
+$("next").addEventListener("click",()=>{
+ const s=P.steps[P.i];
+ if(s.k==="q"&&!P.checked){
+  P.checked=true;const ok=P.sel===s.q.a,f=$("lfoot");f.className="lfoot "+(ok?"ok":"no");
+  document.querySelectorAll(".opt").forEach((x,i)=>{if(i===s.q.a)x.classList.add("ok");else if(i===P.sel)x.classList.add("no")});
+  $("fb").innerHTML=(ok?"Nice!":"Not quite.")+`<span>${s.q.w}</span>`;
+  if(!ok){P.miss++;P.steps.splice(P.steps.length-1,0,{k:"q",q:s.q})}
+  $("next").textContent="Continue";return;
+ }
+ if(s.k==="w"){const id=lid(P.u,P.l);if(!S.done.includes(id)){S.done.push(id);S.xp+=P.gain}const t=today();if(!S.days.includes(t))S.days.push(t);save();close();return}
+ P.i++;draw();
+});
+$("close").addEventListener("click",close);
+$("units").addEventListener("click",e=>{const n=e.target.closest(".node");if(n&&!n.disabled)open(+n.dataset.u,+n.dataset.l)});
+$("vq").addEventListener("click",e=>{const t=e.target.closest(".tick");if(!t)return;const id=t.dataset.v;S.vids=S.vids.includes(id)?S.vids.filter(x=>x!==id):[...S.vids,id];if(!S.vids.includes(id)===false){}save();render()});
+const tab=w=>{$("t-path").setAttribute("aria-selected",w==="path");$("t-vids").setAttribute("aria-selected",w==="vids");$("v-path").hidden=w!=="path";$("v-vids").hidden=w!=="vids"};
+$("t-path").addEventListener("click",()=>tab("path"));$("t-vids").addEventListener("click",()=>tab("vids"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P)close()});
+render();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
