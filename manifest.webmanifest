@@ -1,6 +1,6 @@
 {
-  "name": "Survival skills course",
-  "short_name": "Survival",
+  "name": "Learn: skills courses",
+  "short_name": "Learn",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

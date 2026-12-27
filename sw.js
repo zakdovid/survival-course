@@ -1,6 +1,6 @@
 // Offline support: keep a copy of the app and anything it loads, update in the background.
-const CACHE = "survival-v5";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "learn-v1";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app.js", "./courses/survival.js", "./courses/ai-prompting.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
