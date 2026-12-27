@@ -108,7 +108,8 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = tabNow === "path" || tabNow === "vids";
-  $("title").innerHTML = inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : "";
+  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
+  $("title").innerHTML = inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "";
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
   const inCourse = tabNow === "path" || tabNow === "vids";
