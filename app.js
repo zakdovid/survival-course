@@ -78,7 +78,7 @@ function renderHome() {
   <h2 class="fbh">Your courses</h2>
   <div class="courses">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), nx = nextLesson(c);
     return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color||"var(--pine)"}"><span class="cbar"></span><h3>${c.title}</h3><p>${c.blurb||""}</p>
-      <div class="bar"><i style="width:${n/t*100}%"></i></div><small>${n} of ${t} lessons${nx?" · next: "+esc(c.modules[nx[0]].L[nx[1]].t):""}</small></button>` }).join("")}</div>`;
+      <div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><small>${nx?n+" of "+t+" lessons · next: "+esc(c.modules[nx[0]].L[nx[1]].t):n?n+" of "+t+" lessons · more being written":"Coming soon · "+c.modules.length+" modules planned"}</small></button>` }).join("")}</div>`;
 }
 
 // ---------- path for the current course ----------
@@ -90,7 +90,7 @@ function render() {
   renderHome();
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n} of ${T} lessons done${next?" · Module "+(next[0]+1):""}</p>`;
-  $("pbar").style.width = (n/T*100)+"%";
+  $("pbar").style.width = (T?n/T*100:0)+"%";
   const off = [60,-60,0];
   $("units").innerHTML = c.modules.map((u,ui) => {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;

@@ -1,8 +1,9 @@
-// AI skills: prompting basics. A small second course that shows the engine is reusable.
+// AI, UI and context layers. Modules follow the phases in Dovid's AI Resources doc.
 // File format is described in courses/README.md.
 (window.COURSES=window.COURSES||[]).push((()=>{
 const SRC=[["Anthropic: Prompting best practices","https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct"]];
 const U=[
+{t:"How LLMs work",g:"Next-word prediction, tokens, attention, and how models are trained.",L:[]},
 {t:"Prompting basics",g:"Get better answers from Claude and other AI models.",L:[
  {t:"Brief it like a brilliant new hire",s:SRC,c:[
   {h:"The new-hire test",b:["Anthropic's own guide says to think of the model as a <b>brilliant but new employee</b>: smart, but it knows nothing about your norms, your audience or what you already tried.","A quick check: show your prompt to a colleague with no context. If they'd be confused about what you want, the model will be too."],
@@ -44,8 +45,12 @@ const U=[
    {t:"Hope it guesses the layout",to:"d",ok:-1,w:"Show the format, don't hope for it."}]},
   d:{x:"You send a clear, well-structured summary at 11:40. Your manager asks you to do the same every week.",end:1}}}}
 ]},
-{t:"Working with documents and data",g:"Summaries, extraction and checking the answer.",L:[]},
-{t:"Building with AI tools",g:"Projects, connectors and automating small jobs.",L:[]}
+{t:"Building with LLMs",g:"Workflows vs agents, RAG, guardrails and evals.",L:[]},
+{t:"Context layers",g:"Context windows, context engineering, CLAUDE.md and AGENTS.md, and whether they help.",L:[]},
+{t:"AI interfaces (UI)",g:"Chat, IDE, terminal and agent interfaces, connectors and MCP, and designing UIs for AI features.",L:[]},
+{t:"Claude Code power use",g:"Best practices, hooks, plugins and skills.",L:[]},
+{t:"Multi-agent work",g:"Subagents, agents in parallel and orchestration.",L:[]},
+{t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model's thoughts.",L:[]}
 ];
-return {id:"ai-prompting",title:"AI skills",blurb:"Write prompts that get useful answers the first time.",color:"#3b3f8f",modules:U,counts:[4,5,5]};
+return {id:"ai-prompting",title:"AI, UI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#3b3f8f",modules:U,counts:[5,6,5,5,5,5,4,4]};
 })());
