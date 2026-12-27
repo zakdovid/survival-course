@@ -9,5 +9,5 @@ const U=[
  {t:"Eating for training",g:"Protein timing, fueling workouts and recovery, and which supplements have evidence.",L:[]},
  {t:"Myths and evidence",g:"How to judge diet claims and studies.",L:[]}
 ];
-return {id:"nutrition",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#4f7a2a",modules:U,counts:[4,5,4,4,5,4]};
+return {id:"nutrition",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#4d7c0f",modules:U,counts:[4,5,4,4,5,4]};
 })());

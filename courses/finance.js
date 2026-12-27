@@ -9,5 +9,5 @@ const U=[
  {t:"Accounts and taxes",g:"401(k), IRA and Roth, brokerage accounts, capital gains.",L:[]},
  {t:"Real estate",g:"Renting vs buying, mortgages, down payments, closing costs and rental property.",L:[]}
 ];
-return {id:"finance",title:"Finance, markets and real estate",blurb:"Money basics, investing, how markets work and buying property.",color:"#1d5c63",modules:U,counts:[5,4,6,5,5,6]};
+return {id:"finance",title:"Finance, markets and real estate",blurb:"Money basics, investing, how markets work and buying property.",color:"#0f766e",modules:U,counts:[5,4,6,5,5,6]};
 })());

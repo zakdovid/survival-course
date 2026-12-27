@@ -56,13 +56,13 @@ function nextLesson(c) { const d = cs(c.id).done;
   return null }
 
 // ---------- home ----------
-function renderHome() {
+function renderDaily() {
   const ds = dayStreak(), ws = weekStreak(), tc = todayCount();
   const m = monday(new Date()); const names = ["M","T","W","T","F","S","S"];
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
     return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
   const lv = level(), into = G.xp % PER_LEVEL;
-  $("home").innerHTML = `
+  $("daily").innerHTML = `
   <div class="stats">
     <div class="st"><b>${ICON.flame}${ds}</b><span>day streak</span></div>
     <div class="st"><b>${ws}</b><span>week streak</span></div>
@@ -75,6 +75,13 @@ function renderHome() {
     <div class="seg" id="goal">${[1,2,3,5].map(n => `<button data-g="${n}" aria-pressed="${G.goal===n}">${n} lesson${n>1?"s":""}</button>`).join("")}</div>
   </div>
   <div class="panel"><p class="goal"><b>Level ${lv}</b> · ${G.xp} XP</p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}. About 10 to 15 XP a lesson.</p></div>
+  <h2 class="fbh">Today's lessons</h2><p class="note">The next lesson in each course. Tap one to start.</p>
+  <div class="today">${COURSES.map(c => { const nx = nextLesson(c); if (!nx) return ""; const L = c.modules[nx[0]].L[nx[1]];
+    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}"><i>${L.sc?ICON.map:ICON.star}</i><small>${esc(c.title)} · Module ${nx[0]+1}</small><b>${L.t}</b></button>` }).join("")}</div>
+  <p class="note" style="margin-top:12px">${COURSES.filter(c => !nextLesson(c)).map(c => c.title).join(", ")}: no lessons yet.</p>`;
+}
+function renderHome() {
+  $("home").innerHTML = `
   <h2 class="fbh">Your courses</h2>
   <div class="courses">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), nx = nextLesson(c);
     return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color||"var(--pine)"}"><span class="cbar"></span><h3>${c.title}</h3><p>${c.blurb||""}</p>
@@ -85,9 +92,13 @@ function renderHome() {
 function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
-  $("title").textContent = tabNow === "home" ? "Learn" : c.title;
-  document.title = tabNow === "home" ? "Learn" : c.title;
-  renderHome();
+  const inC = tabNow === "path" || tabNow === "vids";
+  $("title").textContent = inC ? c.title : "Learn";
+  document.title = inC ? c.title : "Learn";
+  renderDaily(); renderHome();
+  const inCourse = tabNow === "path" || tabNow === "vids";
+  document.querySelector("header").style.background = inCourse ? c.color : "";
+  document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n} of ${T} lessons done${next?" · Module "+(next[0]+1):""}</p>`;
   $("pbar").style.width = (T?n/T*100:0)+"%";
@@ -172,14 +183,22 @@ $("units").addEventListener("click", e => { const n = e.target.closest(".node");
 $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if (!t) return; const st = cs(G.cur), id = t.dataset.v;
   st.vids = st.vids.includes(id) ? st.vids.filter(x => x !== id) : [...st.vids, id]; save(); render() });
 $("home").addEventListener("click", e => {
-  const g = e.target.closest("[data-g]"); if (g) { G.goal = +g.dataset.g; save(); render(); return }
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
 // ---------- tabs ----------
-let tabNow = "path";
-const tab = w => { tabNow = w; for (const k of ["home","path","vids","fb"]) { $("t-"+k).setAttribute("aria-selected", w === k); $("v-"+k).hidden = w !== k }
+let tabNow = "daily";
+const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
+  for (const k of ["daily","home","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
+  for (const k of ["daily","home","path","vids","fb"]) $("v-"+k).hidden = w !== k;
+  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
-for (const k of ["home","path","vids","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
+for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
+$("back").addEventListener("click", () => tab("home"));
+$("s-path").addEventListener("click", () => tab("path"));
+$("s-vids").addEventListener("click", () => tab("vids"));
+$("daily").addEventListener("click", e => {
+  const g = e.target.closest("[data-g]"); if (g) { G.goal = +g.dataset.g; save(); render(); return }
+  const d = e.target.closest("[data-d]"); if (d) { G.cur = d.dataset.d; save(); open(+d.dataset.u, +d.dataset.l) } });
 
 // ---------- feedback, saved offline and sent by email ----------
 const stamp = () => { const d = new Date(); return today()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0") };
@@ -201,7 +220,7 @@ $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value,
 
 window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get G() { return G }, tab};
 document.addEventListener("keydown", e => { if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
-drawFb(); tab(G.cur && cs(G.cur).done.length ? "path" : "home"); save();
+drawFb(); tab("daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;

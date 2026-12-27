@@ -52,5 +52,5 @@ const U=[
 {t:"Multi-agent work",g:"Subagents, agents in parallel and orchestration.",L:[]},
 {t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model's thoughts.",L:[]}
 ];
-return {id:"ai-prompting",title:"AI, UI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#3b3f8f",modules:U,counts:[5,6,5,5,5,5,4,4]};
+return {id:"ai-prompting",title:"AI, UI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#3346c4",modules:U,counts:[5,6,5,5,5,5,4,4]};
 })());

@@ -8,5 +8,5 @@ const U=[
  {t:"Cardio and mobility",g:"Zone 2, intervals, warming up and stretching.",L:[]},
  {t:"Staying healthy",g:"Avoiding injury, deloads and when to rest.",L:[]}
 ];
-return {id:"gym",title:"Gym and strength",blurb:"Train safely, build strength and track progress.",color:"#2e5d8c",modules:U,counts:[4,6,4,4,4]};
+return {id:"gym",title:"Gym and strength",blurb:"Train safely, build strength and track progress.",color:"#475569",modules:U,counts:[4,6,4,4,4]};
 })());
