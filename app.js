@@ -50,19 +50,15 @@ const cadText = k => k.per === "off" ? "Paused" : k.n + (k.n === 1 ? " lesson" :
 const caughtUp = d => COURSES.every(c => { const k = cad(c.id); return k.per === "off" || !hasLessons(c) || doneIn(c.id, k.per, d) >= k.n });
 
 // ---------- icons ----------
-const ICON = {check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>',
- map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#fff" stroke-width="2.2"/></svg>',
- lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" opacity=".45"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".45"/></svg>',
- flame:'<svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.8 1 2.8 2 3.2C11 8.6 11.3 5 12 2z"/><path fill="#ffd166" d="M12 12c.6 1.6 2.3 2.2 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.3.8-2 1.4-2.6.1.6.4 1 .9 1.1-.2-1-.2-1.8 0-2.7z"/></svg>',
- ext:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const ICON = {check: lu("check",32,3,"#fff"), star: lu("star",30,2.4,"#fff"), map: lu("map",30,2.4,"#fff"), lock: lu("lock",28,2.4),
+ flame: lu("flame",22,2.2,"#ff8a3d"), ext: lu("external-link",16,2.4)};
 const DEFAULT_HERO = c => `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="220" fill="${c.color||"#1f3d2b"}"/><circle cx="520" cy="60" r="120" fill="#fff" opacity=".08"/><circle cx="90" cy="230" r="150" fill="#fff" opacity=".06"/></svg>`;
 
 // sources: shown as tappable links at the top of a lesson and again at the end
 const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" target="_blank" rel="noopener">${ICON.ext}<span>${n}</span></a>`).join("");
 const srcBox = (L) => L.s && L.s.length ? `<details class="srcbox"><summary aria-label="Sources">${ICON.ext} ${L.s.length}</summary>${srcLinks(L)}</details>` : "";
 
-const cicon = c => `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon || '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/>'}</svg>`;
+const cicon = c => lu(c.icon || "star", 22, 2);
 // ---------- course stats ----------
 const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
@@ -76,11 +72,11 @@ function renderStreak() {
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
     return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
   $("streakv").innerHTML = `<div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>days</span></div><div class="st"><b>${weekStreak()}</b><span>weeks</span></div><div class="st"><b>${bestStreak()}</b><span>best</span></div></div>
-  <div class="panel"><div class="week" style="margin:0">${week}</div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
+  <div class="panel"><div class="week" style="margin:0">${week}</div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
-  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
+  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
 }
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
@@ -93,14 +89,14 @@ function renderDaily() {
   ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="today">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
-  const pause = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>';
-  const play = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
+  const pause = lu("pause",22,2.2);
+  const play = lu("play",22,2.2);
   $("set").innerHTML = `<div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
     return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
     <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
-  <button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
+  <button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
 }
 function renderHome() {
   $("home").innerHTML = `<div class="courses" style="margin-top:18px">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), soon = !hasLessons(c) && !n;
@@ -145,7 +141,7 @@ function draw() {
   $("lbar").style.width = (P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false;
   if (s.k === "c") {
-    b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">? ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
+    b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">${lu("circle-help",18,2.4)} ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
     nb.textContent = "Continue";
   } else if (s.k === "s") {
     const n = P.L.sc.N[s.n];

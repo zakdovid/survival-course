@@ -8,5 +8,5 @@ const U=[
  {t:"Cardio and mobility",g:"Zone 2, intervals, warming up and stretching.",L:[]},
  {t:"Staying healthy",g:"Avoiding injury, deloads and when to rest.",L:[]}
 ];
-return {id:"gym",icon:`<path d="M7 12h10" stroke="currentColor" stroke-width="2.6"/><rect x="3.5" y="7" width="3.5" height="10" rx="1.2" fill="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.2" fill="currentColor"/><path d="M2 10v4M22 10v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,title:"Gym and strength",blurb:"Train safely, build strength and track progress.",color:"#56616e",modules:U,counts:[4,6,4,4,4]};
+return {id:"gym",icon:"dumbbell",title:"Gym and strength",blurb:"Train safely, build strength and track progress.",color:"#56616e",modules:U,counts:[4,6,4,4,4]};
 })());
