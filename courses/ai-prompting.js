@@ -1,4 +1,4 @@
-// AI, UI and context layers. Modules follow the phases in Dovid's AI Resources doc.
+// AI, UI and context layers. Modules follow a reading list of AI resources, reordered by learning research.
 // File format is described in courses/README.md.
 (window.COURSES=window.COURSES||[]).push((()=>{
 const SRC=[["Anthropic: Prompting best practices","https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct"]];
@@ -45,12 +45,32 @@ const U=[
    {t:"Hope it guesses the layout",to:"d",ok:-1,w:"Show the format, don't hope for it."}]},
   d:{x:"You send a clear, well-structured summary at 11:40. Your manager asks you to do the same every week.",end:1}}}}
 ]},
+{t:"Test and read failures",g:"Run one prompt on many real inputs and sort what goes wrong.",L:[
+ {t:"Test many inputs, not one",s:[["Zamfirescu-Pereira et al.: Why Johnny Can’t Prompt (Berkeley)","https://people.eecs.berkeley.edu/~bjoern/papers/zamfirescu-johnny-chi2023.pdf"],["Hamel Husain: Why error analysis matters","https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html"]],c:[
+  {h:"One good answer proves little",b:["In a 10-person study, people new to prompting judged prompts from one or two results and rarely tested them properly.","Fix: save 10 real inputs, run the same prompt on all of them, and read every answer."],q:[["Why 10?","It’s a starting point: enough to see repeated failures. Add inputs as you find new kinds."]]},
+  {h:"Read the failures, then sort them",b:["Hamel Husain calls error analysis, reading outputs and sorting what went wrong, the most important part of evaluating an AI product.","Give each failure a short label, like “made up a fact” or “ignored the format”. Fix the most common label first."],q:[]}
+ ],Q:[
+  {q:"Your prompt gave one great answer. What next?",o:["Run it on 10 real inputs and read them all","Ship it","Make the prompt longer"],a:0,w:"One result can’t show how often it fails."},
+  {q:"True or false: fix the most common kind of failure first.",o:["True","False"],a:0,w:"Sorting failures tells you where a fix pays off most."}
+ ]},
+ {t:"Scenario: find the first break",s:[["Hamel Husain: Why error analysis matters","https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html"]],sc:{start:"a",intro:"A refund bot approved a refund on a 40-day-old order. The real limit is 30 days.",N:{
+  a:{x:"Its steps: 1 read the request · 2 looked up the policy and got an old page saying 60 days · 3 compared 40 to 60 · 4 approved. Which step broke first?",c:[
+   {t:"Step 2: the lookup",to:"b",ok:1,w:"Everything after it was correct for the wrong input."},
+   {t:"Step 3: the comparison",to:"b",ok:-1,w:"40 is under 60. The math was right; the input was wrong."},
+   {t:"Step 4: approving",to:"b",ok:-1,w:"Approving followed from the earlier steps. Look upstream."}]},
+  b:{x:"Pick the fix.",c:[
+   {t:"Make it fetch the current policy",to:"c",ok:1,w:"Fix the break where it starts."},
+   {t:"Reword the prompt to be stricter",to:"c",ok:-1,w:"Stricter wording won’t help if it reads a 60-day policy."}]},
+  c:{x:"With the current policy, it now refuses the 40-day refund. Fixed at the source.",end:1}}}},
+ {t:"Do it: one prompt, 10 real inputs",s:[["Hamel Husain: Why error analysis matters","https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html"]],do:{x:["Pick a small task you repeat, like summarizing tickets","Save 10 real examples","Run the same prompt on all 10","Mark each answer good or bad","Label every bad one"],ok:"Done, all 10 labeled",safe:"Don’t paste anything confidential into a tool your work hasn’t approved."}}
+]},
 {t:"Building with LLMs",g:"Workflows vs agents, RAG, guardrails and evals.",L:[]},
 {t:"Context layers",g:"Context windows, context engineering, CLAUDE.md and AGENTS.md, and whether they help.",L:[]},
-{t:"AI interfaces (UI)",g:"Chat, IDE, terminal and agent interfaces, connectors and MCP, and designing UIs for AI features.",L:[]},
+{t:"UI design basics",g:"Layout, hierarchy and feedback, and making three versions before asking for feedback.",L:[]},
+{t:"AI interfaces",g:"Chat, IDE, terminal and agent interfaces, connectors and MCP.",L:[]},
 {t:"Claude Code power use",g:"Best practices, hooks, plugins and skills.",L:[]},
-{t:"Multi-agent work",g:"Subagents, agents in parallel and orchestration.",L:[]},
-{t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model's thoughts.",L:[]}
+{t:"Multi-agent work",g:"Subagents and running agents in parallel.",L:[]},
+{t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model’s thoughts.",L:[]}
 ];
-return {id:"ai-prompting",icon:"sparkles",title:"AI, UI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#4a5a8c",modules:U,counts:[5,6,5,5,5,5,4,4]};
+return {id:"ai-prompting",icon:"sparkles",title:"AI, UI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#4a5a8c",modules:U,counts:[5,6,3,5,5,4,4,4,2,4]};
 })());

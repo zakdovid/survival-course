@@ -12,6 +12,8 @@ const U=[
    Q:[{q:"Multiple choice question?",o:["Right answer","Wrong","Wrong"],a:0,w:"Why it's right."},
       {q:"True or false: ...",o:["True","False"],a:0,w:"Why."},
       {k:"order",q:"Put these in order",o:["First","Second","Third"],w:"Why this order."}]},
+  // A real-life task. Comes back after 2, 7 and 30 days unless once:1.
+  {t:"Do it: task",s:[["Source name","https://example.com"]],do:{x:["Step one","Step two"],ok:"It worked",safe:"Optional safety note"}},
   // A scenario: choose-your-path. ok:1 good, 0 okay, -1 bad. A node with end:1 finishes it.
   {t:"Scenario: title",s:[["Source name","https://example.com"]],sc:{start:"a",intro:"Set the scene.",N:{
    a:{x:"What happens first?",c:[{t:"Good choice",to:"b",ok:1,w:"Why."},{t:"Bad choice",to:"b",ok:-1,w:"Why."}]},

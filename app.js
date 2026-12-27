@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v13"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v14"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -60,6 +60,13 @@ const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" targ
 const srcBox = (L) => L.s && L.s.length ? `<details class="srcbox"><summary aria-label="Sources">${ICON.ext} ${L.s.length}</summary>${srcLinks(L)}</details>` : "";
 
 const cicon = c => lu(c.icon || "star", 22, 2);
+// ---------- "Do it" tasks come back after 2, 7 and 30 days ----------
+const GAPS = [2, 7, 30];
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d) };
+function schedule(cid, id, pass) { G.rev = G.rev || {}; const k = cid + "|" + id, r = G.rev[k] || {stage: 0};
+  if (pass) r.stage++; if (pass && r.stage > GAPS.length) { delete G.rev[k]; save(); return 0 }
+  const gap = pass ? GAPS[r.stage - 1] : 2; r.due = addDays(gap); G.rev[k] = r; save(); return gap }
+const reviewsDue = () => Object.entries(G.rev || {}).filter(([k, r]) => r.due <= today()).map(([k]) => { const [cid, id] = k.split("|"), c = COURSES.find(x => x.id === cid); if (!c) return null; const [u, l] = id.split("-").map(Number); return c.modules[u] && c.modules[u].L[l] ? {c, u, l, L: c.modules[u].L[l]} : null }).filter(Boolean);
 // ---------- course stats ----------
 const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
@@ -96,7 +103,7 @@ function renderDaily() {
     return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${esc(c.title)}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
   <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  <div class="todaylist">${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
+  <div class="todaylist">${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${esc(r.c.title)}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
   ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="todaylist">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
@@ -146,14 +153,19 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
 function draw() {
   const s = P.steps[P.i], f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
   $("lbar").style.width = (P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false;
-  if (s.k === "c") {
+  if (s.k === "d") {
+    const D = P.L.do;
+    b.innerHTML = `<p class="kick">${lu("hand",16,2.4)} Do it</p>${pics[P.L.t]?`<figure class="pic">${pics[P.L.t]}</figure>`:""}<h2>${P.L.t}</h2><ol class="dosteps">${D.x.map(x => `<li>${x}</li>`).join("")}</ol>${D.safe?`<p class="safe">${lu("triangle-alert",18,2.4)} ${D.safe}</p>`:""}
+      <div class="opts"><button class="opt" data-i="0">${lu("check",18,3)} ${D.ok}</button><button class="opt" data-i="1">${lu("rotate-ccw",18,2.6)} Not yet</button></div><div class="extras">${srcBox(P.L)}</div>`;
+    nb.textContent = "Log it"; nb.disabled = true; P.sel = null; P.checked = false;
+  } else if (s.k === "c") {
     b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">${lu("circle-help",18,2.4)} ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
     nb.textContent = "Continue";
   } else if (s.k === "s") {
@@ -185,6 +197,11 @@ $("lbody").addEventListener("click", e => {
   document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false });
 $("next").addEventListener("click", () => {
   const s = P.steps[P.i], f = $("lfoot");
+  if (s.k === "d" && !P.checked) { P.checked = true; const pass = P.sel === 0; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
+    document.querySelectorAll(".opt")[P.sel].classList.add(pass ? "ok" : "meh"); f.classList.add(pass ? "ok" : "meh");
+    const once = P.L.do.once && pass, days = once ? 0 : schedule(P.c.id, lid(P.u,P.l), pass);
+    $("fb").innerHTML = (pass ? "Logged." : "No problem.") + `<span>${days ? "It comes back in " + days + " days." : once ? "Done for good." : "That was the last repeat. It's yours."}</span>`;
+    $("next").textContent = "Continue"; return }
   if (s.k === "s") { const n = P.L.sc.N[s.n];
     if (n.end) { P.i++; draw(); return }
     if (!P.checked) { const ch = n.c[P.sel]; P.checked = true; document.querySelectorAll(".opt").forEach(x => x.disabled = true);

@@ -25,6 +25,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - Cards `c`: `{h, b, q}`: heading, paragraphs, and "You might ask" pairs.
 - Quiz `Q`: multiple choice `{q, o, a, w}`, true/false (two options), or order `{k:"order", q, o, w}` with `o` in the right order.
 - Scenario: `{t, s, sc:{start, intro, N}}`. Each node is `{x, c:[{t, to, ok, w}]}` or `{x, end:1}`. `ok` is 1 good, 0 okay, -1 bad.
+- Do it (a real-life task): `{t, s, do:{x:[steps], ok:"pass label", safe:"safety note", once:1}}`. Passing brings it back after 2, 7 and 30 days; "Not yet" brings it back in 2. `once:1` is for one-off tasks that shouldn't repeat. End each module with one.
 - `open:1` on a lesson unlocks it right away.
 
 ## Progress
