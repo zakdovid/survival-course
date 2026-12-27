@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v12"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v13"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -68,12 +68,22 @@ function nextLesson(c) { const d = cs(c.id).done;
   return null }
 
 // ---------- home ----------
+let selDay = today();
+// what you did on a day: exact lessons from now on; for earlier days, which course (or just how many)
+function dayList(k) {
+  const exact = (G.ld || {})[k] || [];
+  let rows = exact.map(x => { const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l];
+    return `<div class="dl" style="--cc:${c.color}"><i class="ci sm" style="background:var(--cc)">${cicon(c)}</i><b>${L ? L.t : c.title}</b></div>` });
+  if (!exact.length) { COURSES.forEach(c => { const n = (cs(c.id).hist || []).filter(d => d === k).length; for (let i = 0; i < n; i++) rows.push(`<div class="dl" style="--cc:${c.color}"><i class="ci sm" style="background:var(--cc)">${cicon(c)}</i><b>${c.title}</b></div>`) });
+    const extra = (G.log[k] || 0) - rows.length; if (extra > 0) rows.push(`<div class="dl"><i class="ci sm" style="background:var(--lock)">${ICON.check}</i><b>${extra} lesson${extra>1?"s":""}</b></div>`) }
+  return `<div class="daylist">${rows.join("") || `<p class="note" style="text-align:center">–</p>`}</div>`;
+}
 function renderStreak() {
   const m = monday(new Date()); const names = ["M","T","W","T","F","S","S"];
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
-    return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
+    return `<button class="wd ${on?"on":""} ${t?"today":""} ${k===selDay?"sel":""}" data-day="${k}" aria-label="${k}${on?", "+G.log[k]+" lessons":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></button>` }).join("");
   $("streakv").innerHTML = `<div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>days</span></div><div class="st"><b>${weekStreak()}</b><span>weeks</span></div><div class="st"><b>${bestStreak()}</b><span>best</span></div></div>
-  <div class="panel"><div class="week" style="margin:0">${week}</div></div>`;
+  <div class="panel"><div class="week" style="margin:0">${week}</div>${dayList(selDay)}</div>`;
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
@@ -193,7 +203,7 @@ $("next").addEventListener("click", () => {
     $("next").textContent = "Continue"; return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l);
     if (!st.done.includes(id)) st.done.push(id);
-    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); save(); close(); return }
+    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}); save(); close(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
@@ -216,7 +226,8 @@ $("s-vids").addEventListener("click", () => tab("vids"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
-$("b-streak").addEventListener("click", () => sheet("streak"));
+$("b-streak").addEventListener("click", () => { selDay = today(); sheet("streak") });
+$("streakv").addEventListener("click", e => { const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; renderStreak() } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(tabNow === "path" || tabNow === "vids" ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
