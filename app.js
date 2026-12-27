@@ -60,7 +60,7 @@ const DEFAULT_HERO = c => `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidY
 
 // sources: shown as tappable links at the top of a lesson and again at the end
 const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" target="_blank" rel="noopener">${ICON.ext}<span>${n}</span></a>`).join("");
-const srcBox = (L, title) => L.s && L.s.length ? `<div class="srcbox"><h4>${title}</h4>${srcLinks(L)}</div>` : "";
+const srcBox = (L) => L.s && L.s.length ? `<details class="srcbox"><summary aria-label="Sources">${ICON.ext} ${L.s.length}</summary>${srcLinks(L)}</details>` : "";
 
 // ---------- course stats ----------
 const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
@@ -74,46 +74,36 @@ function renderStreak() {
   const m = monday(new Date()); const names = ["M","T","W","T","F","S","S"];
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
     return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
-  $("streakv").innerHTML = `<h2 class="fbh">Your streak</h2>
-  <div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>day streak</span></div><div class="st"><b>${weekStreak()}</b><span>week streak</span></div><div class="st"><b>${bestStreak()}</b><span>best run of days</span></div></div>
-  <div class="panel"><p class="goal"><b>This week</b></p><div class="week">${week}</div>
-  <p class="note">A day counts if you do a lesson, or if every course was already on schedule that day. So a course you set to once a week or once a month won't break your streak on its off days.</p></div>
-  <button class="lnk" data-back>‹ Back</button>`;
+  $("streakv").innerHTML = `<div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>days</span></div><div class="st"><b>${weekStreak()}</b><span>weeks</span></div><div class="st"><b>${bestStreak()}</b><span>best</span></div></div>
+  <div class="panel"><div class="week" style="margin:0">${week}</div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
-  $("xpv").innerHTML = `<h2 class="fbh">Level ${lv}</h2><div class="panel"><p class="goal"><b>${G.xp} XP</b></p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}.</p></div>
-  <div class="panel"><p class="goal"><b>How XP works</b></p><p class="note">10 XP per lesson plus up to 5 for no mistakes. Replays earn 5. Every ${PER_LEVEL} XP is a new level.</p></div>
-  <button class="lnk" data-back>‹ Back</button>`;
+  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
 }
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0), tot = tc + left;
-  const card = (c, note) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
-    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}"><i>${L.sc?ICON.map:ICON.star}</i><small>${esc(c.title)}</small><b>${L.t}</b><em>${note}</em></button>` };
-  const why = c => { const k = cad(c.id), d = dueLeft(c); return k.per === "day" ? (d > 1 ? d+" left today" : "Due today") : d+" left this "+k.per };
+  const card = (c, n) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
+    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${L.sc?ICON.map:ICON.star}</i><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
-  <div class="panel"><p class="goal"><b>${left ? "Today: "+tc+" done, "+left+" to go" : tc ? "All caught up for today" : "Nothing due today"}</b></p><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div></div>
-  <h2 class="fbh">Due now</h2>
-  <div class="today">${due.map(c => card(c, why(c))).join("") || '<p class="note">You\'re on schedule in every course. Take a rest day, or do one from below.</p>'}</div>
-  ${later.length ? `<details class="later"><summary>Not due yet (${later.length})</summary><div class="today">${later.map(c => card(c, cad(c.id).per === "off" ? "Paused" : "On schedule · "+cadText(cad(c.id)))).join("")}</div></details>` : ""}
-  <p class="note" style="margin-top:14px">Change how often each course comes up in Settings (gear icon).</p>`;
+  <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
+  <div class="today">${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
+  ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="today">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
-  $("set").innerHTML = `<h2 class="fbh">Settings</h2><div class="panel"><p class="goal"><b>How often each course comes up</b></p>
-  <p class="note">Set a number of lessons per day, week or month. Courses show up on Daily until you've done that many.</p>
+  const pause = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>';
+  const play = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
+  $("set").innerHTML = `<div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
-    return `<div class="cad" style="--cc:${c.color}"><h3><i></i>${c.title}</h3><button class="lnk pz" data-cp="${c.id}" data-p="${off?"day":"off"}">${off?"Resume":"Pause"}</button><span class="sum">${cadText(k)}${hasLessons(c)?"":" · no lessons yet"}</span>
+    return `<div class="cad" style="--cc:${c.color}"><h3><i></i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
-    <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
-  <button class="lnk" data-back>‹ Back</button>`;
+    <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
+  <button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
 }
 function renderHome() {
-  $("home").innerHTML = `
-  <h2 class="fbh">Your courses</h2>
-  <div class="courses">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), nx = nextLesson(c);
-    return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color||"var(--pine)"}"><span class="cbar"></span><h3>${c.title}</h3><p>${c.blurb||""}</p>
-      <div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><small>${nx?n+" of "+t+" lessons · next: "+esc(c.modules[nx[0]].L[nx[1]].t):n?n+" of "+t+" lessons · more being written":"Coming soon · "+c.modules.length+" modules planned"}</small></button>` }).join("")}</div>`;
+  $("home").innerHTML = `<div class="courses" style="margin-top:18px">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), soon = !hasLessons(c) && !n;
+    return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color}${soon?";opacity:.75":""}" aria-label="${esc(c.title)}, ${soon?"coming soon":n+" of "+t+" lessons"}"><h3>${c.title}</h3><div class="row"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><b>${soon?"soon":n+"/"+t}</b></div></button>` }).join("")}</div>`;
 }
 
 // ---------- path for the current course ----------
@@ -121,26 +111,26 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = tabNow === "path" || tabNow === "vids";
-  $("title").textContent = inC ? c.title : "Learn";
+  $("title").textContent = inC ? c.title : "";
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
   const inCourse = tabNow === "path" || tabNow === "vids";
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
   const n = st.done.length, T = total(c), next = nextLesson(c);
-  $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n} of ${T} lessons done${next?" · Module "+(next[0]+1):""}</p>`;
+  $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n}/${T}</p>`;
   $("pbar").style.width = (T?n/T*100:0)+"%";
   const off = [60,-60,0];
   $("units").innerHTML = c.modules.map((u,ui) => {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
     const nodes = ready ? u.L.map((l,li) => { const id = lid(ui,li), d = st.done.includes(id), now = next && next[0]===ui && next[1]===li;
       const cls = d ? "done" : (now || l.open) ? "now" : "", x = off[li%3]*(li%2?1:-1)/1.5;
-      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${li+1}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${l.t}</div></div>` }).join("")
-      : `<p class="note" style="text-align:center">${c.counts?c.counts[ui]:0} lessons · being written</p>`;
-    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>Module ${ui+1}: ${u.t}</h2><p>${u.g}</p></div><div class="path">${nodes}${ready&&more>0?`<p class="note" style="text-align:center">${more} more lessons · being written</p>`:""}</div>` }).join("");
+      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${li+1}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button></div>` }).join("")
+      : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
+    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${u.t}</h2></div><div class="path">${nodes}${ready&&more>0?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>` }).join("");
   const V = c.videos || [];
-  $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener">Watch</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
-    : '<p class="note">No full-length videos for this course yet.</p>';
+  $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
+    : '';
 }
 
 // ---------- lesson player ----------
@@ -154,31 +144,31 @@ function draw() {
   $("lbar").style.width = (P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false;
   if (s.k === "c") {
-    b.innerHTML = `<p class="kick">${P.L.t}</p>${s.first?srcBox(P.L,"This lesson is built on"):""}<h2>${s.c.h}</h2>${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}${s.c.b.map(p => `<p>${p}</p>`).join("")}${s.c.q&&s.c.q.length?`<div class="ask"><h4>You might ask</h4>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`:""}${!s.first&&P.L.s?`<p class="src">Sources: ${P.L.s.map(([n,u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>`:""}`;
+    b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">? ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
     nb.textContent = "Continue";
   } else if (s.k === "s") {
     const n = P.L.sc.N[s.n];
-    b.innerHTML = `<p class="kick">${P.L.t}</p>${s.first?srcBox(P.L,"This scenario is built on")+`<p class="intro">${P.L.sc.intro}</p>`:""}<div class="scene ${n.end?"end":""}">${n.x}</div>${n.end?"":`<div class="opts">${n.c.map((c,i) => `<button class="opt" data-i="${i}">${c.t}</button>`).join("")}</div>`}`;
+    b.innerHTML = `${s.first?`<p class="intro">${P.L.sc.intro}</p>`:""}<div class="scene ${n.end?"end":""}">${n.x}</div>${n.end?"":`<div class="opts">${n.c.map((c,i) => `<button class="opt" data-i="${i}">${c.t}</button>`).join("")}</div>`}<div class="extras">${srcBox(P.L)}</div>`;
     if (n.end) nb.textContent = "Continue"; else { nb.textContent = "Choose"; nb.disabled = true; P.sel = null; P.checked = false }
   } else if (s.k === "q" && s.q.k === "order") {
     P.pick = []; P.checked = false; P.bank = s.q.o.map((x,i) => i).sort(() => Math.random()-.5);
     if (P.bank.every((x,i) => x===i)) P.bank.reverse();
-    b.innerHTML = `<p class="kick">Put in order</p><h2>${s.q.q}</h2><div class="ord" id="ans"></div><div class="opts" id="bank"></div>`;
+    b.innerHTML = `<h2>${s.q.q}</h2><div class="ord" id="ans"></div><div class="opts" id="bank"></div>`;
     drawOrder(); nb.textContent = "Check"; nb.disabled = true;
   } else if (s.k === "q") {
-    b.innerHTML = `<p class="kick">Quick check</p><h2>${s.q.q}</h2><div class="opts">${s.q.o.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
+    b.innerHTML = `<h2>${s.q.q}</h2><div class="opts">${s.q.o.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
     const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
     const first = todayCount() === 0, hitGoal = dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
     const ds = first ? dayStreak() + 1 : dayStreak();
     const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${level()+1}!</b>` : ""].filter(Boolean);
-    b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><p class="kick">${P.L.sc?"Scenario complete":"Lesson complete"}</p><div class="big">+${gain} XP</div>${replay?'<p class="note">Practice round: replays earn 5 XP and still count for your streak.</p>':""}${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}<p>${P.L.sc?(P.miss?P.miss+" risky call"+(P.miss>1?"s":"")+". Try it again for a cleaner run.":"Clean run, no risky calls."):(P.miss?P.miss+" to review next time.":"No mistakes.")}</p>${srcBox(P.L,"Go deeper: the sources")}</div>`;
+    b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><div class="big">+${gain} XP</div>${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}</div><div class="extras" style="justify-content:center">${srcBox(P.L)}</div>`;
     nb.textContent = "Finish";
   }
   b.scrollTop = 0;
 }
-function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">Tap the items below in order</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
+function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
 $("lbody").addEventListener("click", e => {
   if (P && !P.checked && P.steps[P.i].q?.k === "order") { const c = e.target.closest("[data-b],[data-p]"); if (!c) return; if (c.dataset.b != null) P.pick.push(+c.dataset.b); else P.pick.splice(+c.dataset.p,1); drawOrder(); return }
   const o = e.target.closest(".opt"); if (!o || !P || P.checked) return;

@@ -30,7 +30,7 @@ header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding
 .stat svg{width:22px;height:22px}
 button.stat{background:#ffffff1f;border:0;color:#fff;border-radius:99px;padding:6px 10px;min-height:40px}
 nav{display:flex;max-width:640px;margin:8px auto 0}
-nav button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#cfe0d3;font-weight:800;padding:10px 4px;min-height:44px}
+nav button{flex:1;display:flex;justify-content:center;align-items:center;background:none;border:0;border-bottom:4px solid transparent;color:#cfe0d3;font-weight:800;padding:10px 4px;min-height:44px}
 nav button[aria-selected=true]{color:#fff;border-color:var(--blaze)}
 main{max-width:640px;margin:auto;padding:0 16px 60px}
 .hero{margin:0 -16px;position:relative}
@@ -64,7 +64,7 @@ main{max-width:640px;margin:auto;padding:0 16px 60px}
 #lesson.open{display:flex}
 .lhead{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;max-width:640px;width:100%;margin:auto auto 0}
 .lhead .bar{flex:1}
-.x{background:none;border:0;width:44px;height:44px;font-size:28px;line-height:1;color:var(--mute)}
+.x{background:none;border:0;width:44px;height:44px;font-size:34px;line-height:1;color:var(--mute)}
 .lbody{flex:1;overflow-y:auto;padding:12px 16px 20px;max-width:640px;width:100%;margin:0 auto}
 .kick{color:var(--moss);font-weight:900;font-size:15px;margin:0}
 .lbody h2{font-size:30px;line-height:1.08;margin:4px 0 12px;font-weight:900}
@@ -139,7 +139,12 @@ textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 .ccard p{margin:2px 0 10px;opacity:.9;font-size:15px}
 .ccard .bar{background:#ffffff40}.ccard .bar i{background:#fff}
 .ccard small{display:block;margin-top:6px;opacity:.9;font-size:13px;font-weight:700}
-.srcbox{background:light-dark(#eef5ee,#16261b);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 14px;display:grid;gap:6px}
+.extras{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.srcbox,.askd{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 14px;flex:0 0 auto}
+.srcbox[open],.askd[open]{flex:1 1 100%}
+.srcbox>summary,.askd>summary{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--mute);min-height:44px}
+.askd details{margin:0 0 8px}
+.srcbox[open],.askd[open]{padding-bottom:8px}
 .srcbox h4{margin:0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .srcl{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;min-height:40px;padding:4px 0}
 .srcl svg{flex:none}
@@ -154,7 +159,12 @@ textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 .seg2{grid-template-columns:repeat(2,auto)}
 .seg2 button{padding:8px 14px}
 header{transition:background .25s}
-.today{display:grid;gap:10px;margin-top:10px}
+.today{display:grid;gap:10px;margin-top:14px}
+.pbig{display:flex;align-items:center;gap:12px;margin-top:16px}.pbig .bar{flex:1;height:16px}.pbig b{font-size:20px;font-weight:900}
+.tl{grid-template-columns:auto minmax(0,1fr) auto!important}.tl i{grid-row:1!important}.tl b{grid-column:2}.tl .n{grid-row:1/3;grid-column:3;background:#ffffff33;border-radius:99px;padding:2px 10px;font-weight:900}
+.later summary{list-style:none;text-align:center;font-weight:900;font-size:22px;color:var(--mute);padding:6px 0;border:0;background:none}.later{background:none;border:0}.later summary::-webkit-details-marker{display:none}
+.ghost{width:60px;height:56px;border-radius:50%;background:var(--lock);opacity:.45}
+.ccard .row{display:flex;align-items:center;gap:10px}.ccard .row .bar{flex:1}.ccard .row b{font-size:14px;white-space:nowrap}
 .tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;background:var(--cc);color:#fff;border:0;box-shadow:0 5px 0 color-mix(in srgb,var(--cc) 70%,#000);border-radius:16px;padding:12px 14px}
 .tl i{grid-row:1/3;width:48px;height:48px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
 .tl i svg{width:24px;height:24px}
@@ -188,9 +198,9 @@ header{transition:background .25s}
     <button class="x" id="gear" aria-label="Settings" style="color:#fff;width:40px"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <nav role="tablist">
-    <button id="t-daily" role="tab" aria-selected="true">Daily</button>
-    <button id="t-home" role="tab" aria-selected="false">Courses</button>
-    <button id="t-fb" role="tab" aria-selected="false">Feedback<span id="fbn"></span></button>
+    <button id="t-daily" role="tab" aria-selected="true" aria-label="Daily"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9 15l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="t-home" role="tab" aria-selected="false" aria-label="Courses"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/></svg></button>
+    <button id="t-fb" role="tab" aria-selected="false" aria-label="Feedback"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="fbn"></span></button>
   </nav>
 </header>
 <main>
@@ -199,21 +209,19 @@ header{transition:background .25s}
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
-  <div id="chead" hidden><button class="lnk" id="back">‹ All courses</button><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-vids" aria-pressed="false">Videos</button></div></div>
+  <div id="chead" hidden><button class="x" id="back" aria-label="All courses" style="color:var(--ink)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="7" cy="6" r="2.6" fill="currentColor"/><circle cx="17" cy="12" r="2.6" fill="currentColor"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><path d="M9 7.5l6 3M15 13.5l-6 3" stroke="currentColor" stroke-width="2"/></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button></div></div>
   <section id="v-path" hidden>
     <div class="hero" id="hero"></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:0"></i></div>
     <div id="units"></div>
   </section>
   <section id="v-fb" hidden>
-    <h2 class="fbh">Tell Claude what to change</h2>
-    <p class="note">Notes save on your phone, even offline. When you're ready, tap Send: your mail app sends them as soon as you're online, and Claude updates the course.</p>
-    <label for="fbtxt" class="fbl">New note</label>
-    <textarea id="fbtxt" rows="4" placeholder="e.g. This lesson needs a picture"></textarea>
+    <label for="fbtxt" class="fbl" style="margin-top:18px">Feedback for Claude</label>
+    <textarea id="fbtxt" rows="4" placeholder="What should change?"></textarea>
     <button class="btn" id="fbadd" style="margin-top:10px">Save note</button>
     <div id="fblist"></div>
     <div id="fbsend" hidden>
-      <label for="fbmail" class="fbl">Send to (your own email, saved on this phone only)</label>
+      <label for="fbmail" class="fbl">Your email</label>
       <input id="fbmail" type="email" autocomplete="email" placeholder="you@example.com">
       <a class="btn" id="fbgo" href="#" style="text-align:center;text-decoration:none;margin-top:10px">Send notes by email</a>
       <button class="lnk" id="fbcopy">Or copy them to paste into Claude</button>
@@ -221,7 +229,6 @@ header{transition:background .25s}
     </div>
   </section>
   <section id="v-vids" hidden>
-    <p class="note" style="margin-top:18px">For when you have time for a whole video. These need internet. Tap the circle when you've watched one.</p>
     <div class="vq" id="vq"></div>
   </section>
 </main>
