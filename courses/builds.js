@@ -9,5 +9,5 @@ const U=[
  {t:"How networks work",g:"IP addresses, DHCP, DNS, Wi-Fi bands and what a router actually does.",L:[]},
  {t:"Router builds",g:"Setting up a router, OpenWrt or pfSense, guest networks, VPN and security.",L:[]}
 ];
-return {id:"builds",title:"PC and router builds",blurb:"Build a PC, set up a home network and flash a router.",color:"#b45309",modules:U,counts:[5,4,6,4,5,5]};
+return {id:"builds",title:"PC and router builds",blurb:"Build a PC, set up a home network and flash a router.",color:"#8a6136",modules:U,counts:[5,4,6,4,5,5]};
 })());

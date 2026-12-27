@@ -9,5 +9,5 @@ const U=[
  {t:"Electricity and magnetism",g:"Current, voltage, motors, generators and the grid.",L:[]},
  {t:"Everyday machines",g:"How a fridge, a microwave, a phone and a car actually work.",L:[]}
 ];
-return {id:"physics",title:"Physics: how things work",blurb:"From the smallest particles up to the machines around you.",color:"#7c3aed",modules:U,counts:[5,5,5,5,5,6]};
+return {id:"physics",title:"Physics: how things work",blurb:"From the smallest particles up to the machines around you.",color:"#6b5785",modules:U,counts:[5,5,5,5,5,6]};
 })());

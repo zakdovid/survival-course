@@ -71,14 +71,20 @@ function renderDaily() {
   <div class="panel"><div class="week">${week}</div>
     <p class="goal"><b>Today: ${Math.min(tc,G.goal)} of ${G.goal} lesson${G.goal>1?"s":""}</b>${tc>=G.goal?" · goal met":""}</p>
     <div class="bar"><i style="width:${Math.min(1,tc/G.goal)*100}%"></i></div>
-    <label class="fbl" for="goal">Daily goal</label>
-    <div class="seg" id="goal">${[1,2,3,5].map(n => `<button data-g="${n}" aria-pressed="${G.goal===n}">${n} lesson${n>1?"s":""}</button>`).join("")}</div>
   </div>
-  <div class="panel"><p class="goal"><b>Level ${lv}</b> · ${G.xp} XP</p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}. About 10 to 15 XP a lesson.</p></div>
+  <div class="panel"><p class="goal"><b>Level ${lv}</b> · ${G.xp} XP</p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}</p></div>
   <h2 class="fbh">Today's lessons</h2><p class="note">The next lesson in each course. Tap one to start.</p>
   <div class="today">${COURSES.map(c => { const nx = nextLesson(c); if (!nx) return ""; const L = c.modules[nx[0]].L[nx[1]];
     return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}"><i>${L.sc?ICON.map:ICON.star}</i><small>${esc(c.title)} · Module ${nx[0]+1}</small><b>${L.t}</b></button>` }).join("")}</div>
   <p class="note" style="margin-top:12px">${COURSES.filter(c => !nextLesson(c)).map(c => c.title).join(", ")}: no lessons yet.</p>`;
+}
+function renderSet() {
+  $("set").innerHTML = `<h2 class="fbh">Settings</h2><div class="panel">
+    <label class="fbl" for="goal" style="margin-top:0">Daily goal</label>
+    <div class="seg" id="goal">${[1,2,3,5].map(n => `<button data-g="${n}" aria-pressed="${G.goal===n}">${n} lesson${n>1?"s":""}</button>`).join("")}</div>
+    <p class="note">How many lessons count as a full day. Any lesson keeps your streak going.</p></div>
+    <div class="panel"><p class="goal"><b>How XP works</b></p><p class="note">10 XP per lesson plus up to 5 for no mistakes. Replays earn 5. Every ${PER_LEVEL} XP is a new level.</p></div>
+    <button class="lnk" id="setback">‹ Back to Daily</button>`;
 }
 function renderHome() {
   $("home").innerHTML = `
@@ -95,7 +101,7 @@ function render() {
   const inC = tabNow === "path" || tabNow === "vids";
   $("title").textContent = inC ? c.title : "Learn";
   document.title = inC ? c.title : "Learn";
-  renderDaily(); renderHome();
+  renderDaily(); renderHome(); renderSet();
   const inCourse = tabNow === "path" || tabNow === "vids";
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
@@ -189,15 +195,18 @@ $("home").addEventListener("click", e => {
 let tabNow = "daily";
 const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
   for (const k of ["daily","home","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","path","vids","fb"]) $("v-"+k).hidden = w !== k;
+  for (const k of ["daily","home","path","vids","fb","set"]) $("v-"+k).hidden = w !== k;
   $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
 for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("back").addEventListener("click", () => tab("home"));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
-$("daily").addEventListener("click", e => {
+$("gear").addEventListener("click", () => tab("set"));
+$("set").addEventListener("click", e => {
   const g = e.target.closest("[data-g]"); if (g) { G.goal = +g.dataset.g; save(); render(); return }
+  if (e.target.closest("#setback")) tab("daily") });
+$("daily").addEventListener("click", e => {
   const d = e.target.closest("[data-d]"); if (d) { G.cur = d.dataset.d; save(); open(+d.dataset.u, +d.dataset.l) } });
 
 // ---------- feedback, saved offline and sent by email ----------

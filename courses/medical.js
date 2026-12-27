@@ -9,5 +9,5 @@ const U=[
  {t:"Sudden illness",g:"Heart attack, stroke, allergic reactions, seizures, heat and cold.",L:[]},
  {t:"How the body works",g:"The basics behind the first aid: heart, lungs, blood and nerves.",L:[]}
 ];
-return {id:"medical",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#b91c1c",modules:U,counts:[4,4,4,4,5,5]};
+return {id:"medical",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#9a4a45",modules:U,counts:[4,4,4,4,5,5]};
 })());
