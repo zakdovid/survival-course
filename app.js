@@ -62,6 +62,7 @@ const DEFAULT_HERO = c => `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidY
 const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" target="_blank" rel="noopener">${ICON.ext}<span>${n}</span></a>`).join("");
 const srcBox = (L) => L.s && L.s.length ? `<details class="srcbox"><summary aria-label="Sources">${ICON.ext} ${L.s.length}</summary>${srcLinks(L)}</details>` : "";
 
+const cicon = c => `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon || '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/>'}</svg>`;
 // ---------- course stats ----------
 const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
@@ -85,7 +86,7 @@ function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0), tot = tc + left;
   const card = (c, n) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
-    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${L.sc?ICON.map:ICON.star}</i><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
+    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${esc(c.title)}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
   <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
   <div class="today">${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
@@ -96,14 +97,14 @@ function renderSet() {
   const play = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
   $("set").innerHTML = `<div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
-    return `<div class="cad" style="--cc:${c.color}"><h3><i></i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
+    return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
     <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
   <button class="x" data-back aria-label="Back" style="color:var(--ink)">‹</button>`;
 }
 function renderHome() {
   $("home").innerHTML = `<div class="courses" style="margin-top:18px">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), soon = !hasLessons(c) && !n;
-    return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color}${soon?";opacity:.75":""}" aria-label="${esc(c.title)}, ${soon?"coming soon":n+" of "+t+" lessons"}"><h3>${c.title}</h3><div class="row"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><b>${soon?"soon":n+"/"+t}</b></div></button>` }).join("")}</div>`;
+    return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color}${soon?";opacity:.75":""}" aria-label="${esc(c.title)}, ${soon?"coming soon":n+" of "+t+" lessons"}"><h3><i class="ci">${cicon(c)}</i>${c.title}</h3><div class="row"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><b>${soon?"soon":n+"/"+t}</b></div></button>` }).join("")}</div>`;
 }
 
 // ---------- path for the current course ----------
@@ -111,7 +112,7 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = tabNow === "path" || tabNow === "vids";
-  $("title").textContent = inC ? c.title : "";
+  $("title").innerHTML = inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : "";
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
   const inCourse = tabNow === "path" || tabNow === "vids";
