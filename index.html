@@ -89,7 +89,19 @@ details p{margin:0 0 12px}
 .lfoot.ok .btn{background:var(--good);box-shadow:0 5px 0 light-dark(#1f6e3c,#2f7a4a)}
 .lfoot.no .btn{background:var(--bad);box-shadow:0 5px 0 light-dark(#9c2318,#b9473b)}
 .win{text-align:center;padding-top:30px}
+.pic{margin:0 0 14px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;color:var(--ink)}
+.pic svg{display:block;width:100%;height:auto}
 .src{font-size:14px;color:var(--mute);margin:18px 0 0}
+.fbh{font-size:26px;line-height:1.1;margin:20px 0 4px;font-weight:900}
+.fbl{display:block;font-weight:800;font-size:15px;margin:16px 0 6px}
+textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.fbi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.fbi small{display:block;color:var(--mute);font-size:13px}
+.fbi.sent{opacity:.55}
+.lnk{background:none;border:0;color:var(--moss);font-weight:800;text-decoration:underline;padding:12px 0;min-height:44px;display:block}
+#fbn:not(:empty){background:var(--blaze);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
+#lfbbox{max-width:640px;width:100%;margin:0 auto;padding:0 16px 8px;display:grid;gap:8px}
+#lfbbox[hidden]{display:none}
 .scene{background:var(--pine);color:#fff;border-radius:18px;padding:16px;margin:0 0 14px;font-size:17px}
 .scene.end{background:var(--moss)}
 .intro{color:var(--mute);font-style:italic;margin:0 0 10px}
@@ -114,6 +126,7 @@ details p{margin:0 0 12px}
   <nav role="tablist">
     <button id="t-path" role="tab" aria-selected="true">Lessons</button>
     <button id="t-vids" role="tab" aria-selected="false">Full videos</button>
+    <button id="t-fb" role="tab" aria-selected="false">Feedback<span id="fbn"></span></button>
   </nav>
 </header>
 <main>
@@ -137,6 +150,21 @@ details p{margin:0 0 12px}
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:0"></i></div>
     <div id="units"></div>
   </section>
+  <section id="v-fb" hidden>
+    <h2 class="fbh">Tell Claude what to change</h2>
+    <p class="note">Notes save on your phone, even offline. When you're ready, tap Send: your mail app sends them as soon as you're online, and Claude updates the course.</p>
+    <label for="fbtxt" class="fbl">New note</label>
+    <textarea id="fbtxt" rows="4" placeholder="e.g. Lesson on debris huts needs a picture"></textarea>
+    <button class="btn" id="fbadd" style="margin-top:10px">Save note</button>
+    <div id="fblist"></div>
+    <div id="fbsend" hidden>
+      <label for="fbmail" class="fbl">Send to (your own email, saved on this phone only)</label>
+      <input id="fbmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <a class="btn" id="fbgo" href="#" style="text-align:center;text-decoration:none;margin-top:10px">Send notes by email</a>
+      <button class="lnk" id="fbcopy">Or copy them to paste into Claude</button>
+      <button class="lnk" id="fbclear">Clear sent notes</button>
+    </div>
+  </section>
   <section id="v-vids" hidden>
     <p class="note" style="margin-top:18px">For when you have time for a whole video. These need internet. Tap the circle when you've watched one.</p>
     <div class="vq" id="vq"></div>
@@ -144,7 +172,8 @@ details p{margin:0 0 12px}
 </main>
 
 <div id="lesson" role="dialog" aria-modal="true" aria-label="Lesson">
-  <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><div class="bar"><i id="lbar" style="width:0"></i></div></div>
+  <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><div class="bar"><i id="lbar" style="width:0"></i></div><button class="x" id="lfb" aria-label="Leave feedback on this lesson"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button></div>
+  <div id="lfbbox" hidden><textarea id="lfbtxt" rows="3" placeholder="What should change in this lesson?"></textarea><button class="btn" id="lfbsave">Save note</button></div>
   <div class="lbody" id="lbody"></div>
   <div class="lfoot" id="lfoot"><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
 </div>
@@ -304,6 +333,30 @@ const U = [
 {t:"Environments",g:"Adapt to cold, desert, jungle and forest.",L:[]},
 {t:"Camping, gear and knots",g:"Set up camp and tie the knots that matter.",L:[]}
 ];
+
+const PICS={
+"What kills you, in order":`<svg viewBox="0 0 360 170" role="img" aria-label="Bars showing 3 minutes air, 3 hours shelter, 3 days water, 3 weeks food"><g font-size="13" font-weight="800" fill="currentColor">
+<text x="8" y="30">Air</text><rect x="80" y="16" width="14" height="20" rx="5" fill="#d93a2b"/><text x="102" y="31">3 minutes</text>
+<text x="8" y="68">Shelter</text><rect x="80" y="54" width="50" height="20" rx="5" fill="#ff6a13"/><text x="138" y="69">3 hours</text>
+<text x="8" y="106">Water</text><rect x="80" y="92" width="120" height="20" rx="5" fill="#3a8fd6"/><text x="208" y="107">3 days</text>
+<text x="8" y="144">Food</text><rect x="80" y="130" width="200" height="20" rx="5" fill="#2f7a4a"/><text x="288" y="145">3 weeks</text></g></svg>`,
+"S-T-O-P":`<svg viewBox="0 0 360 110" role="img" aria-label="Four signs: Stop, Think, Observe, Plan"><g font-weight="900" text-anchor="middle">
+${["Stop","Think","Observe","Plan"].map((w,i)=>`<g transform="translate(${12+i*87} 12)"><path d="M22 0h32l22 22v32l-22 22H22L0 54V22z" fill="${["#d93a2b","#ff6a13","#d9a400","#2f7a4a"][i]}"/><text x="38" y="44" fill="#fff" font-size="${w.length>5?13:16}">${w}</text></g>`).join("")}</g></svg>`,
+"Be seen from above":`<svg viewBox="0 0 360 150" role="img" aria-label="Ground signals: V means need help, X means need medical help"><rect width="360" height="150" rx="14" fill="#6f9a5e"/><g stroke="#f4efe2" stroke-width="12" stroke-linecap="round" fill="none"><path d="M45 30l35 75 35-75"/><path d="M225 30l80 75M305 30l-80 75"/></g><g font-size="14" font-weight="800" fill="#fff" text-anchor="middle"><text x="80" y="135">V = need help</text><text x="265" y="135">X = need medical help</text></g></svg>`,
+"Five ways heat escapes":`<svg viewBox="0 0 360 200" role="img" aria-label="Person losing heat five ways: conduction to ground, convection to wind, radiation, evaporation, breathing"><rect y="168" width="360" height="32" fill="#8a6a4a"/><g fill="#1f3d2b"><circle cx="180" cy="48" r="16"/><rect x="164" y="68" width="32" height="64" rx="12"/><rect x="166" y="128" width="12" height="40" rx="5"/><rect x="182" y="128" width="12" height="40" rx="5"/></g>
+<g stroke="#ff6a13" stroke-width="4" fill="none" stroke-linecap="round"><path d="M180 172v18M172 182l8 8 8-8"/><path d="M60 80h80M60 95h80M60 110h80"/><path d="M215 90q20-10 40 0M215 105q24-10 48 0"/><path d="M196 40q20-30 30-10"/><path d="M150 76q-10-22 4-38"/></g>
+<g font-size="12" font-weight="800" fill="currentColor"><text x="196" y="198" fill="#fff">Conduction (ground)</text><text x="16" y="72">Convection (wind)</text><text x="262" y="96">Radiation</text><text x="232" y="22">Breathing</text><text x="64" y="30">Evaporation (sweat)</text></g></svg>`,
+"Three layers":`<svg viewBox="0 0 360 150" role="img" aria-label="Three layers: base wicks sweat, mid traps warmth, shell blocks wind and rain"><g font-size="13" font-weight="800">
+<rect x="10" y="20" width="100" height="110" rx="16" fill="#3a8fd6"/><text x="60" y="70" fill="#fff" text-anchor="middle">Base</text><text x="60" y="90" fill="#fff" text-anchor="middle" font-size="11">wicks sweat</text>
+<rect x="130" y="20" width="100" height="110" rx="16" fill="#ff6a13"/><text x="180" y="70" fill="#fff" text-anchor="middle">Mid</text><text x="180" y="90" fill="#fff" text-anchor="middle" font-size="11">traps warmth</text>
+<rect x="250" y="20" width="100" height="110" rx="16" fill="#1f3d2b"/><text x="300" y="70" fill="#fff" text-anchor="middle">Shell</text><text x="300" y="90" fill="#fff" text-anchor="middle" font-size="11">blocks wind, rain</text></g></svg>`,
+"Location first":`<svg viewBox="0 0 360 170" role="img" aria-label="Valley cross-section: cold air pools at the bottom, a warmer spot is higher on the slope"><path d="M0 30 L150 150 L210 150 L360 30 V170 H0Z" fill="#5f8a5a"/><path d="M110 118 L150 150 L210 150 L250 118Z" fill="#9cc7e6" opacity=".75"/><text x="180" y="138" font-size="12" font-weight="800" text-anchor="middle" fill="#14304a">Cold air pools</text>
+<g transform="translate(262 66)"><path d="M0 22 L16 0 L32 22Z" fill="#ff6a13"/></g><text x="250" y="56" font-size="12" font-weight="800" fill="currentColor">Warmer here</text><g stroke="#9cc7e6" stroke-width="3" fill="none" stroke-linecap="round"><path d="M60 70q20 18 50 40M300 70q-20 18-50 40"/></g></svg>`,
+"The debris hut":`<svg viewBox="0 0 360 170" role="img" aria-label="Debris hut: ridgepole propped on a stump, ribs, about two feet of leaves on top, dry leaves inside"><rect y="140" width="360" height="30" fill="#8a6a4a"/><rect x="290" y="92" width="26" height="48" fill="#6b4a2e"/><path d="M30 140 Q160 10 300 92 L316 92 L316 140Z" fill="#b5762f"/><path d="M60 140 Q170 50 296 96 L296 140Z" fill="#e2b866"/><path d="M40 140 L300 90" stroke="#4a3220" stroke-width="7" stroke-linecap="round"/>
+<g font-size="12" font-weight="800" fill="currentColor"><text x="96" y="40">About 2 ft of leaves</text><text x="150" y="128">Dry leaves inside</text><text x="196" y="74">Ridgepole on stump</text></g></svg>`,
+"The tarp shelter":`<svg viewBox="0 0 360 170" role="img" aria-label="A-frame tarp over a ridgeline between two trees, leaf bed underneath"><rect y="146" width="360" height="24" fill="#8a6a4a"/><rect x="30" y="20" width="16" height="126" fill="#6b4a2e"/><rect x="314" y="20" width="16" height="126" fill="#6b4a2e"/><path d="M46 60 H314" stroke="#222" stroke-width="3"/><path d="M90 60 L60 146 H300 L270 60Z" fill="#ff6a13"/><path d="M180 60 L120 146 H240Z" fill="#d65200"/><rect x="120" y="138" width="120" height="8" rx="3" fill="#e2b866"/>
+<g font-size="12" font-weight="800" fill="currentColor"><text x="120" y="52">Ridgeline (tight cord)</text><text x="128" y="164" fill="#fff">Leaf bed</text></g></svg>`
+};
 const COUNTS=[6,6,5,6,6,6,6,6,8];
 const V=[
  {id:"hw140",t:"140 Tips Every Hiker and Backpacker Should Know",s:"Homemade Wanderlust · YouTube",u:"https://youtu.be/utrdFl7E5aI"},
@@ -314,7 +367,7 @@ const V=[
  {id:"jn",t:"Off Grid with Jake and Nicole",s:"Building an off-grid homestead · YouTube",u:"https://www.youtube.com/results?search_query=Off+Grid+with+Jake+and+Nicole"}
 ];
 const K="survival-v1";
-let S={done:[],xp:0,days:[],vids:[]};
+let S={done:[],xp:0,days:[],vids:[],fb:[],mail:""};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=i=>document.getElementById(i);
@@ -345,13 +398,13 @@ function render(){
 // lesson player
 let P=null;
 function open(u,l){const L=U[u].L[l];P={u,l,L,steps:L.sc?[{k:"s",n:L.sc.start,first:1},{k:"w"}]:[...L.c.map(c=>({k:"c",c})),...L.Q.map(q=>({k:"q",q})),{k:"w"}],i:0,sel:null,checked:false,miss:0,pick:[]};$("lesson").classList.add("open");draw()}
-function close(){$("lesson").classList.remove("open");P=null;render()}
+function close(){$("lesson").classList.remove("open");$("lfbbox").hidden=true;P=null;render()}
 function draw(){
  const s=P.steps[P.i],f=$("lfoot"),b=$("lbody");f.className="lfoot";$("fb").innerHTML="";
  $("lbar").style.width=(P.i/(P.steps.length-1)*100)+"%";
  const nb=$("next");nb.disabled=false;
  if(s.k==="c"){
-  b.innerHTML=`<p class="kick">${P.L.t}</p><h2>${s.c.h}</h2>${s.c.b.map(p=>`<p>${p}</p>`).join("")}<div class="ask"><h4>You might ask</h4>${s.c.q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>${P.L.s?`<p class="src">Sources: ${P.L.s.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>`:""}`;
+  b.innerHTML=`<p class="kick">${P.L.t}</p><h2>${s.c.h}</h2>${PICS[s.c.h]?`<figure class="pic">${PICS[s.c.h]}</figure>`:""}${s.c.b.map(p=>`<p>${p}</p>`).join("")}<div class="ask"><h4>You might ask</h4>${s.c.q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>${P.L.s?`<p class="src">Sources: ${P.L.s.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>`:""}`;
   nb.textContent="Continue";
  }else if(s.k==="s"){
   const n=P.L.sc.N[s.n];
@@ -402,10 +455,28 @@ $("next").addEventListener("click",()=>{
 $("close").addEventListener("click",close);
 $("units").addEventListener("click",e=>{const n=e.target.closest(".node");if(n&&!n.disabled)open(+n.dataset.u,+n.dataset.l)});
 $("vq").addEventListener("click",e=>{const t=e.target.closest(".tick");if(!t)return;const id=t.dataset.v;S.vids=S.vids.includes(id)?S.vids.filter(x=>x!==id):[...S.vids,id];if(!S.vids.includes(id)===false){}save();render()});
-const tab=w=>{$("t-path").setAttribute("aria-selected",w==="path");$("t-vids").setAttribute("aria-selected",w==="vids");$("v-path").hidden=w!=="path";$("v-vids").hidden=w!=="vids"};
+const tab=w=>{for(const k of["path","vids","fb"]){$("t-"+k).setAttribute("aria-selected",w===k);$("v-"+k).hidden=w!==k}if(w==="fb")drawFb()};
+$("t-fb").addEventListener("click",()=>tab("fb"));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stamp=()=>{const d=new Date();return today()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const addFb=(text,where)=>{text=text.trim();if(!text)return false;S.fb.push({t:text,w:where,d:stamp(),sent:false});save();drawFb();return true};
+const pending=()=>S.fb.filter(f=>!f.sent);
+const body=()=>pending().map(f=>"- ["+f.w+", "+f.d+"] "+f.t).join("\n");
+function drawFb(){const n=pending().length;$("fbn").textContent=n||"";
+ $("fblist").innerHTML=S.fb.slice().reverse().map(f=>`<div class="fbi ${f.sent?"sent":""}">${esc(f.t)}<small>${esc(f.w)} · ${esc(f.d)}${f.sent?" · sent":""}</small></div>`).join("");
+ $("fbsend").hidden=!S.fb.length;$("fbmail").value=S.mail||"";
+ const to=(S.mail||"").trim();$("fbgo").href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent("Survival app feedback")+"&body="+encodeURIComponent(body()||"(no new notes)");}
+$("fbadd").addEventListener("click",()=>{if(addFb($("fbtxt").value,"General")){$("fbtxt").value=""}});
+$("fbmail").addEventListener("input",()=>{S.mail=$("fbmail").value;save();drawFb()});
+$("fbgo").addEventListener("click",e=>{if(!pending().length){e.preventDefault();return}if(!(S.mail||"").includes("@")){e.preventDefault();$("fbmail").focus();return}setTimeout(()=>{S.fb.forEach(f=>f.sent=true);save();drawFb()},800)});
+$("fbcopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("Survival app feedback:\n"+body());$("fbcopy").textContent="Copied. Paste it into Claude."}catch(e){$("fbcopy").textContent="Couldn't copy on this device"}});
+$("fbclear").addEventListener("click",()=>{S.fb=pending();save();drawFb()});
+$("lfb").addEventListener("click",()=>{$("lfbbox").hidden=!$("lfbbox").hidden;if(!$("lfbbox").hidden)$("lfbtxt").focus()});
+$("lfbsave").addEventListener("click",()=>{if(P&&addFb($("lfbtxt").value,"Module "+(P.u+1)+": "+P.L.t)){$("lfbtxt").value="";$("lfbbox").hidden=true;$("lfb").setAttribute("aria-label","Note saved. Leave another")}});
+drawFb();
 $("t-path").addEventListener("click",()=>tab("path"));$("t-vids").addEventListener("click",()=>tab("vids"));
 window.SURV={open:(u,l)=>open(u,l),get P(){return P}};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P&&e.target.tagName!=="TEXTAREA")close()});
 render();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
