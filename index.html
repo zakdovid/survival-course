@@ -89,6 +89,15 @@ details p{margin:0 0 12px}
 .lfoot.ok .btn{background:var(--good);box-shadow:0 5px 0 light-dark(#1f6e3c,#2f7a4a)}
 .lfoot.no .btn{background:var(--bad);box-shadow:0 5px 0 light-dark(#9c2318,#b9473b)}
 .win{text-align:center;padding-top:30px}
+.scene{background:var(--pine);color:#fff;border-radius:18px;padding:16px;margin:0 0 14px;font-size:17px}
+.scene.end{background:var(--moss)}
+.intro{color:var(--mute);font-style:italic;margin:0 0 10px}
+.ord{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:8px;border:2px dashed var(--line);border-radius:14px;margin:10px 0}
+.chip{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px;text-align:left}
+.chip b{color:var(--blaze2);margin-right:6px}
+.opt.meh{border-color:#d9a400;background:light-dark(#fff6d6,#3a3014)}
+.lfoot.meh{background:light-dark(#fff1c2,#3a3014);border-color:transparent}
+.lfoot.meh .btn{background:#d9a400;box-shadow:0 5px 0 #9c7600}
 .win svg{width:150px;height:150px}
 .win .big{font-size:44px;font-weight:900;color:var(--blaze);margin:6px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -148,7 +157,8 @@ const U = [
    q:[["Is it really exactly 3 hours?","No. The numbers are a memory aid, not a timer. In mild, dry weather you can go much longer than 3 hours without shelter. In wind, rain and near-freezing temperatures, people can get dangerously cold in less."],["Why is shelter ahead of water?","Losing body heat (hypothermia) or overheating can kill in hours. Dehydration takes days. You fix the faster killer first."],["What does 'shelter' include?","Anything that keeps your body temperature normal: the clothes you're wearing, a jacket, a tarp, a pile of leaves to lie on, or a fire. Clothing is your first shelter."]]},
   {h:"Food is last",b:["Most people lost in the woods in the US are found within a day or two, long before hunger is a real danger. Hunting and foraging burn energy and time, and a wrong plant can make you sick.","Water matters more: in heat or with hard effort you lose it fast, and dehydration makes you tired, confused and cold."],
    q:[["So should I never eat?","Eat what you carried. Just don't spend your energy searching for food early on. Shelter, signaling and water come first."]]}],
-  Q:[{q:"You're lost on a cold, rainy afternoon. What do you deal with first?",o:["Finding food","Getting warm and dry","Finding a stream"],a:1,w:"Cold and wet can kill in hours, so shelter and body heat come before water and food."},
+  Q:[{k:"order",q:"Put these in the order you deal with them.",o:["Breathing and bleeding","Shelter and body heat","Water","Food"],w:"Air and bleeding (minutes), shelter (hours), water (days), food (weeks)."},
+     {q:"You're lost on a cold, rainy afternoon. What do you deal with first?",o:["Finding food","Getting warm and dry","Finding a stream"],a:1,w:"Cold and wet can kill in hours, so shelter and body heat come before water and food."},
      {q:"About how long can a person go without water?",o:["3 hours","3 days","3 weeks"],a:1,w:"Roughly 3 days, less in heat or with hard effort."},
      {q:"Why do most survival experts say food is the lowest priority?",o:["Most people are found well before hunger becomes dangerous","Wild food is always poisonous","You can't digest food when stressed"],a:0,w:"Most rescues happen within days, and people can go weeks without food."}]},
  {t:"STOP when you're lost",c:[
@@ -156,7 +166,9 @@ const U = [
    q:[["What if I feel panic anyway?","That's normal. Sit down, drink some water and take slow breaths. Do one small useful task, like checking what's in your bag. Action you choose calms you down; running doesn't."],["How long should I stop for?","Long enough to calm down and make a plan, often 10 to 15 minutes. There's no rush unless you're in immediate danger."]]},
   {h:"Usually, stay put",b:["If someone knows your route and when you're due back, search teams will start there. Staying in one place makes you much easier to find. People who keep wandering often move away from the search area.","Move only if your spot isn't safe (rising water, rockfall, no protection from weather), if you know for sure the way back, or if nobody will be looking for you."],
    q:[["Isn't it better to try to walk out?","Usually not, if people know where you went. Moving burns energy, risks injury and makes you a moving target. Rescuers find people who stay put faster."],["What if nobody knows where I am?","Then walking out may be your best option. Pick a clear goal, like going back to a trail or road you know, and mark your path so you can retrace it."]]}],
-  Q:[{q:"What does the O in STOP stand for?",o:["Orient","Observe","Organize"],a:1,w:"Stop, Think, Observe, Plan."},
+  Q:[{k:"order",q:"Put the steps of STOP in order.",o:["Stop","Think","Observe","Plan"],w:"Stop, Think, Observe, Plan."},
+     {q:"True or false: if people know your route, walking out is usually faster than waiting.",o:["True","False"],a:1,w:"False. Searchers start on your planned route, so staying put usually gets you found sooner."},
+     {q:"What does the O in STOP stand for?",o:["Orient","Observe","Organize"],a:1,w:"Stop, Think, Observe, Plan."},
      {q:"Your family knows your trail and return time. You're lost but safe. What's usually best?",o:["Stay where you are and make yourself easy to find","Walk until you find a road","Climb the nearest ridge right away"],a:0,w:"Searchers start with your planned route, so staying put gets you found faster."},
      {q:"Which is a good reason to move?",o:["You're bored","Your spot is flooding","It's getting dark"],a:1,w:"Move if staying is unsafe. Darkness is a reason to stay and prepare, not to rush."}]},
  {t:"Tell someone, carry the essentials",c:[
@@ -182,7 +194,36 @@ const U = [
    q:[["What if I'm alone and scared at night?","Keep your hands busy with small jobs, talk to yourself calmly and plan tomorrow's tasks. Nights feel longest; most people are found in daylight."]]}],
   Q:[{q:"According to survival research, what matters most?",o:["Expensive gear","Attitude and accepting the situation","Being very fit"],a:1,w:"Mindset keeps coming up as the deciding factor."},
      {q:"How do you handle an overwhelming situation?",o:["Wait for it to pass","Break it into small tasks","Focus on the worst case"],a:1,w:"Small tasks create small wins and keep you thinking clearly."},
-     {q:"What's a common mistake people who don't survive make?",o:["Stopping to rest","Denying they're lost and pushing on","Building a shelter too early"],a:1,w:"Denial keeps people on a bad plan."}]}
+     {q:"What's a common mistake people who don't survive make?",o:["Stopping to rest","Denying they're lost and pushing on","Building a shelter too early"],a:1,w:"Denial keeps people on a bad plan."}]},
+ {t:"Scenario: lost before dark",sc:{start:"a",intro:"A day hike in a state park an hour north of the city. You make every call. There's no undo.",N:{
+  a:{x:"It's 3:30 PM in November. You notice you haven't seen a trail marker in about 20 minutes. Sunset is at 4:40. What do you do?",c:[
+   {t:"Walk faster to find the trail before dark",to:"rush",ok:-1,w:"Hurrying when lost is how people get more lost and get hurt."},
+   {t:"Stop, sit down, drink some water and think",to:"stop",ok:1,w:"That's STOP. A calm head is your best tool right now."}]},
+  rush:{x:"You speed up over rocky ground and roll your ankle. It hurts but holds your weight. Nothing around you looks familiar now.",c:[
+   {t:"Stop here and take stock",to:"stop",ok:1,w:"Better late than never. You've lost time and gained a sore ankle, but you're thinking again."}]},
+  stop:{x:"Your phone has 18% battery and one bar. Your wife knows your route and expects you back by 6 PM. You can't work out where you left the trail.",c:[
+   {t:"Call 911 now and share your location",to:"call",ok:1,w:"Calling early is smart. Rescuers would much rather find you at 4 PM than at midnight."},
+   {t:"Use the phone's map to try to find your own way back",to:"map",ok:0,w:"Checking the map is fine, but leaving GPS running drains the battery you may need to call for help."},
+   {t:"Wait it out and hope someone comes",to:"wait",ok:-1,w:"No one will start looking until after 6 PM, and nobody knows you're off the trail."}]},
+  map:{x:"After 15 minutes you're at 9% battery and you still can't tell where the trail went.",c:[
+   {t:"Call 911 now while you still can",to:"call",ok:1,w:"Good. The battery is now precious, so make the call count."}]},
+  wait:{x:"It's 4:15. The light is going and the wind is picking up. Your phone still has 18%.",c:[
+   {t:"Call 911 now",to:"call",ok:1,w:"Good call. Every minute of daylight matters for both you and the searchers."}]},
+  call:{x:"The dispatcher gets your location and says a team is coming, but they won't reach you until after dark. They ask you to stay where you are. It's getting cold, about 35°F tonight. Your cotton hoodie is damp with sweat.",c:[
+   {t:"Swap the damp hoodie for your dry spare layer and rain shell, then sit on your pack and a pile of leaves",to:"warm",ok:1,w:"Exactly. Dry layers and ground insulation stop the two biggest heat losses."},
+   {t:"Spend the last light trying to start a fire",to:"fire",ok:0,w:"A fire helps, but getting dry and off the cold ground comes first and takes less time."},
+   {t:"Keep walking around to stay warm",to:"walk",ok:-1,w:"Moving makes you sweat more and moves you away from where rescuers expect you."}]},
+  fire:{x:"Everything is damp, and after 25 minutes you have smoke but no flame. You're shivering hard now, and it's dark.",c:[
+   {t:"Give up on the fire, put on the dry layer and build a leaf bed",to:"warm",ok:1,w:"Right priority. Insulation is reliable, and fire can wait for better conditions."}]},
+  walk:{x:"After 20 minutes you're sweaty and colder than before, and the dispatcher's location for you is now wrong.",c:[
+   {t:"Stop, text your new location, change into the dry layer and build a leaf bed",to:"warm",ok:1,w:"Good recovery. Staying put and staying dry is the plan now."}]},
+  warm:{x:"You're shivering a little but steady. Around 8 PM you hear faint voices far off calling your name.",c:[
+   {t:"Blow three sharp blasts on your whistle, then listen",to:"end",ok:1,w:"Three of anything means help, and a whistle carries much farther than your voice."},
+   {t:"Shout back as loud as you can",to:"end2",ok:0,w:"It might work, but voices don't carry far through trees and your throat gives out fast."},
+   {t:"Run toward the voices in the dark",to:"end3",ok:-1,w:"Running at night on rocky ground is how a sore ankle becomes a broken one."}]},
+  end:{end:1,x:"The searchers answer your whistle and reach you 20 minutes later. You walk out with them, cold but fine. You stayed calm, called early, stayed put and got warm before you got lost in the details."},
+  end2:{end:1,x:"After a lot of shouting, the searchers find you. You're hoarse but fine. Next time, carry a whistle: it's louder and you can keep it up for hours."},
+  end3:{end:1,x:"You trip in the dark and hurt your wrist. The searchers find you, but the walk out is slow and painful. In the dark, let rescuers come to you and use sound to guide them."}}}},
 ]},
 {t:"Shelter and staying warm",g:"Stay warm and dry, the skill that saves the most lives.",L:[
  {t:"How your body loses heat",c:[
@@ -206,7 +247,9 @@ const U = [
    q:[["Can you get hypothermia in summer?","Yes. A soaked hiker in wind at 50°F (10°C) can become hypothermic. Many cases happen in cool, wet weather rather than deep cold."],["Why is confusion so dangerous?","People with hypothermia stop making good decisions and often don't realize they're in trouble. That's why you watch your partner and they watch you."]]},
   {h:"What to do",b:["Stop heat loss right away: get out of wind and rain, replace wet clothes with dry ones, and put insulation under and around the person. Wrap them in sleeping bags or a tarp like a burrito.","If they're awake and can swallow, give warm, sweet drinks and food so their body has fuel to make heat. Handle someone who's severely cold gently, and get help."],
    q:[["Should I rub their arms and legs?","No. Rubbing doesn't help much and can be harmful in severe cases. Insulate and add gentle heat, like warm water bottles near the chest and armpits."],["Why sweet drinks?","Sugar is quick fuel, and shivering burns lots of energy. Warmth from the drink helps a little, but the calories matter more."]]}],
-  Q:[{q:"Which is a sign of hypothermia?",o:["Stumbling and slurred speech","Sweating heavily","Feeling hungry"],a:0,w:"The umbles: stumbles, mumbles, fumbles, grumbles."},
+  Q:[{k:"order",q:"Put the hypothermia care steps in order.",o:["Get out of wind and rain","Swap wet clothes for dry","Insulate under and around them","Give warm, sweet drinks if they can swallow"],w:"Stop the heat loss first, then insulate, then add fuel."},
+     {q:"True or false: you can get hypothermia when it's 50°F out.",o:["True","False"],a:0,w:"True. Wet clothes and wind can make you hypothermic well above freezing."},
+     {q:"Which is a sign of hypothermia?",o:["Stumbling and slurred speech","Sweating heavily","Feeling hungry"],a:0,w:"The umbles: stumbles, mumbles, fumbles, grumbles."},
      {q:"A cold, confused hiker has stopped shivering. This means...",o:["They're warming up","It may be getting worse","They're fine"],a:1,w:"Shivering stopping while still cold and confused is a sign of serious hypothermia."},
      {q:"What's the first step in treating hypothermia?",o:["Rubbing their limbs","Stopping further heat loss","Giving them alcohol"],a:1,w:"Get them out of wind and wet and insulate them first. Never give alcohol."}]},
  {t:"Picking a shelter spot",c:[
@@ -224,7 +267,33 @@ const U = [
    q:[["What knots do I need?","A few: a bowline to tie around a tree, a taut-line hitch to tighten guy lines and a trucker's hitch for a tight ridgeline. Module 9 covers them."],["What kind of tarp?","Any light, waterproof tarp about 8 by 10 feet works. Bright colors also help rescuers spot you."]]}],
   Q:[{q:"How thick should a debris hut's covering be?",o:["A few inches","About 2 to 3 feet","However much you have"],a:1,w:"Thick enough that your arm sinks in to the elbow with no light showing."},
      {q:"In a tarp shelter, what's the ridgeline?",o:["A cord tied between two trees","The floor","A drainage ditch"],a:0,w:"The tarp drapes over a tight cord between two trees."},
-     {q:"Which end of a tarp shelter should face the wind?",o:["The open end","A closed or narrow end","It doesn't matter"],a:1,w:"Point a low or closed end into the wind to block it."}]}
+     {q:"Which end of a tarp shelter should face the wind?",o:["The open end","A closed or narrow end","It doesn't matter"],a:1,w:"Point a low or closed end into the wind to block it."}]},
+ {t:"Scenario: soaked at dusk",sc:{start:"a",intro:"You're on a fall hike with a friend. It starts raining hard, it's 45°F, and the car is 3 miles away.",N:{
+  a:{x:"An hour into the rain, your friend is stumbling, slurring a bit and fumbling with their jacket zipper. They insist they're fine.",c:[
+   {t:"Push on to the car as fast as you can",to:"push",ok:-1,w:"Those are the umbles. Three more miles in the rain could make it much worse."},
+   {t:"Stop now and treat it as hypothermia",to:"stop",ok:1,w:"Right. Stumbling, mumbling and fumbling mean their core is cooling. Act now."}]},
+  push:{x:"Half a mile later, your friend stops shivering, but they're more confused, not less.",c:[
+   {t:"Stop immediately and start warming them",to:"stop",ok:1,w:"Shivering stopping while still confused is a danger sign. Good that you stopped."}]},
+  stop:{x:"You need somewhere to work. Nearby there's a flat spot by the creek at the bottom of the valley, and a spot halfway up the slope under a big tree with a dead branch hanging over it.",c:[
+   {t:"The flat spot by the creek",to:"creek",ok:-1,w:"Cold air sinks into valley bottoms, and creek-side ground is damp and can flood."},
+   {t:"Halfway up the slope, but a few yards away from the dead branch",to:"site",ok:1,w:"Good. It's warmer than the valley bottom, and you looked up first."}]},
+  creek:{x:"It's noticeably colder and the ground is soggy. The creek is rising with the rain.",c:[
+   {t:"Move up the slope, away from the dead branch",to:"site",ok:1,w:"Better. Higher, drier and safer."}]},
+  site:{x:"You have a small tarp, some cord and your packs. Your friend's cotton shirt is soaked under their jacket. What first?",c:[
+   {t:"Rub their arms and legs hard to warm them",to:"rub",ok:-1,w:"Rubbing doesn't add much heat and can be harmful in serious cases."},
+   {t:"Rig the tarp, swap their wet shirt for a dry layer from your pack and sit them on the packs",to:"tarp",ok:1,w:"Stop the heat loss: out of the rain, dry layer on, off the cold ground."}]},
+  rub:{x:"Your friend is still soaked and shivering in the rain.",c:[
+   {t:"Get them under cover and into a dry layer",to:"tarp",ok:1,w:"Yes. Stopping the heat loss comes before anything else."}]},
+  tarp:{x:"You tie the cord between two trees for a ridgeline and drape the tarp over it. The wind is blowing hard from the west.",c:[
+   {t:"Point the open end into the wind for airflow",to:"windy",ok:-1,w:"Wind blowing in steals heat by convection."},
+   {t:"Point a low, closed end into the wind",to:"fuel",ok:1,w:"Right. The tarp now blocks the wind instead of catching it."}]},
+  windy:{x:"Rain and wind blow straight in. Your friend is shivering harder.",c:[
+   {t:"Re-tie it with the low end facing the wind",to:"fuel",ok:1,w:"Good fix. Now it shelters you."}]},
+  fuel:{x:"Out of the wind and in a dry layer, your friend is shivering steadily and talking more clearly. You have a thermos of hot tea and some candy.",c:[
+   {t:"Give them the sweet tea and candy, then wrap them in everything dry you have",to:"end",ok:1,w:"Sugar is fuel for shivering, and wrapping them up traps the heat they make."},
+   {t:"Save the food in case you're out here for days",to:"end2",ok:0,w:"Food is low priority for you, but for someone hypothermic it's medicine. Use it now."}]},
+  end:{end:1,x:"An hour later your friend is warm, clear-headed and annoyed about the whole thing, which is a great sign. When the rain eases, you walk slowly back to the car together."},
+  end2:{end:1,x:"Your friend warms up, but slowly. Once you share the food they perk up faster. Next time, give sugar and warm drinks early. They help the body make heat."}}}},
 ]},
 {t:"Water",g:"Find water and make it safe to drink.",L:[]},
 {t:"Fire",g:"Light a fire reliably, even when it's wet.",L:[]},
@@ -234,7 +303,7 @@ const U = [
 {t:"Environments",g:"Adapt to cold, desert, jungle and forest.",L:[]},
 {t:"Camping, gear and knots",g:"Set up camp and tie the knots that matter.",L:[]}
 ];
-const COUNTS=[5,5,4,5,5,5,5,5,7];
+const COUNTS=[6,6,5,6,6,6,6,6,8];
 const V=[
  {id:"hw140",t:"140 Tips Every Hiker and Backpacker Should Know",s:"Homemade Wanderlust · YouTube",u:"https://youtu.be/utrdFl7E5aI"},
  {id:"aitw",t:"Alone in the Wilderness",s:"Dick Proenneke builds a cabin alone in Alaska · free on Plex",u:"https://watch.plex.tv/show/alone-in-the-wilderness/season/0/episode/1"},
@@ -253,6 +322,7 @@ const streak=()=>{let n=0,d=new Date();const has=x=>S.days.includes(x);const f=x
 const total=COUNTS.reduce((a,b)=>a+b,0);
 const ICON={check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#fff" stroke-width="2.2"/></svg>',
  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" opacity=".45"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".45"/></svg>'};
 const lid=(u,l)=>u+"-"+l;
 function render(){
@@ -266,14 +336,14 @@ function render(){
   const ready=u.L.length>0;
   const nodes=ready?u.L.map((l,li)=>{const id=lid(ui,li),d=S.done.includes(id),now=next&&next[0]===ui&&next[1]===li;
    const cls=d?"done":now?"now":"",x=off[li%3]*(li%2?1:-1)/1.5;
-   return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now?"":"disabled"} aria-label="Lesson ${li+1}: ${l.t}${d?", done":now?", start":", locked"}">${d?ICON.check:now?ICON.star:ICON.lock}</button><div class="lab">${l.t}</div></div>`}).join("")
+   return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now?"":"disabled"} aria-label="Lesson ${li+1}: ${l.t}${d?", done":now?", start":", locked"}">${d?ICON.check:now?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${l.t}</div></div>`}).join("")
    :`<p class="note" style="text-align:center">${COUNTS[ui]} lessons · being written</p>`;
   return `<div class="unit ${ready?"":"off"}"><h2>Module ${ui+1}: ${u.t}</h2><p>${u.g}</p></div><div class="path">${nodes}</div>`}).join("");
  $("vq").innerHTML=V.map(v=>{const on=S.vids.includes(v.id);return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener">Watch</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${v.t}" aria-pressed="${on}">${on?ICON.check:""}</button></div>`}).join("");
 }
 // lesson player
 let P=null;
-function open(u,l){const L=U[u].L[l];P={u,l,L,steps:[...L.c.map(c=>({k:"c",c})),...L.Q.map(q=>({k:"q",q})),{k:"w"}],i:0,sel:null,checked:false,miss:0};$("lesson").classList.add("open");draw()}
+function open(u,l){const L=U[u].L[l];P={u,l,L,steps:L.sc?[{k:"s",n:L.sc.start,first:1},{k:"w"}]:[...L.c.map(c=>({k:"c",c})),...L.Q.map(q=>({k:"q",q})),{k:"w"}],i:0,sel:null,checked:false,miss:0,pick:[]};$("lesson").classList.add("open");draw()}
 function close(){$("lesson").classList.remove("open");P=null;render()}
 function draw(){
  const s=P.steps[P.i],f=$("lfoot"),b=$("lbody");f.className="lfoot";$("fb").innerHTML="";
@@ -282,19 +352,42 @@ function draw(){
  if(s.k==="c"){
   b.innerHTML=`<p class="kick">${P.L.t}</p><h2>${s.c.h}</h2>${s.c.b.map(p=>`<p>${p}</p>`).join("")}<div class="ask"><h4>You might ask</h4>${s.c.q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
   nb.textContent="Continue";
+ }else if(s.k==="s"){
+  const n=P.L.sc.N[s.n];
+  b.innerHTML=`<p class="kick">${P.L.t}</p>${s.first?`<p class="intro">${P.L.sc.intro}</p>`:""}<div class="scene ${n.end?"end":""}">${n.x}</div>${n.end?"":`<div class="opts">${n.c.map((c,i)=>`<button class="opt" data-i="${i}">${c.t}</button>`).join("")}</div>`}`;
+  if(n.end){nb.textContent="Continue"}else{nb.textContent="Choose";nb.disabled=true;P.sel=null;P.checked=false}
+ }else if(s.k==="q"&&s.q.k==="order"){
+  P.pick=[];P.checked=false;P.bank=s.q.o.map((x,i)=>i).sort(()=>Math.random()-.5);
+  if(P.bank.every((x,i)=>x===i))P.bank.reverse();
+  b.innerHTML=`<p class="kick">Put in order</p><h2>${s.q.q}</h2><div class="ord" id="ans"></div><div class="opts" id="bank"></div>`;
+  drawOrder();nb.textContent="Check";nb.disabled=true;
  }else if(s.k==="q"){
   b.innerHTML=`<p class="kick">Quick check</p><h2>${s.q.q}</h2><div class="opts">${s.q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
   nb.textContent="Check";nb.disabled=true;P.sel=null;P.checked=false;
  }else{
   const gain=10+Math.max(0,5-P.miss*2);P.gain=gain;
-  b.innerHTML=`<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><p class="kick">Lesson complete</p><div class="big">+${gain} XP</div><p>${P.miss?P.miss+" to review next time.":"No mistakes."}</p></div>`;
+  b.innerHTML=`<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><p class="kick">${P.L.sc?"Scenario complete":"Lesson complete"}</p><div class="big">+${gain} XP</div><p>${P.L.sc?(P.miss?P.miss+" risky call"+(P.miss>1?"s":"")+". Try it again for a cleaner run.":"Clean run, no risky calls."):(P.miss?P.miss+" to review next time.":"No mistakes.")}</p></div>`;
   nb.textContent="Finish";
  }
  b.scrollTop=0;
 }
-$("lbody").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o||!P||P.checked)return;document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");P.sel=+o.dataset.i;$("next").disabled=false});
+function drawOrder(){const q=P.steps[P.i].q;$("ans").innerHTML=P.pick.map((x,j)=>`<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("")||'<span class="note">Tap the items below in order</span>';$("bank").innerHTML=P.bank.filter(x=>!P.pick.includes(x)).map(x=>`<button class="opt" data-b="${x}">${q.o[x]}</button>`).join("");$("next").disabled=P.pick.length!==q.o.length}
+$("lbody").addEventListener("click",e=>{if(P&&!P.checked&&P.steps[P.i].q?.k==="order"){const c=e.target.closest("[data-b],[data-p]");if(!c)return;if(c.dataset.b!=null)P.pick.push(+c.dataset.b);else P.pick.splice(+c.dataset.p,1);drawOrder();return}const o=e.target.closest(".opt");if(!o||!P||P.checked)return;document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");P.sel=+o.dataset.i;$("next").disabled=false});
 $("next").addEventListener("click",()=>{
  const s=P.steps[P.i];
+ if(s.k==="s"&&!P.L.sc.N[s.n].end&&!P.checked){
+  P.checked=true;const c=P.L.sc.N[s.n].c[P.sel],f=$("lfoot");f.className="lfoot "+(c.ok>0?"ok":c.ok<0?"no":"meh");
+  document.querySelectorAll(".opt").forEach((x,i)=>{if(i===P.sel)x.classList.add(c.ok>0?"ok":c.ok<0?"no":"meh")});
+  $("fb").innerHTML=(c.ok>0?"Good call.":c.ok<0?"That went badly.":"Okay, but not the best move.")+`<span>${c.w}</span>`;
+  if(c.ok<0)P.miss++;P.steps.splice(P.i+1,0,{k:"s",n:c.to});
+  $("next").textContent="Continue";return;
+ }
+ if(s.k==="q"&&s.q.k==="order"&&!P.checked){
+  P.checked=true;const ok=P.pick.every((x,i)=>x===i),f=$("lfoot");f.className="lfoot "+(ok?"ok":"no");
+  $("fb").innerHTML=(ok?"Nice!":"Not quite. The right order: "+s.q.o.join(", ")+".")+`<span>${s.q.w}</span>`;
+  if(!ok){P.miss++;P.steps.splice(P.steps.length-1,0,{k:"q",q:s.q})}
+  $("next").textContent="Continue";return;
+ }
  if(s.k==="q"&&!P.checked){
   P.checked=true;const ok=P.sel===s.q.a,f=$("lfoot");f.className="lfoot "+(ok?"ok":"no");
   document.querySelectorAll(".opt").forEach((x,i)=>{if(i===s.q.a)x.classList.add("ok");else if(i===P.sel)x.classList.add("no")});
@@ -310,6 +403,7 @@ $("units").addEventListener("click",e=>{const n=e.target.closest(".node");if(n&&
 $("vq").addEventListener("click",e=>{const t=e.target.closest(".tick");if(!t)return;const id=t.dataset.v;S.vids=S.vids.includes(id)?S.vids.filter(x=>x!==id):[...S.vids,id];if(!S.vids.includes(id)===false){}save();render()});
 const tab=w=>{$("t-path").setAttribute("aria-selected",w==="path");$("t-vids").setAttribute("aria-selected",w==="vids");$("v-path").hidden=w!=="path";$("v-vids").hidden=w!=="vids"};
 $("t-path").addEventListener("click",()=>tab("path"));$("t-vids").addEventListener("click",()=>tab("vids"));
+window.SURV={open:(u,l)=>open(u,l),get P(){return P}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P)close()});
 render();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{});
