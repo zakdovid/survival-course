@@ -6,7 +6,8 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 
 1. Copy `_template.js` to `courses/<name>.js` and fill it in.
 2. Add `<script src="courses/<name>.js"></script>` to `index.html`, above `app.js`.
-3. Add `"./courses/<name>.js"` to `CORE` in `sw.js`, so it works offline. Phones pick up changes on their next open while online.
+3. Add `"./courses/<name>.js"` to `CORE` in `sw.js`, so it works offline.
+4. Run `./bump.sh learn-vN` with a new N before pushing. Phones load the new version when the app is opened or brought back while online.
 
 ## What a course file holds
 

@@ -28,7 +28,10 @@ header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding
 .top h1{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1}
 .stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px}
 .stat svg{width:22px;height:22px}
-button.stat{background:#ffffff1f;border:0;color:#fff;border-radius:99px;padding:6px 10px;min-height:40px}
+.top .stat,.top .x{flex:none}
+.top h1{flex:1 1 auto;min-width:60px}
+.top h1 .ci{flex:none}
+button.stat{background:#ffffff1f;border:0;color:#fff;border-radius:99px;padding:6px 9px;min-height:40px;gap:3px}
 nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:2px solid var(--line);padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px)}
 nav button{flex:1;display:flex;justify-content:center;align-items:center;background:none;border:0;border-top:4px solid transparent;color:var(--mute);font-weight:800;padding:10px 4px 12px;min-height:56px;max-width:220px;margin:0 auto}
 nav button[aria-selected=true]{color:var(--blaze2);border-color:var(--blaze)}

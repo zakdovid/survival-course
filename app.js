@@ -1,6 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
+const APP_V = "learn-v11"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -251,7 +252,16 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && !location.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P) { reloaded = true; location.reload() } });
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}) });
+    // iPhone keeps the app open in the background, so check for a new version each time it comes back.
+    const check = async () => { reg.update().catch(() => {});
+      try { const r = await fetch("version.json", {cache: "no-store"}); const v = (await r.json()).v;
+        const busy = P || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
+        const n = +(sessionStorage.getItem("reloads") || 0), last = +(sessionStorage.getItem("reloadAt") || 0), recent = Date.now() - last < 60000;
+        if (v && v !== APP_V && !busy && !reloaded && !(recent && n >= 2)) { reloaded = true; sessionStorage.setItem("reloads", recent ? n + 1 : 1); sessionStorage.setItem("reloadAt", Date.now()); location.reload() } } catch(e) {} };
+    check();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check() });
+    window.addEventListener("pageshow", e => { if (e.persisted) check() });
+    window.addEventListener("focus", check);
   }).catch(() => {});
 }
 }
