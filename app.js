@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v11"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v12"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -73,11 +73,11 @@ function renderStreak() {
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
     return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
   $("streakv").innerHTML = `<div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>days</span></div><div class="st"><b>${weekStreak()}</b><span>weeks</span></div><div class="st"><b>${bestStreak()}</b><span>best</span></div></div>
-  <div class="panel"><div class="week" style="margin:0">${week}</div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
+  <div class="panel"><div class="week" style="margin:0">${week}</div></div>`;
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
-  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div><button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
+  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div>`;
 }
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
@@ -86,8 +86,8 @@ function renderDaily() {
     return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${esc(c.title)}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
   <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  <div class="today">${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
-  ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="today">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
+  <div class="todaylist">${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
+  ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="todaylist">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
   const pause = lu("pause",22,2.2);
@@ -97,7 +97,7 @@ function renderSet() {
     return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
     <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
-  <button class="x" data-back aria-label="Back" style="color:var(--ink)">${lu("chevron-left",28,2.4)}</button>`;
+  `;
 }
 function renderHome() {
   $("home").innerHTML = `<div class="courses" style="margin-top:18px">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), soon = !hasLessons(c) && !n;
@@ -110,7 +110,8 @@ function render() {
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = tabNow === "path" || tabNow === "vids";
   const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
-  $("title").innerHTML = inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "";
+  const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.6)}</button>` : "";
+  $("title").innerHTML = back + (inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "");
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
   const inCourse = tabNow === "path" || tabNow === "vids";
@@ -210,7 +211,6 @@ const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
   $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
 for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
-$("back").addEventListener("click", () => tab("home"));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
 $("gear").addEventListener("click", () => sheet("set"));
@@ -218,7 +218,7 @@ let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
 $("b-streak").addEventListener("click", () => sheet("streak"));
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.querySelector("main").addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(tabNow === "path" || tabNow === "vids" ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   const n = e.target.closest("[data-cn]"); if (n) { const k = {...cad(n.dataset.cn)}; k.n = Math.min(10, Math.max(1, k.n + +n.dataset.dn)); if (k.per === "off") k.per = "day"; G.cad[n.dataset.cn] = k; save(); render(); return }
