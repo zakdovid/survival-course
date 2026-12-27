@@ -202,5 +202,12 @@ $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value,
 window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get G() { return G }, tab};
 document.addEventListener("keydown", e => { if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
 drawFb(); tab(G.cur && cs(G.cur).done.length ? "path" : "home"); save();
-if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
+  // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P) { reloaded = true; location.reload() } });
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}) });
+  }).catch(() => {});
+}
 }
