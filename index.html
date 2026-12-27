@@ -326,7 +326,28 @@ const U = [
   end2:{end:1,x:"Your friend warms up, but slowly. Once you share the food they perk up faster. Next time, give sugar and warm drinks early. They help the body make heat."}}}},
 ]},
 {t:"Water",g:"Find water and make it safe to drink.",L:[]},
-{t:"Fire",g:"Light a fire reliably, even when it's wet.",L:[]},
+{t:"Fire",g:"Light a fire reliably, even when it's wet.",L:[
+ {t:"Build your first fire",open:1,s:[["Smokey Bear: How to build your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-build-your-campfire"],["Smokey Bear: How to put out your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-maintain-and-extinguish-your-campfire"],["REI: How to build a campfire","https://www.rei.com/learn/expert-advice/campfire-basics.html"]],c:[
+  {h:"What you need",b:["A fire needs three sizes of fuel, from smallest to biggest. <b>Tinder</b> catches the flame: dry grass, leaves, pine needles, tiny twigs. <b>Kindling</b> is sticks smaller than about 1 inch thick. <b>Fuel wood</b> is bigger pieces, no thicker than your wrist.","Gather all three before you strike a match, about two big handfuls of tinder and an armful of kindling. Also have water, a bucket or pot and something to stir with, so you can put the fire out."],
+   q:[["Why three sizes?","A match can only light something tiny. Tinder burns hot for a few seconds, long enough to light kindling, and burning kindling is hot enough to light bigger wood. Skipping a size is the most common reason fires die."],["How do I know if wood is dry enough?","Dry sticks snap cleanly with a crack. If they bend, they're too wet. Dead branches still attached to trees are often drier than ones on the ground."]]},
+  {h:"Step 1: Pick and prep the spot",b:["Check that fires are allowed. Use an existing fire ring if there is one. Otherwise pick a flat, open spot at least 15 feet from tents, bushes and low branches, clear a circle about 10 feet across down to bare dirt, and ring it with rocks."],
+   q:[["Why so much space?","Sparks and embers jump. Clearing the ground and keeping away from overhanging branches stops a small campfire from becoming a wildfire."]]},
+  {h:"Step 2: Make a tinder nest",b:["Put a loose, fist-sized ball of tinder in the center of the ring. Keep it fluffy: fire needs air, and a packed ball smothers itself."],
+   q:[["What if I have no natural tinder?","Cotton balls with petroleum jelly, dryer lint or a commercial fire starter cube all work and weigh almost nothing. Many people carry some in their kit."]]},
+  {h:"Step 3: Build a teepee of kindling",b:["Lean the thinnest kindling against each other over the tinder in a cone, like a teepee. Leave a gap on the side the wind is coming from, so you can reach in to light it and air can flow in.","Then lean a few slightly thicker sticks around the outside."],
+   q:[["Are there other ways to stack it?","Yes. A log cabin (sticks stacked in a square, crisscrossed) burns longer and is good for cooking. The teepee lights fastest, so it's the best one to learn first."]]},
+  {h:"Step 4: Light the tinder and blow gently",b:["Light the tinder at the bottom, on the windward side, so the flame climbs up into the kindling. Never use gasoline or lighter fluid.","Once it catches, blow softly at the base. That feeds it oxygen. Blowing hard just scatters the tinder."],
+   q:[["Why light from the bottom?","Flames go up. Fire lit at the bottom rises through the tinder and into the kindling above it."]]},
+  {h:"Step 5: Feed it slowly",b:["When the kindling is burning well, add slightly bigger sticks one or two at a time, then fuel wood. Add too much at once and you'll smother it.","Keep the fire small. A small fire is easier to control and burns more completely."],
+   q:[["My fire keeps going out. Why?","Usually one of three things: the wood is damp, you jumped to big wood too fast, or the pile is packed too tight for air. Go back a size and add more small sticks."]]},
+  {h:"Step 6: Drown, stir, drown, feel",b:["To put it out, <b>drown</b> it with lots of water until the hissing stops. <b>Stir</b> the ashes and embers with a stick or shovel. <b>Drown</b> it again. Then <b>feel</b> by holding the back of your hand over the ashes.","If it's too hot to touch, it's too hot to leave. Don't rely on dirt or sand alone, because they can hide hot coals that flare up later."],
+   q:[["Why the back of my hand?","It's sensitive to heat and you can hover it safely. If you feel warmth, there's still heat in there: add water and stir again."]]}],
+  Q:[{k:"order",q:"Put the fuel in the order you light it.",o:["Tinder","Kindling","Fuel wood"],w:"Small to big: tinder lights kindling, kindling lights fuel wood."},
+     {q:"Kindling is sticks...",o:["Thinner than about 1 inch","As thick as your leg","Still green and bendy"],a:0,w:"Kindling is under about 1 inch thick. Fuel wood goes up to wrist-thick."},
+     {k:"order",q:"Put the steps for putting out a fire in order.",o:["Drown","Stir","Drown again","Feel for heat"],w:"Drown, stir, drown, feel."},
+     {q:"How far should a fire be from your tent?",o:["3 feet","At least 15 feet","It doesn't matter"],a:1,w:"Smokey Bear says at least 15 feet from tents, bushes and low branches."},
+     {q:"True or false: covering a fire with dirt is enough to put it out.",o:["True","False"],a:1,w:"False. Dirt can hide hot coals. Use water, stir and feel."}]}
+]},
 {t:"Navigation",g:"Read a topo map and walk a compass bearing.",L:[]},
 {t:"First aid",g:"Handle the injuries that happen far from help.",L:[]},
 {t:"Food",g:"Find safe wild food, and catch and clean a fish.",L:[]},
@@ -357,6 +378,27 @@ ${["Stop","Think","Observe","Plan"].map((w,i)=>`<g transform="translate(${12+i*8
 "The tarp shelter":`<svg viewBox="0 0 360 170" role="img" aria-label="A-frame tarp over a ridgeline between two trees, leaf bed underneath"><rect y="146" width="360" height="24" fill="#8a6a4a"/><rect x="30" y="20" width="16" height="126" fill="#6b4a2e"/><rect x="314" y="20" width="16" height="126" fill="#6b4a2e"/><path d="M46 60 H314" stroke="#222" stroke-width="3"/><path d="M90 60 L60 146 H300 L270 60Z" fill="#ff6a13"/><path d="M180 60 L120 146 H240Z" fill="#d65200"/><rect x="120" y="138" width="120" height="8" rx="3" fill="#e2b866"/>
 <g font-size="12" font-weight="800" fill="currentColor"><text x="120" y="52">Ridgeline (tight cord)</text><text x="128" y="164" fill="#fff">Leaf bed</text></g></svg>`
 };
+const tinder=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="26" ry="12" fill="#d9b56a"/><path d="M-22 -2q10-14 20-4q6-12 18-2q8-6 8 4" stroke="#a8823c" stroke-width="2" fill="none"/></g>`;
+const stick=(x1,y1,x2,y2,w,c="#7a5230")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const flame=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0c-14 0-20-12-14-24c4 6 8 6 8 0c0-10 6-16 10-22c2 10 14 16 14 30c0 10-8 16-18 16z" fill="#ff6a13"/><path d="M2 -2c-6 0-9-6-6-12c2 3 4 3 4 0c0-5 3-8 5-11c1 5 6 8 6 14c0 5-4 9-9 9z" fill="#ffd166"/></g>`;
+const ring=(cx,cy)=>`${[...Array(10)].map((_,i)=>{const a=i/10*6.283;return `<ellipse cx="${cx+Math.cos(a)*62}" cy="${cy+Math.sin(a)*22}" rx="12" ry="8" fill="#9aa0a6"/>`}).join("")}`;
+const ground=`<rect y="120" width="360" height="60" fill="#8a6a4a"/>`;
+const teepee=(cx,by)=>`${tinder(cx,by-6,.8)}${stick(cx-34,by,cx-2,by-60,5)}${stick(cx+34,by,cx+2,by-60,5)}${stick(cx-18,by+4,cx-1,by-62,4)}${stick(cx+18,by+4,cx+1,by-62,4)}${stick(cx-44,by-2,cx-4,by-58,6,"#6b4a2e")}`;
+Object.assign(PICS,{
+"What you need":`<svg viewBox="0 0 360 190" role="img" aria-label="Tinder, kindling under 1 inch, fuel wood up to wrist thick, plus water and a lighter"><g font-size="13" font-weight="800" fill="currentColor" text-anchor="middle">
+${tinder(60,60,1.3)}<text x="60" y="100">Tinder</text><text x="60" y="116" font-size="11" font-weight="600">grass, leaves, needles</text>
+${stick(130,40,230,40,4)}${stick(130,52,230,52,5)}${stick(130,64,230,64,6)}<text x="180" y="100">Kindling</text><text x="180" y="116" font-size="11" font-weight="600">under 1 inch thick</text>
+${stick(258,40,340,40,12,"#6b4a2e")}${stick(258,64,340,64,14,"#6b4a2e")}<text x="300" y="100">Fuel wood</text><text x="300" y="116" font-size="11" font-weight="600">up to wrist thick</text>
+<rect x="60" y="138" width="34" height="40" rx="6" fill="#3a8fd6"/><text x="77" y="164" fill="#fff" font-size="11">H₂O</text><text x="108" y="156" text-anchor="start" font-size="12">+ water, a pot, a stirring</text><text x="108" y="172" text-anchor="start" font-size="12">stick and a lighter</text></g></svg>`,
+"Step 1: Pick and prep the spot":`<svg viewBox="0 0 360 180" role="img" aria-label="Fire ring in a cleared circle about 10 feet across, at least 15 feet from the tent and trees">${ground}<ellipse cx="130" cy="140" rx="96" ry="30" fill="#b08b62"/>${ring(130,140)}<path d="M270 140l34-52l34 52z" fill="#ff6a13"/><path d="M236 140h-0" /><g stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"><line x1="196" y1="110" x2="270" y2="110"/></g>
+<g font-size="12" font-weight="800" fill="currentColor"><text x="196" y="102">15+ feet</text><text x="80" y="104">Clear ~10 ft circle</text><text x="278" y="162" fill="#fff">Tent</text></g></svg>`,
+"Step 2: Make a tinder nest":`<svg viewBox="0 0 360 180" role="img" aria-label="A loose fist-sized ball of tinder in the center of the fire ring">${ground}${ring(180,140)}${tinder(180,138,1.4)}<text x="180" y="40" font-size="13" font-weight="800" fill="currentColor" text-anchor="middle">Loose and fluffy, about fist-sized</text><path d="M180 50v60" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg>`,
+"Step 3: Build a teepee of kindling":`<svg viewBox="0 0 360 180" role="img" aria-label="Kindling leaned into a cone over the tinder, with a gap on the windward side">${ground}${ring(180,140)}${teepee(180,138)}<g font-size="12" font-weight="800" fill="currentColor"><text x="20" y="60">Wind</text></g><path d="M20 70h60M20 82h50" stroke="#3a8fd6" stroke-width="3" stroke-linecap="round"/><text x="226" y="52" font-size="12" font-weight="800" fill="currentColor">Leave a gap</text><text x="226" y="68" font-size="12" font-weight="800" fill="currentColor">facing the wind</text></svg>`,
+"Step 4: Light the tinder and blow gently":`<svg viewBox="0 0 360 180" role="img" aria-label="Match lighting tinder at the base, with a gentle breath feeding air">${ground}${ring(180,140)}${teepee(180,138)}${flame(178,134,.7)}${stick(110,118,150,132,3,"#c9a26b")}<circle cx="152" cy="133" r="4" fill="#ff6a13"/><path d="M70 112q16-6 30 0M70 124q16-6 30 0" stroke="#3a8fd6" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="96" font-size="12" font-weight="800" fill="currentColor">Blow softly at the base</text></svg>`,
+"Step 5: Feed it slowly":`<svg viewBox="0 0 360 180" role="img" aria-label="Fire burning, bigger sticks added one at a time">${ground}${ring(180,140)}${teepee(180,138)}${flame(180,130,1.4)}${stick(250,70,214,118,9,"#6b4a2e")}<path d="M262 60l-10 12" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><text x="230" y="50" font-size="12" font-weight="800" fill="currentColor">One or two at a time</text></svg>`,
+"Step 6: Drown, stir, drown, feel":`<svg viewBox="0 0 360 150" role="img" aria-label="Four panels: drown with water, stir, drown again, feel with the back of your hand"><g font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">
+${["Drown","Stir","Drown","Feel"].map((w,i)=>`<g transform="translate(${8+i*88} 10)"><rect width="80" height="100" rx="12" fill="#8a6a4a"/><ellipse cx="40" cy="80" rx="28" ry="10" fill="#555"/>${i===0||i===2?`<path d="M20 10q20 0 20 20M28 10q16 4 16 24" stroke="#3a8fd6" stroke-width="5" fill="none" stroke-linecap="round"/>`:""}${i===1?`<path d="M56 20L36 76" stroke="#c9a26b" stroke-width="5" stroke-linecap="round"/><path d="M24 78q16 8 32 0" stroke="#fff" stroke-width="2" fill="none"/>`:""}${i===3?`<path d="M22 50h36v10H22z" fill="#f1c9a5"/><path d="M30 66v6M40 66v6M50 66v6" stroke="#ff6a13" stroke-width="2"/>`:""}<text x="40" y="124">${i+1}. ${w}</text></g>`).join("")}</g></svg>`
+});
 const COUNTS=[6,6,5,6,6,6,6,6,8];
 const V=[
  {id:"hw140",t:"140 Tips Every Hiker and Backpacker Should Know",s:"Homemade Wanderlust · YouTube",u:"https://youtu.be/utrdFl7E5aI"},
@@ -387,12 +429,12 @@ function render(){
  $("sum").textContent=n+" of "+total+" lessons done"+(next?" · Module "+(next[0]+1):"");
  const off=[60,-60,0];
  $("units").innerHTML=U.map((u,ui)=>{
-  const ready=u.L.length>0;
+  const ready=u.L.length>0,more=COUNTS[ui]-u.L.length;
   const nodes=ready?u.L.map((l,li)=>{const id=lid(ui,li),d=S.done.includes(id),now=next&&next[0]===ui&&next[1]===li;
-   const cls=d?"done":now?"now":"",x=off[li%3]*(li%2?1:-1)/1.5;
-   return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now?"":"disabled"} aria-label="Lesson ${li+1}: ${l.t}${d?", done":now?", start":", locked"}">${d?ICON.check:now?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${l.t}</div></div>`}).join("")
+   const cls=d?"done":now?"now":l.open?"now":"",x=off[li%3]*(li%2?1:-1)/1.5;
+   return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${li+1}: ${l.t}${d?", done":now?", start":", locked"}">${d?ICON.check:now?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${l.t}</div></div>`}).join("")
    :`<p class="note" style="text-align:center">${COUNTS[ui]} lessons · being written</p>`;
-  return `<div class="unit ${ready?"":"off"}"><h2>Module ${ui+1}: ${u.t}</h2><p>${u.g}</p></div><div class="path">${nodes}</div>`}).join("");
+  return `<div class="unit ${ready?"":"off"}"><h2>Module ${ui+1}: ${u.t}</h2><p>${u.g}</p></div><div class="path">${nodes}${ready&&more>0?`<p class="note" style="text-align:center">${more} more lessons · being written</p>`:""}</div>`}).join("");
  $("vq").innerHTML=V.map(v=>{const on=S.vids.includes(v.id);return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener">Watch</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${v.t}" aria-pressed="${on}">${on?ICON.check:""}</button></div>`}).join("");
 }
 // lesson player
