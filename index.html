@@ -28,6 +28,7 @@ header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding
 .top h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1}
 .stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px}
 .stat svg{width:22px;height:22px}
+button.stat{background:#ffffff1f;border:0;color:#fff;border-radius:99px;padding:6px 10px;min-height:40px}
 nav{display:flex;max-width:640px;margin:8px auto 0}
 nav button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#cfe0d3;font-weight:800;padding:10px 4px;min-height:44px}
 nav button[aria-selected=true]{color:#fff;border-color:var(--blaze)}
@@ -160,14 +161,30 @@ header{transition:background .25s}
 .tl small{opacity:.85;font-weight:800;font-size:13px}
 .tl b{font-size:17px;line-height:1.25}
 .tl.done{opacity:.6}
+.tl em{font-style:normal;font-size:13px;opacity:.85;grid-column:2}
+.cad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}
+.cad:first-of-type{border-top:0}
+.cad h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.cad h3 i{width:14px;height:14px;border-radius:50%;background:var(--cc);flex:none}
+.cad .sum{grid-column:1/3;font-weight:800;color:var(--mute);font-size:14px;margin-top:-6px}
+.cad .pz{grid-column:2;grid-row:1;padding:6px 0;min-height:36px}
+.cad .ctl{grid-column:1/3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{width:44px;height:44px;border:0;background:var(--bg);font-size:22px;font-weight:900}
+.step b{min-width:34px;text-align:center}
+.cad .seg{grid-template-columns:repeat(3,1fr);flex:1}
+.cad .seg button{white-space:nowrap;min-height:44px}
+.cad .off{opacity:.55}
+.later{margin-top:16px}
+.later summary{color:var(--mute)}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <h1 id="title">Learn</h1>
-    <span class="stat" title="Day streak"><svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.8 1 2.8 2 3.2C11 8.6 11.3 5 12 2z"/><path fill="#ffd166" d="M12 12c.6 1.6 2.3 2.2 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.3.8-2 1.4-2.6.1.6.4 1 .9 1.1-.2-1-.2-1.8 0-2.7z"/></svg><span id="streak">0</span></span>
-    <span class="stat" title="XP"><svg viewBox="0 0 24 24"><path fill="#ffd166" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="xp">0</span></span>
+    <button class="stat" id="b-streak" aria-label="Streak and calendar"><svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.8 1 2.8 2 3.2C11 8.6 11.3 5 12 2z"/><path fill="#ffd166" d="M12 12c.6 1.6 2.3 2.2 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.3.8-2 1.4-2.6.1.6.4 1 .9 1.1-.2-1-.2-1.8 0-2.7z"/></svg><span id="streak">0</span></button>
+    <button class="stat" id="b-xp" aria-label="XP and level"><svg viewBox="0 0 24 24"><path fill="#ffd166" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="xp">0</span></button>
     <button class="x" id="gear" aria-label="Settings" style="color:#fff;width:40px"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <nav role="tablist">
@@ -178,6 +195,8 @@ header{transition:background .25s}
 </header>
 <main>
   <section id="v-daily"><div id="daily"></div></section>
+  <section id="v-streak" hidden><div id="streakv"></div></section>
+  <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
   <div id="chead" hidden><button class="lnk" id="back">‹ All courses</button><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-vids" aria-pressed="false">Videos</button></div></div>

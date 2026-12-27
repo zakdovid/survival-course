@@ -22,8 +22,9 @@ const course = () => COURSES.find(c => c.id === G.cur);
 
 // ---------- streaks, weeks, levels ----------
 const activeDays = () => Object.keys(G.log).filter(k => G.log[k] > 0).sort();
-function dayStreak() { let n = 0; const d = new Date(); const has = x => G.log[ymd(x)] > 0;
-  if (!has(d)) d.setDate(d.getDate()-1); while (has(d)) { n++; d.setDate(d.getDate()-1) } return n }
+function dayStreak() { let n = 0; const d = new Date(); const first = activeDays()[0]; if (!first) return 0;
+  const ok = x => G.log[ymd(x)] > 0 || (ymd(x) >= first && caughtUp(x));
+  if (!ok(d)) d.setDate(d.getDate()-1); while (ok(d) && n < 3650) { n++; d.setDate(d.getDate()-1) } return n }
 const monday = d => { const x = new Date(d); x.setHours(12); x.setDate(x.getDate() - (x.getDay()+6)%7); return x };
 function weekStreak() { const wk = new Set(activeDays().map(s => ymd(monday(new Date(s+"T12:00")))));
   let n = 0; const d = monday(new Date()); if (!wk.has(ymd(d))) d.setDate(d.getDate()-7);
@@ -34,6 +35,19 @@ function bestStreak() { let best = 0, run = 0, prev = null;
 const PER_LEVEL = 100;
 const level = () => Math.floor(G.xp / PER_LEVEL) + 1;
 const todayCount = () => G.log[today()] || 0;
+
+// ---------- cadence: how often each course comes up ----------
+// {n, per} = n lessons per "day" | "week" | "month"; per "off" pauses the course.
+const DEFAULT_CAD = {n:1, per:"day"};
+const cad = id => (G.cad && G.cad[id]) || DEFAULT_CAD;
+const pkey = (per, d) => per === "day" ? ymd(d) : per === "week" ? ymd(monday(d)) : ymd(d).slice(0,7);
+const doneIn = (id, per, d) => { const k = pkey(per, d), lim = ymd(d); return (cs(id).hist||[]).filter(x => x <= lim && pkey(per, new Date(x+"T12:00")) === k).length };
+const hasLessons = c => !!nextLesson(c);
+// lessons still due for a course in the current period (0 = done for now)
+const dueLeft = c => { const k = cad(c.id); if (k.per === "off" || !hasLessons(c)) return 0; return Math.max(0, k.n - doneIn(c.id, k.per, new Date())) };
+const cadText = k => k.per === "off" ? "Paused" : k.n + (k.n === 1 ? " lesson" : " lessons") + " a " + k.per;
+// a day you were fully caught up on every course counts toward your streak even with no lesson
+const caughtUp = d => COURSES.every(c => { const k = cad(c.id); return k.per === "off" || !hasLessons(c) || doneIn(c.id, k.per, d) >= k.n });
 
 // ---------- icons ----------
 const ICON = {check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -56,35 +70,43 @@ function nextLesson(c) { const d = cs(c.id).done;
   return null }
 
 // ---------- home ----------
-function renderDaily() {
-  const ds = dayStreak(), ws = weekStreak(), tc = todayCount();
+function renderStreak() {
   const m = monday(new Date()); const names = ["M","T","W","T","F","S","S"];
   const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
     return `<div class="wd ${on?"on":""} ${t?"today":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></div>` }).join("");
+  $("streakv").innerHTML = `<h2 class="fbh">Your streak</h2>
+  <div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>day streak</span></div><div class="st"><b>${weekStreak()}</b><span>week streak</span></div><div class="st"><b>${bestStreak()}</b><span>best run of days</span></div></div>
+  <div class="panel"><p class="goal"><b>This week</b></p><div class="week">${week}</div>
+  <p class="note">A day counts if you do a lesson, or if every course was already on schedule that day. So a course you set to once a week or once a month won't break your streak on its off days.</p></div>
+  <button class="lnk" data-back>‹ Back</button>`;
+}
+function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
+  $("xpv").innerHTML = `<h2 class="fbh">Level ${lv}</h2><div class="panel"><p class="goal"><b>${G.xp} XP</b></p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}.</p></div>
+  <div class="panel"><p class="goal"><b>How XP works</b></p><p class="note">10 XP per lesson plus up to 5 for no mistakes. Replays earn 5. Every ${PER_LEVEL} XP is a new level.</p></div>
+  <button class="lnk" data-back>‹ Back</button>`;
+}
+function renderDaily() {
+  const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
+  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0), tot = tc + left;
+  const card = (c, note) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
+    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}"><i>${L.sc?ICON.map:ICON.star}</i><small>${esc(c.title)}</small><b>${L.t}</b><em>${note}</em></button>` };
+  const why = c => { const k = cad(c.id), d = dueLeft(c); return k.per === "day" ? (d > 1 ? d+" left today" : "Due today") : d+" left this "+k.per };
   $("daily").innerHTML = `
-  <div class="stats">
-    <div class="st"><b>${ICON.flame}${ds}</b><span>day streak</span></div>
-    <div class="st"><b>${ws}</b><span>week streak</span></div>
-    <div class="st"><b>${bestStreak()}</b><span>best days</span></div>
-  </div>
-  <div class="panel"><div class="week">${week}</div>
-    <p class="goal"><b>Today: ${Math.min(tc,G.goal)} of ${G.goal} lesson${G.goal>1?"s":""}</b>${tc>=G.goal?" · goal met":""}</p>
-    <div class="bar"><i style="width:${Math.min(1,tc/G.goal)*100}%"></i></div>
-  </div>
-  <div class="panel"><p class="goal"><b>Level ${lv}</b> · ${G.xp} XP</p><div class="bar"><i style="width:${into}%"></i></div><p class="note">${PER_LEVEL-into} XP to level ${lv+1}</p></div>
-  <h2 class="fbh">Today's lessons</h2><p class="note">The next lesson in each course. Tap one to start.</p>
-  <div class="today">${COURSES.map(c => { const nx = nextLesson(c); if (!nx) return ""; const L = c.modules[nx[0]].L[nx[1]];
-    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}"><i>${L.sc?ICON.map:ICON.star}</i><small>${esc(c.title)} · Module ${nx[0]+1}</small><b>${L.t}</b></button>` }).join("")}</div>
-  <p class="note" style="margin-top:12px">${COURSES.filter(c => !nextLesson(c)).map(c => c.title).join(", ")}: no lessons yet.</p>`;
+  <div class="panel"><p class="goal"><b>${left ? "Today: "+tc+" done, "+left+" to go" : tc ? "All caught up for today" : "Nothing due today"}</b></p><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div></div>
+  <h2 class="fbh">Due now</h2>
+  <div class="today">${due.map(c => card(c, why(c))).join("") || '<p class="note">You\'re on schedule in every course. Take a rest day, or do one from below.</p>'}</div>
+  ${later.length ? `<details class="later"><summary>Not due yet (${later.length})</summary><div class="today">${later.map(c => card(c, cad(c.id).per === "off" ? "Paused" : "On schedule · "+cadText(cad(c.id)))).join("")}</div></details>` : ""}
+  <p class="note" style="margin-top:14px">Change how often each course comes up in Settings (gear icon).</p>`;
 }
 function renderSet() {
-  $("set").innerHTML = `<h2 class="fbh">Settings</h2><div class="panel">
-    <label class="fbl" for="goal" style="margin-top:0">Daily goal</label>
-    <div class="seg" id="goal">${[1,2,3,5].map(n => `<button data-g="${n}" aria-pressed="${G.goal===n}">${n} lesson${n>1?"s":""}</button>`).join("")}</div>
-    <p class="note">How many lessons count as a full day. Any lesson keeps your streak going.</p></div>
-    <div class="panel"><p class="goal"><b>How XP works</b></p><p class="note">10 XP per lesson plus up to 5 for no mistakes. Replays earn 5. Every ${PER_LEVEL} XP is a new level.</p></div>
-    <button class="lnk" id="setback">‹ Back to Daily</button>`;
+  $("set").innerHTML = `<h2 class="fbh">Settings</h2><div class="panel"><p class="goal"><b>How often each course comes up</b></p>
+  <p class="note">Set a number of lessons per day, week or month. Courses show up on Daily until you've done that many.</p>
+  ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
+    return `<div class="cad" style="--cc:${c.color}"><h3><i></i>${c.title}</h3><button class="lnk pz" data-cp="${c.id}" data-p="${off?"day":"off"}">${off?"Resume":"Pause"}</button><span class="sum">${cadText(k)}${hasLessons(c)?"":" · no lessons yet"}</span>
+    <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
+    <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
+  <button class="lnk" data-back>‹ Back</button>`;
 }
 function renderHome() {
   $("home").innerHTML = `
@@ -101,7 +123,7 @@ function render() {
   const inC = tabNow === "path" || tabNow === "vids";
   $("title").textContent = inC ? c.title : "Learn";
   document.title = inC ? c.title : "Learn";
-  renderDaily(); renderHome(); renderSet();
+  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
   const inCourse = tabNow === "path" || tabNow === "vids";
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
@@ -148,9 +170,9 @@ function draw() {
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
     const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
-    const first = todayCount() === 0, hitGoal = todayCount() + 1 === G.goal, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
+    const first = todayCount() === 0, hitGoal = dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
     const ds = first ? dayStreak() + 1 : dayStreak();
-    const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>Daily goal met</b>" : "", newLv ? `<b>Level ${level()+1}!</b>` : ""].filter(Boolean);
+    const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${level()+1}!</b>` : ""].filter(Boolean);
     b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><p class="kick">${P.L.sc?"Scenario complete":"Lesson complete"}</p><div class="big">+${gain} XP</div>${replay?'<p class="note">Practice round: replays earn 5 XP and still count for your streak.</p>':""}${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}<p>${P.L.sc?(P.miss?P.miss+" risky call"+(P.miss>1?"s":"")+". Try it again for a cleaner run.":"Clean run, no risky calls."):(P.miss?P.miss+" to review next time.":"No mistakes.")}</p>${srcBox(P.L,"Go deeper: the sources")}</div>`;
     nb.textContent = "Finish";
   }
@@ -181,7 +203,7 @@ $("next").addEventListener("click", () => {
     $("next").textContent = "Continue"; return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l);
     if (!st.done.includes(id)) st.done.push(id);
-    G.xp += P.gain; G.log[today()] = todayCount() + 1; save(); close(); return }
+    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); save(); close(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
@@ -195,17 +217,23 @@ $("home").addEventListener("click", e => {
 let tabNow = "daily";
 const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
   for (const k of ["daily","home","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","path","vids","fb","set"]) $("v-"+k).hidden = w !== k;
+  for (const k of ["daily","home","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
   $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
 for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("back").addEventListener("click", () => tab("home"));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
-$("gear").addEventListener("click", () => tab("set"));
+$("gear").addEventListener("click", () => sheet("set"));
+let lastTab = "daily";
+const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
+$("b-streak").addEventListener("click", () => sheet("streak"));
+$("b-xp").addEventListener("click", () => sheet("xpv"));
+document.querySelector("main").addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(lastTab) });
 $("set").addEventListener("click", e => {
-  const g = e.target.closest("[data-g]"); if (g) { G.goal = +g.dataset.g; save(); render(); return }
-  if (e.target.closest("#setback")) tab("daily") });
+  G.cad = G.cad || {};
+  const n = e.target.closest("[data-cn]"); if (n) { const k = {...cad(n.dataset.cn)}; k.n = Math.min(10, Math.max(1, k.n + +n.dataset.dn)); if (k.per === "off") k.per = "day"; G.cad[n.dataset.cn] = k; save(); render(); return }
+  const p = e.target.closest("[data-cp]"); if (p) { G.cad[p.dataset.cp] = {...cad(p.dataset.cp), per: p.dataset.p}; save(); render() } });
 $("daily").addEventListener("click", e => {
   const d = e.target.closest("[data-d]"); if (d) { G.cur = d.dataset.d; save(); open(+d.dataset.u, +d.dataset.l) } });
 
