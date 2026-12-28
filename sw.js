@@ -1,8 +1,8 @@
 // Offline support. The app's own files are fetched fresh whenever the phone is online
 // (so new courses and fixes show up on the next open) and served from the saved copy when offline.
-const CACHE = "learn-v22";
+const CACHE = "learn-v23";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app.js", "./icons.js", "./version.json",
-  "./courses/ai-prompting.js", "./courses/finance.js", "./courses/physics.js", "./courses/survival.js",
+  "./courses/ai-prompting.js", "./courses/finance.js", "./courses/real-estate.js", "./courses/physics.js", "./courses/survival.js",
   "./courses/builds.js", "./courses/medical.js", "./courses/gym.js", "./courses/nutrition.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
