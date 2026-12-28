@@ -1,10 +1,10 @@
-// "Ask Claude" button in a lesson, a news story or an article: a back-and-forth chat on top of it. Claude gets
+// "Ask Claude" button in a lesson, an open article or the news feed: a back-and-forth chat on top of it. Claude gets
 // what is open and the current screen with each question. Answers come from the claude.ai page the app runs on (window.claude).
 // Where that isn't available, the chat offers a link that opens Claude with the question filled in. No key is stored here.
 {
 const $ = i => document.getElementById(i);
 const QUICK = ["Explain it simpler", "Give me another example", "Why does this matter?"];
-const NEWSQ = ["Explain it simpler", "What should I do differently?", "How sure is this?"];
+const NEWSQ = ["What does it say?", "Why does it matter?", "How solid is it?"];
 const cut = (t, n) => t.length > n ? t.slice(0, n).trimEnd() + "…" : t;
 const plain = t => new DOMParser().parseFromString(String(t), "text/html").body.textContent;
 
@@ -34,25 +34,22 @@ function lessonContext(P) {
     s.k !== "w" && `On my screen now:\n${screen()}`,
     waiting(P) && "I haven't answered this one yet, so give me a hint, not the answer."].filter(Boolean).join("\n");
 }
-function storyContext(S) {
-  return [`I'm reading a news story in my course app: "${plain(S.big)}: ${plain(S.h)}" (${S.when || S.d}).`,
-    `The numbers: ${S.bars.map(b => plain(b[0]) + " " + plain(b[2])).join("; ")}${S.unit ? ` (${plain(S.unit)})` : ""}`,
-    `It says: ${[S.what, S.how, S.you].map(plain).join(" ")}`, `How solid it is: ${plain(S.why)}`,
-    `Source: ${(S.read && S.read.url) || S.s[0][1]}`].join("\n");
-}
+// An article that opens on its own site: Claude gets the headline, the link and the short notes kept in feed.js.
+const itemContext = N => [`I'm asking about a news article: "${N.t}" (${N.by}, ${N.d}). ${N.url}`, `Notes on it, not its full text: ${N.about}`].join("\n");
 const articleContext = R => [`I'm reading an article: "${plain(R.t)}" ${R.url}`, `Its summary: ${cut(plain(R.x[0][1]), 1800)}`, `On my screen now:\n${reading()}`].join("\n");
-// Whatever is on top: an article, the story under it, or a lesson. `key` keeps one conversation for each.
+let item = null; // article in the feed that the chat was opened for
+// Whatever is on top: an open article, one in the feed, or a lesson. `key` keeps one conversation for each.
 function here() {
-  const {P, S, R} = window.SURV;
+  const {P, R} = window.SURV;
   if (R) return {key: "read|" + R.url, title: "Ask about this article", quick: NEWSQ, context: articleContext(R)};
-  if (S) return {key: "news|" + S.id, title: "Ask about this story", quick: NEWSQ, context: storyContext(S)};
+  if (item) return {key: "news|" + item.id, title: item.t, quick: NEWSQ, context: itemContext(item)};
   if (P) return {key: P.c.id + "|" + P.u + "-" + P.l, title: P.L && P.L.t ? "Ask about " + plain(P.L.t) : "Ask Claude", quick: QUICK, context: lessonContext(P)};
   return null;
 }
 const STYLE = "Keep it short and in plain words, and use the example on the screen where you can.";
-const RULES = `You are a friendly tutor answering questions about a lesson, news story or article on a phone. ${STYLE} Usually 2 to 5 sentences. Plain text only: no Markdown, headings or tables. You only see the part included here, so if the answer isn't in it, say that and answer from what you know. If something looks wrong or you aren't sure, say so.`;
+const RULES = `You are a friendly tutor answering questions about a lesson or article on a phone. ${STYLE} Usually 2 to 5 sentences. Plain text only: no Markdown, headings or tables. You only see the part included here, so if the answer isn't in it, say that and answer from what you know. If something looks wrong or you aren't sure, say so.`;
 
-// One conversation per lesson, story or article, kept while the app is open. {role, show, content}
+// One conversation per lesson or article, kept while the app is open. {role, show, content}
 const chats = {};
 let chat = [], busy = null, sampler;
 const ready = window.claude && window.claude.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
@@ -94,6 +91,7 @@ async function send(q) {
 
 setBusy(null);
 for (const b of document.querySelectorAll(".askb")) { b.innerHTML = lu("circle-help", 28, 2.2); b.addEventListener("click", openChat) }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) { item = window.SURV.FEED.find(x => x.id === b.dataset.ask); openChat() } });
 function openChat() {
   const at = here(); if (!at) return;
   if (busy) busy.abort();
@@ -104,7 +102,7 @@ $("askq").addEventListener("click", e => { const b = e.target.closest("button");
 $("askf").addEventListener("submit", e => { e.preventDefault(); busy ? busy.abort() : send($("asktxt").value) });
 $("asktxt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send($("asktxt").value) } });
 $("askx").addEventListener("click", () => $("askd").close());
-$("askd").addEventListener("close", () => { if (busy) busy.abort() });
+$("askd").addEventListener("close", () => { item = null; if (busy) busy.abort() });
 $("askd").addEventListener("click", e => { if (e.target === $("askd")) $("askd").close() });
 // Escape closes only this sheet; app.js would close the whole lesson.
 $("askd").addEventListener("keydown", e => { if (e.key === "Escape") e.stopPropagation() });

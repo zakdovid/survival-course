@@ -278,69 +278,48 @@ $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if
 $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
-// ---------- news feed (stories in feed.js) ----------
+// ---------- news feed (articles in feed.js) ----------
 const FEED = (window.FEED || []).filter(s => COURSES.some(c => c.id === s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
-let newsC = "", S = null, sBack = null;
-const fcourse = s => COURSES.find(c => c.id === s.c);
-const feedNow = () => { const id = tabNow === "cnews" ? G.cur : newsC; return FEED.filter(s => !id || s.c === id) };
+let newsC = "";
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
-const fwhen = s => s.when || fdate(s.d); // `when` is for studies where only the month is known
-function fcard(s) { const c = fcourse(s);
-  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${esc(short(c))} · ${fwhen(s)}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
-// one quiet line, so an empty day reads as "nothing big happened" and not as a broken feed
-const quiet = list => { const k = window.FEED_CHECKED; return !k || list.some(s => !s.when && s.d >= k) ? "" : `<p class="fquiet">${lu("check",18,3)} Nothing big on ${fdate(k)}</p>` };
-const feedList = list => `${quiet(list)}<div class="feed">${list.map(fcard).join("")}</div>`;
+// One article: the publisher's own headline, name, date and picture. Tapping it opens the article.
+function frow(s, i) {
+  const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)}</span><b class="ft">${esc(s.t)}</b>`;
+  return `<article class="fi ${i === 0 && s.img ? "lead" : ""} ${seen(s.id) ? "seen" : ""}" data-s="${s.id}">
+    ${s.full ? `<button class="fa" data-read="${s.full}">${inner}</button>` : `<a class="fa" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`}
+    <div class="fm"><span>${fdate(s.d)} · ${esc(short(COURSES.find(c => c.id === s.c)))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
+const feedList = list => `<div class="feed">${list.map(frow).join("")}</div>`;
 function renderNews() {
   const mine = FEED.filter(s => s.c === G.cur), cats = COURSES.filter(c => FEED.some(s => s.c === c.id));
   $("s-cnews").hidden = !mine.length; $("cdot").hidden = mine.every(s => seen(s.id)); $("cnews").innerHTML = feedList(mine);
   $("ndot").hidden = FEED.every(s => seen(s.id));
-  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(c => [c.id, short(c), cicon(c)])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>${feedList(FEED.filter(s => !newsC || s.c === newsC))}`;
+  $("news").innerHTML = `<div class="fchips">${[["","All"], ...cats.map(c => [c.id, short(c)])].map(([id,t]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${esc(t)}</button>`).join("")}</div>${feedList(FEED.filter(s => !newsC || s.c === newsC))}`;
 }
-const TRUST = ["", "Early", "Decent", "Strong"];
-const nextStory = () => { const L = feedNow(); return L[L.indexOf(S) + 1] };
-function openStory(s) {
-  if (!S) sBack = s.id;
-  S = s; G.news = G.news || {}; G.news[s.id] = 1; save();
-  const c = fcourse(s), top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
-  $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
-  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fwhen(s)}`;
-  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>
-    ${readBtn(s)}
-    <div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
-    <p class="swhat">${s.what}</p>
-    <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
-    <details><summary>${lu("circle-help",20,2.2)} How it works</summary><p>${s.how}</p></details>
-    <details><summary><span class="tdots" aria-hidden="true">${[1,2,3].map(i => `<i class="${i<=s.trust?"on":""}"></i>`).join("")}</span> ${TRUST[s.trust]} evidence</summary><p>${s.why}</p></details>
-    <div class="extras">${srcBox(s)}</div>`;
-  $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
-}
-// The piece itself. `full` opens in the app (openly licensed text only); anything else opens on its own site.
-function readBtn(s) {
-  const r = {...s.read}, [name,url] = s.s[0], sub = [r.by || name.split(":")[0], r.min && r.min + " min"].filter(Boolean).join(" · ");
-  const inner = t => `${lu(r.v ? "play" : "newspaper",26,2.2)}<span><b>${t}</b><small>${sub}</small></span>`;
-  return r.full ? `<button class="sread" data-read="${r.full}">${inner("Read it here")}</button>`
-    : `<a class="sread" href="${r.url || url}" target="_blank" rel="noopener">${inner(r.v ? "Watch the video" : "Read the article")}${ICON.ext}</a>`;
-}
-let R = null; // article open in the reader
+let R = null, want = ""; // article open in the reader, and the one being loaded
 window.ART = window.ART || {};
 function openReader(id) {
-  if (!ART[id]) { const j = document.createElement("script"); j.src = `articles/${id}.js`; j.onload = () => { if (S && ART[id]) openReader(id) };
-    j.onerror = () => { j.remove(); const m = document.querySelector(`[data-read="${id}"] small`); if (m) m.textContent = "Couldn't load. Check your connection and tap again." }; document.head.append(j); return }
+  want = id;
+  if (!ART[id]) { const j = document.createElement("script"); j.src = `articles/${id}.js`; j.onload = () => { if (want === id && ART[id]) openReader(id) };
+    j.onerror = () => { j.remove(); const s = FEED.find(x => x.full === id); if (s) window.open(s.url, "_blank", "noopener") }; document.head.append(j); return }
   R = ART[id];
   $("rbody").innerHTML = `<h2>${R.t}</h2><p class="rby">${R.by}<br>${R.note}</p>${R.x.map(([h,b,o]) => `<details ${o?"open":""}><summary>${h}</summary>${b}</details>`).join("")}`;
   $("rlink").href = R.url; $("reader").classList.add("open"); $("rbody").scrollTop = 0; readBar(); $("rbody").focus({preventScroll:true});
 }
 const readBar = () => { const b = $("rbody"), h = b.scrollHeight - b.clientHeight; $("rbar").style.width = (h > 0 ? Math.min(100, b.scrollTop / h * 100) : 0) + "%" };
-function closeReader() { $("reader").classList.remove("open"); R = null; const b = document.querySelector("[data-read]"); if (b) b.focus({preventScroll:true}) }
-$("sbody").addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) openReader(b.dataset.read) });
+function closeReader() { $("reader").classList.remove("open"); R = null; want = ""; const b = document.querySelector("section:not([hidden]) [data-read]"); if (b) b.focus({preventScroll:true}) }
 $("rbody").addEventListener("scroll", readBar, {passive:true});
 $("rclose").addEventListener("click", closeReader);
-function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`section:not([hidden]) [data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }
-$("news").addEventListener("click", e => { const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews() } });
-for (const v of ["news","cnews"]) $(v).addEventListener("click", e => { const s = e.target.closest("[data-s]"); if (s) openStory(FEED.find(x => x.id === s.dataset.s)) });
-$("sclose").addEventListener("click", closeStory);
-$("snext").addEventListener("click", () => { const n = nextStory(); if (n) openStory(n); else closeStory() });
+for (const v of ["news","cnews"]) {
+  $(v).addEventListener("click", e => {
+    const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews(); return }
+    const a = e.target.closest(".fa"); if (!a) return;
+    const row = a.closest("[data-s]"); G.news = G.news || {}; G.news[row.dataset.s] = 1; save(); row.classList.add("seen");
+    $("ndot").hidden = FEED.every(s => seen(s.id)); $("cdot").hidden = FEED.every(s => s.c !== G.cur || seen(s.id));
+    if (a.dataset.read) openReader(a.dataset.read) });
+  // A picture that can't load is taken out, so the row reads as plain text.
+  $(v).addEventListener("error", e => { if (e.target.tagName === "IMG") { e.target.closest(".fi").classList.remove("lead"); e.target.remove() } }, true);
+}
 
 // ---------- tabs ----------
 let tabNow = "daily";
@@ -385,18 +364,18 @@ $("fbclear").addEventListener("click", () => { G.fb = pending(); save(); drawFb(
 $("lfb").addEventListener("click", () => { $("lfbbox").hidden = !$("lfbbox").hidden; if (!$("lfbbox").hidden) $("lfbtxt").focus() });
 $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value, P.c.title+", module "+(P.u+1)+": "+P.L.t)) { $("lfbtxt").value = ""; $("lfbbox").hidden = true; $("lfb").setAttribute("aria-label","Note saved. Leave another") } });
 
-window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get S() { return S }, get R() { return R }, get G() { return G }, tab};
-document.addEventListener("keydown", e => { if (e.key === "Escape" && R) { closeReader(); return } if (e.key === "Escape" && S) { closeStory(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
+window.SURV = {open:(u,l) => open(u,l), get P() { return P }, FEED, get R() { return R }, get G() { return G }, tab};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && R) { closeReader(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
 drawFb(); tab("daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P && !S) { reloaded = true; location.reload() } });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P && !R && !document.querySelector("dialog[open]")) { reloaded = true; location.reload() } });
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
     // iPhone keeps the app open in the background, so check for a new version each time it comes back.
     const check = async () => { reg.update().catch(() => {});
       try { const r = await fetch("version.json", {cache: "no-store"}); const v = (await r.json()).v;
-        const busy = P || S || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
+        const busy = P || R || document.querySelector("dialog[open]") || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
         const n = +(sessionStorage.getItem("reloads") || 0), last = +(sessionStorage.getItem("reloadAt") || 0), recent = Date.now() - last < 60000;
         if (v && v !== APP_V && !busy && !reloaded && !(recent && n >= 2)) { reloaded = true; sessionStorage.setItem("reloads", recent ? n + 1 : 1); sessionStorage.setItem("reloadAt", Date.now()); location.reload() } } catch(e) {} };
     check();

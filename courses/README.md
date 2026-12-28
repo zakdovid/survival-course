@@ -54,24 +54,22 @@ Quizzes follow one rule:
 
 ## News
 
-Keeps the learner up to date on a subject, separate from lessons: no quiz, XP or streak. Every story is in the News tab, and a course with stories also gets a News button beside Lessons and Videos. Stories live in `feed.js`. Which ones were opened is saved on the phone.
+A plain news feed that keeps the learner up to date on a subject, separate from lessons: no quiz, XP or streak. Every article is in the News tab, and a course with articles also gets a News button beside Lessons and Videos. The list is `feed.js`. Which ones were opened is saved on the phone.
 
-**Only big news gets in. If nothing clears the bar that day, add nothing** and just move `FEED_CHECKED` to that day.
+**It lists real articles and never rewrites them.** The headline, publisher, date and picture are the publisher's own. Open the page and copy the headline exactly; if the page can't be opened, leave the article out.
 
-- Worth reading, either subject: a piece many people in the field are passing around, if it changes how the learner would think or act.
-- AI: a new main model from a leading lab, or a change in what AI can do that people will notice. Not small or niche models, tools, tutorials, opinion or business news.
-- Gym: a new study that could change how someone trains, such as a large trial, a review of many studies, or a clear and surprising result. Not a small study that found no difference, and not a rewrite of old advice.
+**Only news worth opening gets in. On a day with none, add nothing.**
 
-A story is one object:
+- AI: a new main model from a leading lab, a change in what AI can do that people will notice, or a piece many people in the field are passing around. Not small models, tools or tutorials.
+- Gym: a new study that could change how someone trains, or a good article about one. Not a rewrite of old advice.
 
-- `id`: unique and permanent. `c`: the course id. `d`: the date the news or study came out, not the date it was added. `when` (optional): text to show in place of `d` when only the month is known.
-- `big`: the name or number that carries the story. `h`: a short headline.
-- `bars`: `[[label, value, text shown]]`, two or three to compare. `unit` is an optional caption.
-- `what`: what happened, in one to three sentences. `you`: what to do or think differently, or that there is nothing to do.
-- `how` (behind a tap): why it works. Explain any term in plain words, and say so if nobody knows.
-- `trust`: 1 early, 2 decent, 3 strong. `why` says why: who was tested, how many, and who ran the numbers. A company testing its own product is a 1.
-- `read` (optional): the piece behind the big yellow button. Without it, the button opens the first source. `by` is who made it, `min` the reading time, `url` a different link, `v:1` marks a video. `full` is the name of a file in `articles/` and opens the whole text in the app. **Only do that when the license allows copying, such as CC BY**, and credit the authors, the license and any changes. Everything else links out.
-- `s`: sources. Open them before writing the story, and say in `why` if only a summary could be read.
+One article is one object:
+
+- `id`: unique and permanent. `c`: the course id. `d`: the date on the article.
+- `by`: the publisher. `t`: the exact headline. `url`: the article.
+- `img` (optional): the link to the article's own share picture (`og:image`). Link to it; don't copy the file here. Without one, or if it can't load, the row is text only.
+- `about`: two to four sentences of facts from the article and how solid they are. Never shown in the feed; only the chat button uses it.
+- `full` (optional): the name of a file in `articles/` with the whole text, which then opens in the app. **Only when the license allows copying, such as CC BY.** Credit the authors, the license and any changes.
 
 ## Progress
 
