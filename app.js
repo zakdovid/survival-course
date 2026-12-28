@@ -278,67 +278,40 @@ $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if
 $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
-// ---------- news feed ----------
-// The daily tech briefing comes from feed-tech.js (made from the morning email), gym studies from feed.js.
-const TECH = window.FEED_TECH || [];
-const TOPICS = {tech:{short:"Tech", icon:"cpu", color:"#3a4a9f"}};
-const topic = id => TOPICS[id] || COURSES.find(c => c.id === id);
-const FEED = [...TECH.flatMap(d => d.stories), ...(window.FEED || [])].filter(s => topic(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+// ---------- news feed (stories in feed.js) ----------
+const FEED = (window.FEED || []).filter(s => COURSES.some(c => c.id === s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
 let newsC = "", S = null, sBack = null;
-// Which course a briefing subject belongs to, so a course can show its own news. Add a line to give another course a feed.
-const TAG_COURSE = {AI:"ai-prompting"};
-const forCourse = (s, id) => s.c === id || TAG_COURSE[s.tag] === id;
-const feedNow = () => tabNow === "cnews" ? FEED.filter(s => forCourse(s, G.cur)) : FEED.filter(s => !newsC || s.c === newsC);
+const fcourse = s => COURSES.find(c => c.id === s.c);
+const feedNow = () => { const id = tabNow === "cnews" ? G.cur : newsC; return FEED.filter(s => !id || s.c === id) };
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
-const fday = d => { const y = new Date(); y.setDate(y.getDate()-1); return d === today() ? "Today" : d === ymd(y) ? "Yesterday" : fdate(d) };
-const ext = (u, t) => `<a class="srcl" href="${esc(u)}" target="_blank" rel="noopener">${ICON.ext}<span>${t}</span></a>`;
-function fcard(s) { const c = topic(s.c);
-  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${s.tag ? esc(s.tag) : esc(short(c))}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
-const fquick = q => q.length ? `<details class="fquick"><summary>${lu("zap",20,2.2)} ${q.length} quick headline${q.length>1?"s":""}</summary>${q.map(([t,h,x,u]) => `<details><summary><span><span class="qt">${esc(t)}</span>${h}</span></summary><p>${x}</p>${ext(u,"Source")}</details>`).join("")}</details>` : "";
-const feedDays = (list, quick) => { const days = [...new Set([...list.map(s => s.d), ...TECH.filter(d => quick(d).length).map(d => d.d)])].sort().reverse();
-  return days.map(d => { const t = TECH.find(x => x.d === d); return `<h2 class="fday">${fday(d)}</h2><div class="feed">${list.filter(s => s.d === d).map(fcard).join("")}${t ? fquick(quick(t)) : ""}</div>` }).join("") };
-// the current course's own news, opened from inside the course
-function renderCourseNews() {
-  const list = FEED.filter(s => forCourse(s, G.cur));
-  $("s-cnews").hidden = !list.length; $("cdot").hidden = list.every(s => seen(s.id));
-  $("cnews").innerHTML = `<div>${feedDays(list, d => d.quick.filter(q => TAG_COURSE[q[0]] === G.cur))}</div>`;
-}
+const fwhen = s => s.when || fdate(s.d); // `when` is for studies where only the month is known
+function fcard(s) { const c = fcourse(s);
+  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${esc(short(c))} · ${fwhen(s)}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
+// one quiet line, so an empty day reads as "nothing big happened" and not as a broken feed
+const quiet = list => { const k = window.FEED_CHECKED; return !k || list.some(s => !s.when && s.d >= k) ? "" : `<p class="fquiet">${lu("check",18,3)} Nothing big on ${fdate(k)}</p>` };
+const feedList = list => `${quiet(list)}<div class="feed">${list.map(fcard).join("")}</div>`;
 function renderNews() {
-  renderCourseNews();
-  const cats = [...new Set(FEED.map(s => s.c))], list = feedNow();
+  const mine = FEED.filter(s => s.c === G.cur), cats = COURSES.filter(c => FEED.some(s => s.c === c.id));
+  $("s-cnews").hidden = !mine.length; $("cdot").hidden = mine.every(s => seen(s.id)); $("cnews").innerHTML = feedList(mine);
   $("ndot").hidden = FEED.every(s => seen(s.id));
-  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(id => [id, short(topic(id)), cicon(topic(id))])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>
-  <div>${feedDays(list, d => newsC && newsC !== "tech" ? [] : d.quick)}</div>`;
+  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(c => [c.id, short(c), cicon(c)])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>${feedList(FEED.filter(s => !newsC || s.c === newsC))}`;
 }
-// A gym story: chart, what happened, what to do, how it works, how far to trust it.
 const TRUST = ["", "Early", "Decent", "Strong"];
-function gymStory(s) { const top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
-  return `<div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
-    <p class="swhat">${s.what}</p>
-    <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
-    <details><summary>${lu("circle-help",20,2.2)} How it works</summary><p>${s.how}</p></details>
-    <details><summary><span class="tdots" aria-hidden="true">${[1,2,3].map(i => `<i class="${i<=s.trust?"on":""}"></i>`).join("")}</span> ${TRUST[s.trust]} evidence</summary><p>${s.why}</p></details>
-    <div class="extras">${srcBox(s)}</div>` }
-// A tech story keeps the morning email's order: background, what changed, how to read it, why it matters, terms, source.
-function techStory(s) {
-  const para = x => (x.p||[]).map(p => `<p>${p}</p>`).join("");
-  const sec = x => {
-    if (x.steps) return `<h3 class="ssec">${x.t}</h3>${para(x)}${x.steps.map(([t,b],i) => `<details><summary><span class="sterm"><i>${i+1}</i>${esc(t)}</span></summary><p>${b}</p></details>`).join("")}`;
-    if (x.stats) return `<h3 class="ssec">${x.t}</h3><div class="sstats">${x.stats.map(([b,t]) => `<div><b>${esc(b)}</b><span>${t}</span></div>`).join("")}</div><details><summary>The details</summary>${para(x)}${x.list?`<ul>${x.list.map(l => `<li>${l}</li>`).join("")}</ul>`:""}</details>`;
-    if (/^why it matters/i.test(x.t)) return `<h3 class="ssec">${x.t}</h3><div class="syou">${lu("hand",22,2.2)}<div>${para(x)}</div></div>`;
-    return `<details><summary>${x.t}</summary>${para(x)}${x.list?`<ul>${x.list.map(l => `<li>${l}</li>`).join("")}</ul>`:""}</details>` };
-  return `<p class="sone">${s.one}</p>${s.sections.map(sec).join("")}
-    <h3 class="ssec">Source</h3>${s.s.map(([n,u,note]) => ext(u, esc(n)) + (note?`<small class="snote">${esc(note)}</small>`:"")).join("")}
-    ${s.terms.length?`<h3 class="ssec">Terms you met</h3><div class="chipsr">${s.terms.map(t => `<span>${esc(t)}</span>`).join("")}</div>`:""}` }
 const nextStory = () => { const L = feedNow(); return L[L.indexOf(S) + 1] };
 function openStory(s) {
   if (!S) sBack = s.id;
   S = s; G.news = G.news || {}; G.news[s.id] = 1; save();
-  const c = topic(s.c);
+  const c = fcourse(s), top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
   $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
-  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fdate(s.d)}`;
-  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>${s.sections ? techStory(s) : gymStory(s)}`;
+  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fwhen(s)}`;
+  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>
+    <div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
+    <p class="swhat">${s.what}</p>
+    <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
+    <details><summary>${lu("circle-help",20,2.2)} How it works</summary><p>${s.how}</p></details>
+    <details><summary><span class="tdots" aria-hidden="true">${[1,2,3].map(i => `<i class="${i<=s.trust?"on":""}"></i>`).join("")}</span> ${TRUST[s.trust]} evidence</summary><p>${s.why}</p></details>
+    <div class="extras">${srcBox(s)}</div>`;
   $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
 }
 function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`section:not([hidden]) [data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }

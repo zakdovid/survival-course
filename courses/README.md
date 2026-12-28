@@ -54,21 +54,22 @@ Quizzes follow one rule:
 
 ## News
 
-The News tab is for staying up to date, separate from lessons: no quiz, XP or streak. Which stories were opened is saved on the phone.
+Keeps the learner up to date on a subject, separate from lessons: no quiz, XP or streak. Every story is in the News tab, and a course with stories also gets a News button beside Lessons and Videos. Stories live in `feed.js`. Which ones were opened is saved on the phone.
 
-**Daily tech briefing** (`feed-tech.js`): made from the Daily Tech Brief email page, in the same order and words: background, what changed, how to read it, why it matters, terms, source, plus the quick headlines. Don't edit it by hand. Save the brief's page and run `python3 tools/brief-to-feed.py brief.html YYYY-MM-DD '[["big number","short headline"], ...]'`, with one pair per deep story. It keeps 14 days.
+**Only big news gets in. If nothing clears the bar that day, add nothing** and just move `FEED_CHECKED` to that day.
 
-A course with news gets a News button beside Lessons and Videos, showing only its own stories. Gym gets the `feed.js` stories; AI gets the briefing stories and headlines tagged AI. To give another course a feed, map a briefing tag to its id in `TAG_COURSE` in `app.js`, or add stories with its id to `feed.js`.
+- AI: a new main model from a leading lab, or a change in what AI can do that people will notice. Not small or niche models, tools, tutorials, opinion or business news.
+- Gym: a new study that could change how someone trains, such as a large trial, a review of many studies, or a clear and surprising result. Not a small study that found no difference, and not a rewrite of old advice.
 
-**Gym stories** (`feed.js`): one object each.
+A story is one object:
 
-- `id`: unique and permanent. `c`: the course id it belongs to (`"gym"`; sets the icon, color and filter). `d`: the date the news or study came out, not the date it was added.
-- `big`: a number or a few words that carry the story. `h`: a short headline.
+- `id`: unique and permanent. `c`: the course id. `d`: the date the news or study came out, not the date it was added. `when` (optional): text to show in place of `d` when only the month is known.
+- `big`: the name or number that carries the story. `h`: a short headline.
 - `bars`: `[[label, value, text shown]]`, two or three to compare. `unit` is an optional caption.
-- `what`: what happened, in one to three sentences. `you`: what to do or think differently.
-- `how` (behind a tap): why it works. Explain any term in plain words.
+- `what`: what happened, in one to three sentences. `you`: what to do or think differently, or that there is nothing to do.
+- `how` (behind a tap): why it works. Explain any term in plain words, and say so if nobody knows.
 - `trust`: 1 early, 2 decent, 3 strong. `why` says why: who was tested, how many, and who ran the numbers. A company testing its own product is a 1.
-- `s`: sources, the original one first. Open it before writing the story.
+- `s`: sources. Open them before writing the story, and say in `why` if only a summary could be read.
 
 ## Progress
 
