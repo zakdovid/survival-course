@@ -278,34 +278,56 @@ $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if
 $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
-// ---------- news feed (stories in feed.js) ----------
-const FEED = (window.FEED || []).filter(s => COURSES.some(c => c.id === s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+// ---------- news feed ----------
+// The daily tech briefing comes from feed-tech.js (made from the morning email), gym studies from feed.js.
+const TECH = window.FEED_TECH || [];
+const TOPICS = {tech:{short:"Tech", icon:"cpu", color:"#3a4a9f"}};
+const topic = id => TOPICS[id] || COURSES.find(c => c.id === id);
+const FEED = [...TECH.flatMap(d => d.stories), ...(window.FEED || [])].filter(s => topic(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
 let newsC = "", S = null, sBack = null;
 const feedNow = () => FEED.filter(s => !newsC || s.c === newsC);
-const fcourse = s => COURSES.find(c => c.id === s.c);
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
+const fday = d => { const y = new Date(); y.setDate(y.getDate()-1); return d === today() ? "Today" : d === ymd(y) ? "Yesterday" : fdate(d) };
+const ext = (u, t) => `<a class="srcl" href="${esc(u)}" target="_blank" rel="noopener">${ICON.ext}<span>${t}</span></a>`;
+function fcard(s) { const c = topic(s.c);
+  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${esc(short(c))}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
+const fquick = q => q.length ? `<details class="fquick"><summary>${lu("zap",20,2.2)} ${q.length} quick headlines</summary>${q.map(([t,h,x,u]) => `<details><summary><span><span class="qt">${esc(t)}</span>${h}</span></summary><p>${x}</p>${ext(u,"Source")}</details>`).join("")}</details>` : "";
 function renderNews() {
-  const cats = COURSES.filter(c => FEED.some(s => s.c === c.id));
+  const cats = [...new Set(FEED.map(s => s.c))], list = feedNow();
   $("ndot").hidden = FEED.every(s => seen(s.id));
-  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(c => [c.id, short(c), cicon(c)])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>
-  <div class="feed">${feedNow().map(s => { const c = fcourse(s); return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${fdate(s.d)}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }).join("")}</div>`;
+  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(id => [id, short(topic(id)), cicon(topic(id))])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>
+  <div>${[...new Set(list.map(s => s.d))].map(d => { const day = newsC && newsC !== "tech" ? null : TECH.find(x => x.d === d);
+    return `<h2 class="fday">${fday(d)}</h2><div class="feed">${list.filter(s => s.d === d).map(fcard).join("")}${day ? fquick(day.quick) : ""}</div>` }).join("")}</div>`;
 }
+// A gym story: chart, what happened, what to do, how it works, how far to trust it.
 const TRUST = ["", "Early", "Decent", "Strong"];
-const nextStory = () => { const L = feedNow(); return L[L.indexOf(S) + 1] };
-function openStory(s) {
-  if (!S) sBack = s.id;
-  S = s; G.news = G.news || {}; G.news[s.id] = 1; save();
-  const c = fcourse(s), top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
-  $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
-  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fdate(s.d)}`;
-  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>
-    <div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
+function gymStory(s) { const top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
+  return `<div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
     <p class="swhat">${s.what}</p>
     <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
     <details><summary>${lu("circle-help",20,2.2)} How it works</summary><p>${s.how}</p></details>
     <details><summary><span class="tdots" aria-hidden="true">${[1,2,3].map(i => `<i class="${i<=s.trust?"on":""}"></i>`).join("")}</span> ${TRUST[s.trust]} evidence</summary><p>${s.why}</p></details>
-    <div class="extras">${srcBox(s)}</div>`;
+    <div class="extras">${srcBox(s)}</div>` }
+// A tech story keeps the morning email's order: background, what changed, how to read it, why it matters, terms, source.
+function techStory(s) {
+  const para = x => (x.p||[]).map(p => `<p>${p}</p>`).join("");
+  const sec = x => {
+    if (x.steps) return `<h3 class="ssec">${x.t}</h3>${para(x)}${x.steps.map(([t,b],i) => `<details><summary><span class="sterm"><i>${i+1}</i>${esc(t)}</span></summary><p>${b}</p></details>`).join("")}`;
+    if (x.stats) return `<h3 class="ssec">${x.t}</h3><div class="sstats">${x.stats.map(([b,t]) => `<div><b>${esc(b)}</b><span>${t}</span></div>`).join("")}</div><details><summary>The details</summary>${para(x)}${x.list?`<ul>${x.list.map(l => `<li>${l}</li>`).join("")}</ul>`:""}</details>`;
+    if (/^why it matters/i.test(x.t)) return `<h3 class="ssec">${x.t}</h3><div class="syou">${lu("hand",22,2.2)}<div>${para(x)}</div></div>`;
+    return `<details><summary>${x.t}</summary>${para(x)}${x.list?`<ul>${x.list.map(l => `<li>${l}</li>`).join("")}</ul>`:""}</details>` };
+  return `<p class="sone">${s.one}</p>${s.sections.map(sec).join("")}
+    <h3 class="ssec">Source</h3>${s.s.map(([n,u,note]) => ext(u, esc(n)) + (note?`<small class="snote">${esc(note)}</small>`:"")).join("")}
+    ${s.terms.length?`<h3 class="ssec">Terms you met</h3><div class="chipsr">${s.terms.map(t => `<span>${esc(t)}</span>`).join("")}</div>`:""}` }
+const nextStory = () => { const L = feedNow(); return L[L.indexOf(S) + 1] };
+function openStory(s) {
+  if (!S) sBack = s.id;
+  S = s; G.news = G.news || {}; G.news[s.id] = 1; save();
+  const c = topic(s.c);
+  $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
+  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fdate(s.d)}`;
+  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>${s.sections ? techStory(s) : gymStory(s)}`;
   $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
 }
 function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`[data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }

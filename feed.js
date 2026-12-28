@@ -1,27 +1,6 @@
-// News tab. Newest first; the app sorts by date. Separate from lessons: no quiz, no XP, no streak.
+// Gym stories for the News tab. The app sorts by date. The daily tech briefing is in feed-tech.js.
 // How to write a story is in courses/README.md, under "News".
 window.FEED = [
- {id:"hy41-flash", c:"ai-prompting", d:"2026-12-23", big:"12 of 220", h:"A huge AI that only wakes up a sliver of itself",
-  bars:[["Whole model",220,"220B"],["Used per word",12,"12B"]],
-  what:"Tencent put out Hy4.1 Flash, a free model you can download. It holds 220 billion numbers but uses about 12 billion for each word piece it writes.",
-  how:"The model is split into 512 small “experts”, and a router picks 16 for each word piece. Another 64 billion numbers are a lookup table of common two- and three-word patterns, so the model looks those up instead of working them out.",
-  you:"When you see a model’s size, ask how much of it runs at once. That drives speed and cost. The full size only tells you how much memory it needs.",
-  trust:1, why:"These are Tencent’s own numbers.",
-  s:[["Tencent: model page","https://huggingface.co/tencent/Hy4.1-flash"]]},
- {id:"laptop-gap", c:"ai-prompting", d:"2026-12-22", big:"11 months", h:"How far free laptop AI trails the best",
-  bars:[["Coding, science",6,"5–7 mo"],["Overall",11.2,"11 mo"],["Knowing facts",28,"28 mo"]],
-  what:"Epoch AI timed how long free models that fit on a 48 GB MacBook Pro take to match the best models. The average is about 11 months.",
-  how:"Facts have to be stored somewhere, and a small model has less room. Reasoning squeezes into a small model much better than trivia does.",
-  you:"A private, offline model is getting good enough for coding. For facts, let it search instead of trusting its memory.",
-  trust:2, why:"Independent group and clear method, but some of the lags are minimums because scores are missing.",
-  s:[["Epoch AI: the analysis","https://epoch.ai/data-insights/laptop-open-models-eci-gap"]]},
- {id:"claude-5-6", c:"ai-prompting", d:"2026-12-21", big:"31 → 56%", h:"Claude’s new model jumps at coding, same price",
-  bars:[["Opus 5.5",31,"31%"],["Opus 5.6",56,"56%"]],
-  what:"Anthropic released Claude Opus 5.6 and Sonnet 5.6. The bars show a hard coding test, FrontierCode, at medium effort.",
-  how:"Some topics now get passed to an older Claude. A small filter model reads each request, and if it lands in a sensitive area, such as code-breaking, an earlier version usually answers.",
-  you:"You get the better coder for the same price. A few sensitive topics, like code-breaking, still go to an older version, so check there if an answer seems weak.",
-  trust:1, why:"Anthropic ran this test on its own model. Claude, made by Anthropic, also wrote this story.",
-  s:[["Anthropic: announcement","https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"],["Simon Willison: hands-on notes","https://simonwillison.net/2026/Dec/21/claude-5-6/"]]},
  {id:"kickboxing-hr", c:"gym", d:"2026-12-17", big:"87%", h:"Even light-contact kickboxing is hard cardio",
   bars:[["Interval drills",164.5,"162–167"],["Light contact",171,"171"],["After a K-1 fight",185,"185"]], unit:"heartbeats a minute",
   what:"A review of 16 studies looked at fighters’ heart rates. In one of them, light-contact fighters averaged 87% of their maximum.",

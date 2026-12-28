@@ -54,9 +54,13 @@ Quizzes follow one rule:
 
 ## News
 
-The News tab is for staying up to date, separate from lessons: no quiz, XP or streak. Stories live in `feed.js`, one object each. Which ones were opened is saved on the phone.
+The News tab is for staying up to date, separate from lessons: no quiz, XP or streak. Which stories were opened is saved on the phone.
 
-- `id`: unique and permanent. `c`: the course id it belongs to (sets the icon, color and filter). `d`: the date the news or study came out, not the date it was added.
+**Daily tech briefing** (`feed-tech.js`): made from the Daily Tech Brief email page, in the same order and words: background, what changed, how to read it, why it matters, terms, source, plus the quick headlines. Don't edit it by hand. Save the brief's page and run `python3 tools/brief-to-feed.py brief.html YYYY-MM-DD '[["big number","short headline"], ...]'`, with one pair per deep story. It keeps 14 days.
+
+**Gym stories** (`feed.js`): one object each.
+
+- `id`: unique and permanent. `c`: the course id it belongs to (`"gym"`; sets the icon, color and filter). `d`: the date the news or study came out, not the date it was added.
 - `big`: a number or a few words that carry the story. `h`: a short headline.
 - `bars`: `[[label, value, text shown]]`, two or three to compare. `unit` is an optional caption.
 - `what`: what happened, in one to three sentences. `you`: what to do or think differently.
