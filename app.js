@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v20"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v21"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -205,13 +205,21 @@ function labView() { const ltv = +$("lab-l").value/100, mv = +$("lab-m").value/1
   $("labv").innerHTML = `<div class="lstats"><div><small>Yours</small><b>${usd(eq)}</b></div><div><small>Loan</small><b>${usd(loan)}</b></div><div><small>Leverage</small><b>${lev.toFixed(lev<10?1:0)}×</b></div><div><small>Debt/equity</small><b>${(loan/eq).toFixed(1)}</b></div></div>
     ${bar("All cash", mv*100)}${bar("Leveraged", r)}
     <p class="vx">${r <= -100 ? "Wiped out. You still owe the loan." : `Interest ${usd(intr)} a year · wiped out at −${Math.round(wipe)}%`}</p>` }
+function eqView() { const m = +$("eq-m").value, P0 = 100, down = 20, p = P0*(1+m/100), eq = p-(P0-down), r = (eq-down)/down*100;
+  $("eq-m-v").textContent = pct(m);
+  $("eqv").innerHTML = `<div class="house"><div class="hbar"><i class="debt" style="flex:${P0-down}">Owe $${P0-down}k</i><i class="mine ${eq<=0?"gone":""}" style="flex:${Math.max(0.001,eq)}">${eq>0?"Yours $"+eq.toFixed(0)+"k":""}</i></div><small>Worth $${p.toFixed(0)}k</small></div>
+    <div class="lrow"><span>Price</span><div class="ltrack"><i class="${m<0?"neg":"pos"}" style="${m<0?"right:50%":"left:50%"};width:${Math.min(50,Math.abs(m)/2)}%"></i></div><b class="${m<0?"neg":"pos"}">${pct(m)}</b></div>
+    <div class="lrow"><span>Your money</span><div class="ltrack"><i class="${r<0?"neg":"pos"}" style="${r<0?"right:50%":"left:50%"};width:${Math.min(50,Math.abs(r)/2)}%"></i></div><b class="${r<0?"neg":"pos"}">${pct(Math.max(-100,r))}</b></div>
+    <p class="vx">${eq<=0?"Your $20k is gone. The house is worth less than the loan.":"Every price move hits your money 5×."}</p>` }
 function sl(id, lab, min, max, step, val) { return `<label class="sl"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b id="${id}-v"></b></label>` }
 function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
   const more = last ? `<div class="extras" style="justify-content:center">${srcBox(P.L)}</div>` : "";
   if (v.k === "big") b.innerHTML = `<div class="vs">${tag(v)}${v.icon?`<div class="vic">${lu(v.icon,56,2)}</div>`:""}<div class="vbig">${v.big}</div>${v.x?`<p class="vx">${v.x}</p>`:""}${more}</div>`;
-  else if (v.k === "guess") { b.innerHTML = `<div class="vs">${tag(v)}<div class="vq">${v.q}</div><div class="opts vrow">${v.o.map((o,i) => `<button class="opt" data-g="${i}">${o}</button>`).join("")}</div><p class="vx vans" hidden>${v.x}</p>${more}</div>`; nb.disabled = true; P.checked = false }
+  else if (v.k === "guess") { b.innerHTML = `<div class="vs">${tag(v)}<div class="vq">${v.q}</div>${v.h?`<p class="vhint">${v.h}</p>`:""}<div class="opts vrow">${v.o.map((o,i) => `<button class="opt" data-g="${i}">${o}</button>`).join("")}</div><p class="vx vans" hidden>${v.x}</p>${more}</div>`; nb.disabled = true; P.checked = false }
   else if (v.k === "lab") { b.innerHTML = `<div class="vs">${tag(v)}<p class="vx">${v.x||"A $100k asset. Move the sliders."}</p><div id="labv" class="labv"></div><div class="sls">${sl("lab-l","Borrowed",0,95,5,80)}${sl("lab-m","Price move",-50,50,5,-10)}${sl("lab-r","Interest",0,12,1,7)}</div>${more}</div>`;
     labView(); b.querySelectorAll("input[type=range]").forEach(x => x.addEventListener("input", labView)) }
+  else if (v.k === "eq") { b.innerHTML = `<div class="vs">${tag(v)}${v.x?`<p class="vx">${v.x}</p>`:""}<div id="eqv" class="labv"></div><div class="sls">${sl("eq-m","Price move",-30,30,5,10)}</div>${more}</div>`;
+    eqView(); $("eq-m").addEventListener("input", eqView) }
   else if (v.k === "terms") b.innerHTML = `<div class="vs">${tag(v)}${v.big?`<div class="vq">${v.big}</div>`:""}<div class="terms">${v.x.map(([t,d,e]) => `<div class="term"><b>${t}</b><span>${d}</span>${e?`<em>${e}</em>`:""}</div>`).join("")}</div>${more}</div>`;
   else if (v.k === "sides") { b.innerHTML = `<div class="vs">${tag(v)}<div class="sides">${[v.a,v.b].map(([ic,who,x]) => `<button class="flip"><span class="fr">${lu(ic,44,2)}<b>${who}</b><small>tap</small></span><span class="bk"><b>${who}</b>${[].concat(x).map(y => `<i>${y}</i>`).join("")}</span></button>`).join("")}</div>${more}</div>`; nb.disabled = true }
   else if (v.k === "steps") { P.rev = 1; b.innerHTML = `<div class="vs">${tag(v)}<div class="beats">${v.x.map(([ic,big,x],i) => `<div class="beat" ${i?"hidden":""}><i>${lu(ic,28,2.2)}</i><div><b>${big}</b><span>${x}</span></div></div>`).join("")}</div>${more}</div>`; nb.textContent = v.x.length > 1 ? "Next" : "Continue"; return }
