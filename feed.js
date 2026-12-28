@@ -28,7 +28,6 @@ window.FEED = [
   about:"Google's announcement of a faster everyday model, rolling out in the Gemini app, including to free users. The page lists 55 on the Artificial Analysis Intelligence Index, up from 50 for the older Hydrogen, and over 40% fewer output tokens at its normal setting."},
  {id:"steps-intervals", c:"gym", d:"2026-12-18", by:"Marathon Handbook", t:"Could Walking More Boost the Benefits of Your Speed Workouts? A New Study Weighs In",
   url:"https://marathonhandbook.com/could-walking-more-boost-the-benefits-of-your-speed-workouts-a-new-study-weighs-in/",
-  img:"https://marathonhandbook.com/wp-content/uploads/Screenshot-2026-12-17-at-1.01.13-PM.jpg",
   about:"24 trained men did the same five interval runs over nine days. VO2max rose 4.4% in those walking about 16,000 steps a day and 0.3% in those walking about 4,800. It was small and short, included only men, and the groups may not have been randomly assigned."},
  {id:"ai-benchmarks", c:"ai-prompting", d:"2026-12-17", by:"Hamel Husain", t:"Lies, Damned Lies, and AI Benchmarks",
   url:"https://hamel.dev/blog/posts/benchmarks/", img:"https://hamel.dev/blog/posts/benchmarks/images/cover-v2.png",
