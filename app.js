@@ -128,11 +128,11 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = tabNow === "path" || tabNow === "vids";
-  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
+  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], news:["News","newspaper"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
   const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.6)}</button>` : "";
   $("title").innerHTML = back + (inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "");
   document.title = inC ? c.title : "Learn";
-  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
+  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP(); renderNews();
   const inCourse = tabNow === "path" || tabNow === "vids";
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
@@ -278,14 +278,51 @@ $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if
 $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
+// ---------- news feed (stories in feed.js) ----------
+const FEED = (window.FEED || []).filter(s => COURSES.some(c => c.id === s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+const seen = id => !!(G.news && G.news[id]);
+let newsC = "", S = null, sBack = null;
+const feedNow = () => FEED.filter(s => !newsC || s.c === newsC);
+const fcourse = s => COURSES.find(c => c.id === s.c);
+const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
+function renderNews() {
+  const cats = COURSES.filter(c => FEED.some(s => s.c === c.id));
+  $("ndot").hidden = FEED.every(s => seen(s.id));
+  $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(c => [c.id, short(c), cicon(c)])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>
+  <div class="feed">${feedNow().map(s => { const c = fcourse(s); return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${fdate(s.d)}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }).join("")}</div>`;
+}
+const TRUST = ["", "Early", "Decent", "Strong"];
+const nextStory = () => { const L = feedNow(); return L[L.indexOf(S) + 1] };
+function openStory(s) {
+  if (!S) sBack = s.id;
+  S = s; G.news = G.news || {}; G.news[s.id] = 1; save();
+  const c = fcourse(s), top = Math.max(...s.bars.map(b => b[1])), hi = s.bars.findIndex(b => b[1] === top);
+  $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
+  $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fdate(s.d)}`;
+  $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>
+    <div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
+    <p class="swhat">${s.what}</p>
+    <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
+    <details><summary>${lu("circle-help",20,2.2)} How it works</summary><p>${s.how}</p></details>
+    <details><summary><span class="tdots" aria-hidden="true">${[1,2,3].map(i => `<i class="${i<=s.trust?"on":""}"></i>`).join("")}</span> ${TRUST[s.trust]} evidence</summary><p>${s.why}</p></details>
+    <div class="extras">${srcBox(s)}</div>`;
+  $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
+}
+function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`[data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }
+$("news").addEventListener("click", e => {
+  const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews(); return }
+  const s = e.target.closest("[data-s]"); if (s) openStory(FEED.find(x => x.id === s.dataset.s)) });
+$("sclose").addEventListener("click", closeStory);
+$("snext").addEventListener("click", () => { const n = nextStory(); if (n) openStory(n); else closeStory() });
+
 // ---------- tabs ----------
 let tabNow = "daily";
 const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
-  for (const k of ["daily","home","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
+  for (const k of ["daily","home","news","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
   $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
-for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
+for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
 $("gear").addEventListener("click", () => sheet("set"));
@@ -321,17 +358,17 @@ $("lfb").addEventListener("click", () => { $("lfbbox").hidden = !$("lfbbox").hid
 $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value, P.c.title+", module "+(P.u+1)+": "+P.L.t)) { $("lfbtxt").value = ""; $("lfbbox").hidden = true; $("lfb").setAttribute("aria-label","Note saved. Leave another") } });
 
 window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get G() { return G }, tab};
-document.addEventListener("keydown", e => { if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S) { closeStory(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
 drawFb(); tab("daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P) { reloaded = true; location.reload() } });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P && !S) { reloaded = true; location.reload() } });
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
     // iPhone keeps the app open in the background, so check for a new version each time it comes back.
     const check = async () => { reg.update().catch(() => {});
       try { const r = await fetch("version.json", {cache: "no-store"}); const v = (await r.json()).v;
-        const busy = P || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
+        const busy = P || S || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
         const n = +(sessionStorage.getItem("reloads") || 0), last = +(sessionStorage.getItem("reloadAt") || 0), recent = Date.now() - last < 60000;
         if (v && v !== APP_V && !busy && !reloaded && !(recent && n >= 2)) { reloaded = true; sessionStorage.setItem("reloads", recent ? n + 1 : 1); sessionStorage.setItem("reloadAt", Date.now()); location.reload() } } catch(e) {} };
     check();

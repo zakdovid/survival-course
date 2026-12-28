@@ -52,6 +52,18 @@ Quizzes follow one rule:
 - Quiz only what the lesson taught.
 
 
+## News
+
+The News tab is for staying up to date, separate from lessons: no quiz, XP or streak. Stories live in `feed.js`, one object each. Which ones were opened is saved on the phone.
+
+- `id`: unique and permanent. `c`: the course id it belongs to (sets the icon, color and filter). `d`: the date the news or study came out, not the date it was added.
+- `big`: a number or a few words that carry the story. `h`: a short headline.
+- `bars`: `[[label, value, text shown]]`, two or three to compare. `unit` is an optional caption.
+- `what`: what happened, in one to three sentences. `you`: what to do or think differently.
+- `how` (behind a tap): why it works. Explain any term in plain words.
+- `trust`: 1 early, 2 decent, 3 strong. `why` says why: who was tested, how many, and who ran the numbers. A company testing its own product is a 1.
+- `s`: sources, the original one first. Open it before writing the story.
+
 ## Progress
 
 Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal), and finished lessons and videos per course.
