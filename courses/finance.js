@@ -1,28 +1,118 @@
-// Finance, markets and real estate. One simple rule at a time, each tied to one real action.
+// Finance, markets and real estate. Goal: read or hear any finance conversation and know what they mean.
+// Each lesson: definition, example, why each side wants it, a real-world case, then a quiz.
+// Company numbers come from filings and show their date. Educational only, not investment advice.
 // File format is described in courses/README.md.
 (window.COURSES=window.COURSES||[]).push((()=>{
-const FED=[["St. Louis Fed: How compound interest works","https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works"]];
+const FED=["St. Louis Fed: How compound interest works","https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works"];
+const STK=["Investor.gov: Stocks","https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"];
+const BND=["Investor.gov: Bonds","https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds"];
+const MRG=["SEC: Understanding margin accounts","https://www.sec.gov/investor/alerts/ib_marginaccounts.pdf"];
+const RSK=["Investor.gov: What is risk?","https://www.investor.gov/introduction-investing/investing-basics/what-risk"];
+const FND=["Investor.gov: Mutual funds and ETFs","https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-1"];
+const AAPL=["Apple FY2024 statements (year to Sept 28, 2024)","https://www.apple.com/newsroom/pdfs/fy2024-q4/FY24_Q4_Consolidated_Financial_Statements.pdf"];
+const K10=["Apple 10-K, fiscal 2024 (SEC)","https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"];
+const PE=["Nasdaq: What is the P/E ratio?","https://www.nasdaq.com/articles/what-is-the-price-to-earnings-p-e-ratio"];
+const FCF=["Chase: Free cash flow","https://www.chase.com/business/knowledge-center/manage/free-cash-flow"];
+// def, example, sides, real world → the four cards every lesson uses
+const L4=(t,s,def,ex,sides,real,Q,q)=>({t,s,c:[
+ {h:"Definition",b:def,q:q||[]},{h:"Example",b:ex,q:[]},{h:"Why each side wants it",b:sides,q:[]},{h:"Real world",b:real,q:[]}],Q});
 const U=[
- {t:"Money basics",g:"Compounding, and knowing exactly what you have.",L:[
-  {t:"The rule of 72",s:FED,c:[
-   {h:"How fast money doubles",b:["Divide 72 by the yearly interest rate. That’s roughly how many years it takes to double.","8% → about 9 years. 2% → about 36."],q:[["Is it exact?","No, it’s a shortcut. At 12% over 36 years the rule says $320,000 from $5,000; a calculator says about $295,680."],["Does it work for debt?","Same math. A balance growing at 24% a year doubles in about 3 years if you don’t pay it down."]]}
-  ],Q:[
-   {q:"At 6%, about how long to double?",o:["12 years","6 years","24 years"],a:0,w:"72 ÷ 6 = 12."},
-   {q:"Predict: $5,000 at 8% for 36 years becomes about…",o:["$80,000","$20,000","$40,000"],a:0,w:"36 ÷ 9 = 4 doublings: 10k, 20k, 40k, 80k. The Fed’s calculator check: about $79,840."}
-  ]},
-  {t:"Start early",s:FED,c:[
-   {h:"Time beats amount",b:["Fed example at 8%: one person invests $5,000 a year from 25 to 34, then stops. Another invests $5,000 a year from 35 to 65.","At 65 the early starter has about $787,000; the late starter about $612,000, despite paying in three times as much."],q:[]}
-  ],Q:[
-   {q:"Why does the early starter win?",o:["More years of compounding","Higher interest rate","They paid in more"],a:0,w:"Same rate, less money in. The extra decade of doubling does it."}
-  ]},
-  {t:"Do it: list every account",s:FED,do:{once:1,x:["Write down every account: checking, savings, cards, loans, retirement","Next to each: balance, interest rate, fees","Circle the highest-rate debt"],ok:"My list is done",safe:"Keep this list on paper or in your own files, not in this app."}}
+ {t:"The basics",g:"Interest, ownership vs debt, leverage, risk and liquidity.",L:[
+  L4("Interest and compounding",[FED],
+   ["<b>Interest</b>: the price of borrowing money. <b>Compounding</b>: earning interest on past interest.","Rule of 72: 72 ÷ rate = years to double."],
+   ["$5,000 at 8% doubles about every 9 years. After 36 years: about $79,840."],
+   ["<b>Lender</b>: gets paid for waiting and for the risk of not being repaid.","<b>Borrower</b>: gets money now, for a house, a factory, a deal."],
+   ["Fed example at 8%: invest $5,000 a year from 25 to 34, then stop → about $787,000 at 65.","Start at 35 and invest until 65 → about $612,000, with three times the money in."],
+   [{q:"At 6%, years to double?",o:["12","6","24"],a:0,w:"72 ÷ 6 = 12."},
+    {q:"Why does the early starter win?",o:["More years compounding","Higher rate","Paid in more"],a:0,w:"Same rate, less money, more doublings."}],
+   [["Is the rule exact?","No. At 12% the rule overshoots: the Fed’s 36-year example comes to about $295,680 instead of $320,000."]]),
+  L4("Assets, debt and equity",[BND,STK],
+   ["<b>Asset</b>: something you own that has value.","<b>Debt</b>: money owed; a bond is an IOU. <b>Equity</b>: ownership; a stock is a slice of a company."],
+   ["House worth $400,000, mortgage $300,000 → your equity is $100,000.","Equity = assets − debt."],
+   ["<b>Company</b>: debt keeps ownership but must be repaid; selling stock means no repayments but sharing the company.","<b>Investors</b>: bondholders get set interest; stockholders get the upside, and the risk."],
+   ["If a company fails, common stockholders are last in line and may get nothing. Lenders are paid first."],
+   [{q:"$400k house, $300k mortgage. Equity?",o:["$100k","$300k","$700k"],a:0,w:"Assets − debt."},
+    {q:"Company goes bankrupt. Who’s paid last?",o:["Common stockholders","Bondholders","Banks"],a:0,w:"Owners are last in line."}]),
+  L4("Leverage",[MRG],
+   ["<b>Leverage</b>: using borrowed money to control more than your own cash.","It makes gains <b>and</b> losses bigger."],
+   ["$50 stock rises to $75. Paid in cash: +50%.","Half borrowed ($25 yours, $25 loan): +100% on your $25, minus interest."],
+   ["<b>Borrower</b>: bigger return on their own money.","<b>Lender</b>: earns interest and holds the stock as collateral."],
+   ["Stock falls to $25: cash buyer −50%; borrower −100%, and still owes interest.","Fall far enough and the broker issues a <b>margin call</b>: add cash, or they can sell your shares, maybe without warning."],
+   [{q:"$50 → $25, bought half on margin. Your loss?",o:["100% plus interest","50%","25%"],a:0,w:"Your $25 is gone and the loan is still owed."},
+    {q:"What’s a margin call?",o:["Broker demands more cash or sells","A dividend","A discount"],a:0,w:"Your account fell below the required level."}]),
+  L4("Risk and return",[RSK],
+   ["<b>Risk</b>: uncertainty and possible loss.","<b>Risk-return tradeoff</b>: the riskier it is, the higher the return investors demand."],
+   ["A bank savings account barely moves. A single stock can double or halve."],
+   ["<b>Investor</b>: wants more return for taking more risk.","<b>Borrower or company</b>: the riskier they look, the more they must offer."],
+   ["A shaky company has to pay a higher interest rate to borrow than a strong one, or no one lends."],
+   [{q:"Riskier borrower, same loan. Rate?",o:["Higher","Lower","Same"],a:0,w:"Lenders want paying for the extra risk."},
+    {q:"True or false: higher expected return usually means more risk.",o:["True","False"],a:0,w:"That’s the tradeoff."}]),
+  L4("Liquidity",[RSK],
+   ["<b>Liquidity</b>: how fast you can turn something into cash without losing much.","<b>Liquidity risk</b>: not finding a buyer when you need to sell."],
+   ["A CD can charge a penalty to pull money out early. Selling a house can take months."],
+   ["<b>Buyer</b>: wants to get out fast if needed.","<b>Seller or issuer</b>: offers a better rate to people who lock money up."],
+   ["You need $10,000 next week. Shares of a big fund sell in seconds; a house or a private deal doesn’t."],
+   [{q:"Most liquid?",o:["Shares of a big stock fund","A rental house","A stake in a private company"],a:0,w:"Big public markets have buyers all day."},
+    {q:"Why might a CD pay more than a savings account?",o:["You lock the money up","It’s riskier stock","No reason"],a:0,w:"You give up liquidity, so you’re paid for it."}]),
+  {t:"Do it: your own balance sheet",s:[BND,STK],do:{once:1,x:["List what you own and its value","List what you owe, with rates","Assets − debts = your equity","Mark each asset: liquid in a week, or not"],ok:"Done, on paper",safe:"Keep it on paper or in your own files, not in this app."}}
  ]},
- {t:"Accounts and taxes",g:"401(k), IRA and Roth, brokerage accounts, capital gains.",L:[]},
- {t:"Credit and debt",g:"Credit scores, good vs bad debt, paying it down.",L:[]},
- {t:"Investing",g:"Stocks, bonds, index funds, risk and diversification.",L:[]},
- {t:"Markets: crashes, biases and scams",g:"How prices move, why people panic, and how to spot a scam.",L:[]},
- {t:"Rent or buy a home",g:"Mortgages, down payments and closing costs.",L:[]},
- {t:"Analyze a rental",g:"Run real listings through simple rules.",L:[]}
+ {t:"Stocks",g:"What you own, how companies are measured, and how they pay you.",L:[
+  L4("What a share is",[STK,K10],
+   ["A <b>share</b> of stock is a slice of ownership in a company."],
+   ["Apple had 15,115,823,000 shares outstanding on Oct 18, 2024. One share is one of those."],
+   ["<b>Company</b>: raises money without having to repay it.","<b>Shareholder</b>: gains if the price rises, and may get dividends."],
+   ["Prices swing even for healthy companies. Sell below what you paid and you lose money."],
+   [{q:"Owning a share means…",o:["Owning a slice of the company","Lending to the company","Working for it"],a:0,w:"Stock = ownership; bonds = lending."},
+    {q:"Two ways shareholders make money?",o:["Price rises and dividends","Interest and fees","Rent and royalties"],a:0,w:"Capital appreciation and dividends."}]),
+  L4("Price vs market cap",[K10],
+   ["<b>Market cap</b> = share price × shares outstanding. It’s what the whole company is valued at."],
+   ["Apple, at an illustrative $230 a share: 230 × 15.1 billion ≈ $3.5 trillion."],
+   ["<b>Buyer</b>: compares companies by market cap, not share price.","<b>Seller</b>: a high price per share doesn’t mean the company is big."],
+   ["Company A: $10 × 1 billion shares = $10 billion. Company B: $200 × 20 million = $4 billion. The cheaper share is the bigger company."],
+   [{q:"$10 × 1B shares vs $200 × 20M. Bigger company?",o:["The $10 one","The $200 one","Same"],a:0,w:"$10B vs $4B."},
+    {q:"Market cap is…",o:["Price × shares","Revenue × 10","Price ÷ earnings"],a:0,w:"Price times shares outstanding."}]),
+  L4("Revenue, profit and margins",[AAPL,K10],
+   ["<b>Revenue</b>: money in from sales. <b>Gross margin</b>: revenue minus the cost of what was sold.","<b>Operating income</b>: after running costs. <b>Net income</b>: after everything, the profit."],
+   ["Apple, fiscal 2024: revenue $391.0B → gross margin $180.7B (46.2%) → operating income $123.2B → net income $93.7B."],
+   ["<b>Investors</b>: margins show pricing power and efficiency.","<b>Company</b>: wants revenue to grow without margins shrinking."],
+   ["Net margin = net income ÷ revenue. Apple: 93.7 ÷ 391.0 ≈ 24 cents of profit per dollar of sales."],
+   [{q:"Profit after all costs?",o:["Net income","Revenue","Gross margin"],a:0,w:"Net income is the bottom line."},
+    {q:"Apple FY24 net margin?",o:["About 24%","About 46%","About 2%"],a:0,w:"46% is gross margin."}]),
+  L4("Capex and free cash flow",[FCF,AAPL],
+   ["<b>Capex</b> (capital expenditures): money spent to buy, keep up or improve long-lasting assets, like factories and equipment.","<b>Free cash flow</b> = operating cash flow − capex."],
+   ["Apple FY24: operating cash flow $118.3B − capex $9.4B = free cash flow ≈ $108.8B."],
+   ["<b>Company</b>: capex builds future growth.","<b>Investors</b>: free cash flow is what can come back to them."],
+   ["A chipmaker building a new factory can show big profits but little free cash flow, because the factory eats the cash."],
+   [{q:"Operating cash flow $50B, capex $20B. FCF?",o:["$30B","$70B","$20B"],a:0,w:"50 − 20."},
+    {q:"Capex is spending on…",o:["Long-lasting assets","Salaries","Dividends"],a:0,w:"Factories, equipment, buildings."}]),
+  L4("P/E and valuation",[PE],
+   ["<b>P/E</b> = share price ÷ earnings per share (EPS). How many dollars you pay per $1 of yearly profit."],
+   ["Share price $100, EPS $4 → P/E 25."],
+   ["<b>Buyer</b>: a lower P/E can mean a bargain, or a business in decline.","<b>Seller</b>: a high P/E means buyers expect strong growth, or the stock is overpriced."],
+   ["Two companies each earn $4 a share. One trades at $40 (P/E 10), one at $120 (P/E 30). The market expects much more growth from the second."],
+   [{q:"Price $60, EPS $3. P/E?",o:["20","180","3"],a:0,w:"60 ÷ 3."},
+    {q:"High P/E usually signals…",o:["Expected growth, or overpricing","Guaranteed profit","Low risk"],a:0,w:"It’s a bet on the future."}]),
+  L4("Dividends and buybacks",[STK,K10],
+   ["<b>Dividend</b>: cash paid to shareholders from earnings.","<b>Buyback</b>: the company buys its own shares, so each remaining share owns more."],
+   ["Apple, fiscal 2024: $15.2B in dividends and $95.0B in buybacks."],
+   ["<b>Shareholder</b>: dividends are cash now; buybacks can lift the value of each share.","<b>Company</b>: returns spare cash it can’t invest well."],
+   ["Apple returned over $110B in a year, paid for by its free cash flow of about $109B."],
+   [{q:"A buyback means…",o:["The company buys its own shares","It sells new shares","It pays interest"],a:0,w:"Fewer shares left, each a bigger slice."},
+    {q:"Apple FY24: bigger?",o:["Buybacks ($95.0B)","Dividends ($15.2B)","Equal"],a:0,w:"Buybacks were over 6× dividends."}]),
+  L4("Index funds and ETFs",[FND],
+   ["<b>Index fund</b>: holds everything in an index, like the 500 biggest US companies, instead of picking stocks.","<b>ETF</b>: a fund that trades on an exchange like a stock."],
+   ["One fund share can mean a tiny slice of hundreds of companies."],
+   ["<b>Investor</b>: spread out risk at low fees.","<b>Fund company</b>: earns a small fee on a lot of money."],
+   ["Investor.gov: even small differences in fees can mean large differences in returns over time."],
+   [{q:"Main point of an index fund?",o:["Own the whole market cheaply","Beat the market","Avoid all risk"],a:0,w:"Passive, diversified, low fees."},
+    {q:"True or false: small fee differences add up.",o:["True","False"],a:0,w:"Fees compound against you."}]),
+  {t:"Do it: read a real earnings report",s:[AAPL,FCF],do:{x:["Pick any public company you know","Open its latest annual report (10-K) or results release","Find revenue, net income, operating cash flow and capex","Compute net margin and free cash flow"],ok:"Found all four",safe:"This is practice reading numbers, not a reason to buy or sell anything."}}
+ ]},
+ {t:"Bonds and rates",g:"Yield, ratings, the Fed and the yield curve.",L:[]},
+ {t:"Real estate",g:"Mortgages, LTV, NOI, cap rates, commercial loans and REITs.",L:[]},
+ {t:"Mortgage-backed securities",g:"Bundling, tranches, CMBS and what broke in 2008.",L:[]},
+ {t:"Commodities",g:"Gold, oil, spot vs futures and what moves prices.",L:[]},
+ {t:"The complex stuff",g:"Options, shorting, hedge funds and private equity.",L:[]}
 ];
-return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Money basics, investing, how markets work and buying property.",color:"#3d6b66",modules:U,counts:[3,5,4,6,5,5,5]};
+return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Know what every finance term means, with real examples.",color:"#3d6b66",modules:U,counts:[6,8,6,7,5,5,5]};
 })());
