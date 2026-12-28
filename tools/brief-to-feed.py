@@ -59,7 +59,8 @@ def story(art, date, big, short):
             sections[-1].setdefault("p", []).append(rich(el))
     one = rich(art.select_one(".oneliner"))
     one = re.sub(r"\s*About \d+ minutes: [^.]*\.", "", one)  # that estimate is for the email, not this screen
-    return {"id": art["data-story"], "c": "tech", "d": date, "big": big, "h": short, "full": text(art.h2), "one": one.strip(),
+    tag = (text(art.select_one(".kicker")).split("·") + [""])[1].strip()  # "Story 1 · AI · Model release" -> "AI"
+    return {"id": art["data-story"], "c": "tech", "tag": tag, "d": date, "big": big, "h": short, "full": text(art.h2), "one": one.strip(),
             "sections": sections, "terms": [text(x) for x in art.select(".glossary span")],
             "s": [[text(x.a), link(x.a), text(x.select_one(".note")) if x.select_one(".note") else ""] for x in art.select(".source")]}
 

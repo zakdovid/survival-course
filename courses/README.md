@@ -58,6 +58,8 @@ The News tab is for staying up to date, separate from lessons: no quiz, XP or st
 
 **Daily tech briefing** (`feed-tech.js`): made from the Daily Tech Brief email page, in the same order and words: background, what changed, how to read it, why it matters, terms, source, plus the quick headlines. Don't edit it by hand. Save the brief's page and run `python3 tools/brief-to-feed.py brief.html YYYY-MM-DD '[["big number","short headline"], ...]'`, with one pair per deep story. It keeps 14 days.
 
+A course with news gets a News button beside Lessons and Videos, showing only its own stories. Gym gets the `feed.js` stories; AI gets the briefing stories and headlines tagged AI. To give another course a feed, map a briefing tag to its id in `TAG_COURSE` in `app.js`, or add stories with its id to `feed.js`.
+
 **Gym stories** (`feed.js`): one object each.
 
 - `id`: unique and permanent. `c`: the course id it belongs to (`"gym"`; sets the icon, color and filter). `d`: the date the news or study came out, not the date it was added.

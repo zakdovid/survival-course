@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v25"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v29"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -127,13 +127,13 @@ function renderHome() {
 function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
-  const inC = tabNow === "path" || tabNow === "vids";
+  const inC = ["path","vids","cnews"].includes(tabNow);
   const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], news:["News","newspaper"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
   const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.6)}</button>` : "";
   $("title").innerHTML = back + (inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "");
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP(); renderNews();
-  const inCourse = tabNow === "path" || tabNow === "vids";
+  const inCourse = ["path","vids","cnews"].includes(tabNow);
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
   const n = st.done.length, T = total(c), next = nextLesson(c);
@@ -286,19 +286,30 @@ const topic = id => TOPICS[id] || COURSES.find(c => c.id === id);
 const FEED = [...TECH.flatMap(d => d.stories), ...(window.FEED || [])].filter(s => topic(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
 let newsC = "", S = null, sBack = null;
-const feedNow = () => FEED.filter(s => !newsC || s.c === newsC);
+// Which course a briefing subject belongs to, so a course can show its own news. Add a line to give another course a feed.
+const TAG_COURSE = {AI:"ai-prompting"};
+const forCourse = (s, id) => s.c === id || TAG_COURSE[s.tag] === id;
+const feedNow = () => tabNow === "cnews" ? FEED.filter(s => forCourse(s, G.cur)) : FEED.filter(s => !newsC || s.c === newsC);
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
 const fday = d => { const y = new Date(); y.setDate(y.getDate()-1); return d === today() ? "Today" : d === ymd(y) ? "Yesterday" : fdate(d) };
 const ext = (u, t) => `<a class="srcl" href="${esc(u)}" target="_blank" rel="noopener">${ICON.ext}<span>${t}</span></a>`;
 function fcard(s) { const c = topic(s.c);
-  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${esc(short(c))}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
-const fquick = q => q.length ? `<details class="fquick"><summary>${lu("zap",20,2.2)} ${q.length} quick headlines</summary>${q.map(([t,h,x,u]) => `<details><summary><span><span class="qt">${esc(t)}</span>${h}</span></summary><p>${x}</p>${ext(u,"Source")}</details>`).join("")}</details>` : "";
+  return `<button class="fcard ${seen(s.id)?"seen":""}" data-s="${s.id}" style="--cc:${c.color}"><i class="ci sm">${cicon(c)}</i><small>${s.tag ? esc(s.tag) : esc(short(c))}</small>${seen(s.id)?"":`<i class="new" role="img" aria-label="New"></i>`}<span class="fbig">${s.big}</span><b class="fh">${s.h}</b></button>` }
+const fquick = q => q.length ? `<details class="fquick"><summary>${lu("zap",20,2.2)} ${q.length} quick headline${q.length>1?"s":""}</summary>${q.map(([t,h,x,u]) => `<details><summary><span><span class="qt">${esc(t)}</span>${h}</span></summary><p>${x}</p>${ext(u,"Source")}</details>`).join("")}</details>` : "";
+const feedDays = (list, quick) => { const days = [...new Set([...list.map(s => s.d), ...TECH.filter(d => quick(d).length).map(d => d.d)])].sort().reverse();
+  return days.map(d => { const t = TECH.find(x => x.d === d); return `<h2 class="fday">${fday(d)}</h2><div class="feed">${list.filter(s => s.d === d).map(fcard).join("")}${t ? fquick(quick(t)) : ""}</div>` }).join("") };
+// the current course's own news, opened from inside the course
+function renderCourseNews() {
+  const list = FEED.filter(s => forCourse(s, G.cur));
+  $("s-cnews").hidden = !list.length; $("cdot").hidden = list.every(s => seen(s.id));
+  $("cnews").innerHTML = `<div>${feedDays(list, d => d.quick.filter(q => TAG_COURSE[q[0]] === G.cur))}</div>`;
+}
 function renderNews() {
+  renderCourseNews();
   const cats = [...new Set(FEED.map(s => s.c))], list = feedNow();
   $("ndot").hidden = FEED.every(s => seen(s.id));
   $("news").innerHTML = `<div class="fchips">${[["","All",""], ...cats.map(id => [id, short(topic(id)), cicon(topic(id))])].map(([id,t,ic]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${ic}${esc(t)}</button>`).join("")}</div>
-  <div>${[...new Set(list.map(s => s.d))].map(d => { const day = newsC && newsC !== "tech" ? null : TECH.find(x => x.d === d);
-    return `<h2 class="fday">${fday(d)}</h2><div class="feed">${list.filter(s => s.d === d).map(fcard).join("")}${day ? fquick(day.quick) : ""}</div>` }).join("")}</div>`;
+  <div>${feedDays(list, d => newsC && newsC !== "tech" ? [] : d.quick)}</div>`;
 }
 // A gym story: chart, what happened, what to do, how it works, how far to trust it.
 const TRUST = ["", "Early", "Decent", "Strong"];
@@ -330,30 +341,30 @@ function openStory(s) {
   $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>${s.sections ? techStory(s) : gymStory(s)}`;
   $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
 }
-function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`[data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }
-$("news").addEventListener("click", e => {
-  const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews(); return }
-  const s = e.target.closest("[data-s]"); if (s) openStory(FEED.find(x => x.id === s.dataset.s)) });
+function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`section:not([hidden]) [data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }
+$("news").addEventListener("click", e => { const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews() } });
+for (const v of ["news","cnews"]) $(v).addEventListener("click", e => { const s = e.target.closest("[data-s]"); if (s) openStory(FEED.find(x => x.id === s.dataset.s)) });
 $("sclose").addEventListener("click", closeStory);
 $("snext").addEventListener("click", () => { const n = nextStory(); if (n) openStory(n); else closeStory() });
 
 // ---------- tabs ----------
 let tabNow = "daily";
-const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
+const tab = w => { tabNow = w; const inC = ["path","vids","cnews"].includes(w);
   for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","news","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
-  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
+  for (const k of ["daily","home","news","cnews","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
 for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
+$("s-cnews").addEventListener("click", () => tab("cnews"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
 $("b-streak").addEventListener("click", () => { selDay = today(); sheet("streak") });
 $("streakv").addEventListener("click", e => { const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; renderStreak() } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(tabNow === "path" || tabNow === "vids" ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   const n = e.target.closest("[data-cn]"); if (n) { const k = {...cad(n.dataset.cn)}; k.n = Math.min(10, Math.max(1, k.n + +n.dataset.dn)); if (k.per === "off") k.per = "day"; G.cad[n.dataset.cn] = k; save(); render(); return }

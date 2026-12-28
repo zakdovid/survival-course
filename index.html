@@ -138,6 +138,8 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .fcard .fbig{grid-column:1/-1;font-size:40px;line-height:1.05;font-weight:900;color:#ffd166}
 .fcard b.fh{grid-column:1/-1;font-size:18px;line-height:1.25}
 .fcard.seen .fbig{color:#fff}
+#s-cnews{position:relative}#s-cnews[hidden]{display:none}
+.cdot{position:absolute;top:5px;right:7px;width:11px;height:11px;border-radius:50%;background:var(--blaze)}.cdot[hidden]{display:none}
 .fday{margin:22px 0 10px;font-size:16px;font-weight:900;color:var(--mute)}
 .fday:first-child{margin-top:4px}
 .fquick{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:0 16px}
@@ -295,7 +297,7 @@ textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 #chead{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:6px 0 10px}
 #chead[hidden]{display:none}
 #back{padding:10px 0}
-.seg2{grid-template-columns:repeat(2,auto)}
+.seg2{grid-auto-flow:column;grid-template-columns:none}
 .seg2 button{padding:8px 14px}
 header{transition:background .25s}
 .todaylist{display:grid;gap:10px;margin-top:14px}
@@ -349,7 +351,8 @@ header{transition:background .25s}
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
-  <div id="chead" hidden><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /></svg></button></div></div>
+  <div id="chead" hidden><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /></svg></button><button id="s-cnews" aria-pressed="false" aria-label="News for this course" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /> <path d="M18 14h-8" /> <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /> <rect width="8" height="4" x="10" y="6" rx="1" /></svg><i class="cdot" id="cdot" hidden></i></button></div></div>
+  <section id="v-cnews" hidden><div id="cnews"></div></section>
   <section id="v-news" hidden><div id="news"></div></section>
   <section id="v-path" hidden>
     <div class="hero" id="hero"></div>
@@ -397,9 +400,12 @@ header{transition:background .25s}
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
 <script src="icons.js"></script>
 <script src="courses/ai-prompting.js"></script>
+<script src="courses/ui.js"></script>
+<script src="courses/system-design.js"></script>
 <script src="courses/finance.js"></script>
 <script src="courses/real-estate.js"></script>
 <script src="courses/physics.js"></script>
+<script src="courses/handyman.js"></script>
 <script src="courses/survival.js"></script>
 <script src="courses/plants.js"></script>
 <script src="courses/animals.js"></script>
