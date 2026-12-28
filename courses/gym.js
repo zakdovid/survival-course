@@ -28,5 +28,5 @@ const U=[
  {t:"Run faster",g:"Speed on little time, and how lifting helps.",L:[]},
  {t:"Pain and recovery",g:"When to push, when to rest.",L:[]}
 ];
-return {id:"gym",icon:"dumbbell",title:"Gym and strength",blurb:"Film and fix, big lifts, skills and running.",color:"#56616e",modules:U,counts:[2,5,4,4,4,4,4,4]};
+return {id:"gym",short:"Gym",icon:"dumbbell",title:"Gym and strength",blurb:"Film and fix, big lifts, skills and running.",color:"#56616e",modules:U,counts:[2,5,4,4,4,4,4,4]};
 })());

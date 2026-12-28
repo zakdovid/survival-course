@@ -32,5 +32,5 @@ const U=[
  {t:"Burns, breaks and sprains",g:"What to do and what not to do.",L:[]},
  {t:"Heat and cold",g:"Heat illness, hypothermia and frostbite.",L:[]}
 ];
-return {id:"medical",icon:"heart-pulse",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#9a4a45",modules:U,counts:[1,3,3,4,5,3,4,4]};
+return {id:"medical",short:"Medical",icon:"heart-pulse",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#9a4a45",modules:U,counts:[1,3,3,4,5,3,4,4]};
 })());

@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v14"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v15"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -67,6 +67,8 @@ function schedule(cid, id, pass) { G.rev = G.rev || {}; const k = cid + "|" + id
   if (pass) r.stage++; if (pass && r.stage > GAPS.length) { delete G.rev[k]; save(); return 0 }
   const gap = pass ? GAPS[r.stage - 1] : 2; r.due = addDays(gap); G.rev[k] = r; save(); return gap }
 const reviewsDue = () => Object.entries(G.rev || {}).filter(([k, r]) => r.due <= today()).map(([k]) => { const [cid, id] = k.split("|"), c = COURSES.find(x => x.id === cid); if (!c) return null; const [u, l] = id.split("-").map(Number); return c.modules[u] && c.modules[u].L[l] ? {c, u, l, L: c.modules[u].L[l]} : null }).filter(Boolean);
+const num = (u,l) => (u+1)+"."+(l+1);
+const short = c => c.short || c.title;
 // ---------- course stats ----------
 const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
@@ -100,10 +102,10 @@ function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0), tot = tc + left;
   const card = (c, n) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
-    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${esc(c.title)}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
+    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${num(nx[0],nx[1])} ${esc(short(c))}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
   <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  <div class="todaylist">${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${esc(r.c.title)}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
+  <div class="todaylist">${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${num(r.u,r.l)} ${esc(short(r.c))}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}</div>
   ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="todaylist">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
@@ -142,9 +144,9 @@ function render() {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
     const nodes = ready ? u.L.map((l,li) => { const id = lid(ui,li), d = st.done.includes(id), now = next && next[0]===ui && next[1]===li;
       const cls = d ? "done" : (now || l.open) ? "now" : "", x = off[li%3]*(li%2?1:-1)/1.5;
-      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${li+1}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button></div>` }).join("")
+      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}</div></div>` }).join("")
       : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
-    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${u.t}</h2></div><div class="path">${nodes}${ready&&more>0?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>` }).join("");
+    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${ui+1} · ${u.t}</h2></div><div class="path">${nodes}${ready&&more>0?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>` }).join("");
   const V = c.videos || [];
   $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
     : '';
@@ -154,7 +156,7 @@ function render() {
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
   P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lesson").classList.add("open"); draw() }
+  $("lnum").textContent = num(u,l) + " " + short(c); $("lesson").classList.add("open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
 function draw() {
   const s = P.steps[P.i], f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";

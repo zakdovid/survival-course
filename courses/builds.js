@@ -23,5 +23,5 @@ const U=[
  {t:"Flash a spare with OpenWrt",g:"On a spare router only.",L:[]},
  {t:"Optional: pfSense or OPNsense lab",g:"Build a firewall on an old PC.",L:[]}
 ];
-return {id:"builds",icon:"cpu",title:"PC and router builds",blurb:"Build a PC, set up a home network and flash a router.",color:"#8a6136",modules:U,counts:[2,4,4,6,5,4,5,4,4,4]};
+return {id:"builds",short:"PC",icon:"cpu",title:"PC and router builds",blurb:"Build a PC, set up a home network and flash a router.",color:"#8a6136",modules:U,counts:[2,4,4,6,5,4,5,4,4,4]};
 })());

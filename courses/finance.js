@@ -24,5 +24,5 @@ const U=[
  {t:"Rent or buy a home",g:"Mortgages, down payments and closing costs.",L:[]},
  {t:"Analyze a rental",g:"Run real listings through simple rules.",L:[]}
 ];
-return {id:"finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Money basics, investing, how markets work and buying property.",color:"#3d6b66",modules:U,counts:[3,5,4,6,5,5,5]};
+return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Money basics, investing, how markets work and buying property.",color:"#3d6b66",modules:U,counts:[3,5,4,6,5,5,5]};
 })());
