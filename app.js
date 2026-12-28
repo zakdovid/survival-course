@@ -288,7 +288,7 @@ function frow(s, i) {
   const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)}</span><b class="ft">${esc(s.t)}</b>`;
   return `<article class="fi ${i === 0 && s.img ? "lead" : ""} ${seen(s.id) ? "seen" : ""}" data-s="${s.id}">
     ${s.full ? `<button class="fa" data-read="${s.full}">${inner}</button>` : `<a class="fa" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`}
-    <div class="fm"><span>${fdate(s.d)} · ${esc(short(COURSES.find(c => c.id === s.c)))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
+    <div class="fm"><span>${s.when || fdate(s.d)} · ${esc(short(COURSES.find(c => c.id === s.c)))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
 const feedList = list => `<div class="feed">${list.map(frow).join("")}</div>`;
 function renderNews() {
   const mine = FEED.filter(s => s.c === G.cur), cats = COURSES.filter(c => FEED.some(s => s.c === c.id));

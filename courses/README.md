@@ -58,14 +58,16 @@ A plain news feed that keeps the learner up to date on a subject, separate from 
 
 **It lists real articles and never rewrites them.** The headline, publisher, date and picture are the publisher's own. Open the page and copy the headline exactly; if the page can't be opened, leave the article out.
 
-**Only news worth opening gets in. On a day with none, add nothing.**
+**Few and important. An article gets in only if it could change what the learner does.** Before adding one, finish the sentence "after reading this, I might…". If it ends in "know more about the topic", leave it out. On a day with nothing, add nothing.
 
-- AI: a new main model from a leading lab, a change in what AI can do that people will notice, or a piece many people in the field are passing around. Not small models, tools or tutorials.
-- Gym: a new study that could change how someone trains, or a good article about one. Not a rewrite of old advice.
+- Gym: findings that could change a routine: how many sets, how heavy, how often, which exercise, what to do between workouts. New official guidelines count. Not general advice, supplements, animal studies, or a study that has no results yet.
+- AI and tech: a new main model from a leading lab, or something an AI can now do for you that it couldn't before. Not opinion, business, funding, policy, benchmarks or research with nothing to use yet.
+- Link to the original study or announcement when there is one. Use a news story only when it adds something or is the only source. Skip headlines that tease ("the one rule", "scientists reveal") and find the original instead.
+- Several articles on one finding: keep the original only.
 
 One article is one object:
 
-- `id`: unique and permanent. `c`: the course id. `d`: the date on the article.
+- `id`: unique and permanent. `c`: the course id. `d`: the date on the article. `when` (optional): text to show instead when only the month is known.
 - `by`: the publisher. `t`: the exact headline. `url`: the article.
 - `img` (optional): the link to the article's own share picture (`og:image`). Link to it; don't copy the file here. Without one, or if it can't load, the row is text only.
 - `about`: two to four sentences of facts from the article and how solid they are. Never shown in the feed; only the chat button uses it.

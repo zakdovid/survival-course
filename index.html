@@ -136,7 +136,7 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .fa{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:4px 14px;width:100%;background:none;border:0;padding:0;text-align:left;color:var(--ink);text-decoration:none;font-family:inherit}
 .fa img{grid-column:2;grid-row:1/3;width:96px;height:96px;object-fit:cover;border-radius:8px;background:var(--lock)}
 .fsrc{grid-column:1;font-size:13px;font-weight:600;color:var(--mute)}
-.ft{grid-column:1;font-size:17px;line-height:1.3;font-weight:650;align-self:start;overflow-wrap:break-word}
+.ft{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;grid-column:1;font-size:17px;line-height:1.3;font-weight:650;align-self:start;overflow-wrap:break-word}
 .fi.lead .fa{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
 .fi.lead .fa img{grid-column:1;grid-row:auto;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:6px}
 .fi.lead .ft{font-size:22px;line-height:1.25}
