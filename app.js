@@ -279,7 +279,9 @@ $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
 // ---------- news feed (articles in feed.js) ----------
-const FEED = (window.FEED || []).filter(s => COURSES.some(c => c.id === s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+// Subjects with news: every course, plus Tech, which has no course.
+const subj = id => id === "tech" ? "Tech" : (c => c && short(c))(COURSES.find(c => c.id === id));
+const FEED = (window.FEED || []).filter(s => subj(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
 let newsC = "";
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
@@ -288,13 +290,16 @@ function frow(s, i) {
   const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)}</span><b class="ft">${esc(s.t)}</b>`;
   return `<article class="fi ${i === 0 && s.img ? "lead" : ""} ${seen(s.id) ? "seen" : ""}" data-s="${s.id}">
     ${s.full ? `<button class="fa" data-read="${s.full}">${inner}</button>` : `<a class="fa" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`}
-    <div class="fm"><span>${s.when || fdate(s.d)} · ${esc(short(COURSES.find(c => c.id === s.c)))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
+    ${s.why ? `<details class="fw"><summary>Why it matters</summary><p>${esc(s.what)}</p><p>${esc(s.why)}</p></details>` : ""}
+    <div class="fm"><span>${s.when || fdate(s.d)} · ${esc(subj(s.c))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
 const feedList = list => `<div class="feed">${list.map(frow).join("")}</div>`;
+// Tech is a daily pair, grouped by the day it was picked for.
+const newsDays = list => [...new Set(list.map(s => s.day))].sort().reverse().map(d => `<h2 class="fday">${new Date(d+"T12:00").toLocaleDateString("en-US", {weekday:"long", month:"short", day:"numeric"})}</h2>${feedList(list.filter(s => s.day === d))}`).join("");
 function renderNews() {
-  const mine = FEED.filter(s => s.c === G.cur), cats = COURSES.filter(c => FEED.some(s => s.c === c.id));
+  const mine = FEED.filter(s => s.c === G.cur), cats = [...COURSES.map(c => c.id), "tech"].filter(id => FEED.some(s => s.c === id)), shown = FEED.filter(s => !newsC || s.c === newsC);
   $("s-cnews").hidden = !mine.length; $("cdot").hidden = mine.every(s => seen(s.id)); $("cnews").innerHTML = feedList(mine);
   $("ndot").hidden = FEED.every(s => seen(s.id));
-  $("news").innerHTML = `<div class="fchips">${[["","All"], ...cats.map(c => [c.id, short(c)])].map(([id,t]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${esc(t)}</button>`).join("")}</div>${feedList(FEED.filter(s => !newsC || s.c === newsC))}`;
+  $("news").innerHTML = `<div class="fchips">${[["","All"], ...cats.map(id => [id, subj(id)])].map(([id,t]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${esc(t)}</button>`).join("")}</div>${newsC === "tech" ? newsDays(shown) : feedList(shown)}`;
 }
 let R = null, want = ""; // article open in the reader, and the one being loaded
 window.ART = window.ART || {};

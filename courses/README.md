@@ -62,6 +62,7 @@ A plain news feed that keeps the learner up to date on a subject, separate from 
 
 - Gym: findings that could change a routine: how many sets, how heavy, how often, which exercise, what to do between workouts. New official guidelines count. Not general advice, supplements, animal studies, or a study that has no results yet.
 - AI and tech: a new main model from a leading lab, or something an AI can now do for you that it couldn't before. Not opinion, business, funding, policy, benchmarks or research with nothing to use yet.
+- Tech (`c:"tech"`, no course needed): two real updates a day, the ones that matter most in software, security, chips and the web, and not already under AI. Same rule against teasers, opinion and business news. If only one is worth it, add one.
 - Link to the original study or announcement when there is one. Use a news story only when it adds something or is the only source. Skip headlines that tease ("the one rule", "scientists reveal") and find the original instead.
 - Several articles on one finding: keep the original only.
 
@@ -70,7 +71,9 @@ One article is one object:
 - `id`: unique and permanent. `c`: the course id. `d`: the date on the article. `when` (optional): text to show instead when only the month is known.
 - `by`: the publisher. `t`: the exact headline. `url`: the article.
 - `img` (optional): the link to the article's own share picture (`og:image`). Link to it; don't copy the file here. Without one, or if it can't load, the row is text only.
-- `about`: two to four sentences of facts from the article and how solid they are. Never shown in the feed; only the chat button uses it.
+- `day` (Tech only): the day it was picked for, which is the heading it sits under.
+- `what` and `why` (Tech only): what happened and why it matters, two to four plain sentences each, explaining any term. They sit behind a "Why it matters" tap under the headline. Say who measured it and what is still unproven.
+- `about` (not needed when `what` and `why` are there): two to four sentences of facts from the article and how solid they are. Never shown in the feed; only the chat button uses it.
 - `full` (optional): the name of a file in `articles/` with the whole text, which then opens in the app. **Only when the license allows copying, such as CC BY.** Credit the authors, the license and any changes.
 
 ## Progress
