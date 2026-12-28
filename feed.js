@@ -23,7 +23,7 @@ window.FEED = [
   url:"https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html",
   what:"The W3C writes the standards that websites are built on. An attacker got in through its public page-checking tool, stayed about 32 hours, and copied scrambled account passwords.",
   why:"One forgotten public tool opened the way to email, documents and source code. The published web standards were checked and not changed. If you have a W3C account, reset the password, and change it anywhere else you used it."},
- {id:"nvidia-euv", c:"tech", day:"2026-12-27", d:"2026-12-22", by:"Epoch AI", t:"Nvidia’s AI chips are taking up a growing share of the world’s EUV chip-printing capacity",
+ {id:"nvidia-euv", full:"nvidia-euv", c:"tech", day:"2026-12-27", d:"2026-12-22", by:"Epoch AI", t:"Nvidia’s AI chips are taking up a growing share of the world’s EUV chip-printing capacity",
   url:"https://epoch.ai/data-insights/nvidia-euv-capacity-share", img:"https://epoch.ai/assets/images/data-insights/nvidia-euv-capacity-share/t-nvidia-euv-capacity-share.png",
   what:"EUV machines print the smallest parts of the newest chips. Nvidia's AI chips used an estimated 6% to 9% of the world's capacity in 2026, up from about 1% in 2023. Memory for those chips made up about 60% of the rise.",
   why:"Phones, laptops and AI chips all need these machines. More going to AI can leave less for everything else, though total capacity also roughly doubled. These are estimates, and the latest figures lean on sales forecasts."},
