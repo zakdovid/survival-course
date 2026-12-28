@@ -91,10 +91,22 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .ltrack i{position:absolute;top:0;bottom:0;border-radius:99px;transition:width .15s}
 .ltrack i.pos{background:#7ee2a0}.ltrack i.neg{background:#ff9a8b}
 .lrow b{font-size:20px;text-align:right}.lrow b.pos{color:#b8f5c9}.lrow b.neg{color:#ffc2bb}
-#levv{width:100%}
+.labv{width:100%}
+.lstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;margin-bottom:4px}
+.lstats div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 4px}
+.lstats small{display:block;font-size:11px;opacity:.8;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.lstats b{font-size:20px}
+.sls{display:grid;gap:4px;width:100%}
+.sl{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:8px;font-weight:800;font-size:14px;text-align:left}
+.sl b{text-align:right;font-size:16px}
+.sl input{accent-color:#ffd166;height:32px;padding:0;border:0;background:none}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:left}
+.term{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.term b{font-size:17px;font-weight:900}.term span{font-size:14px;line-height:1.3}.term em{font-style:normal;font-size:13px;color:#ffd166;font-weight:700}
+.term:last-child:nth-child(odd){grid-column:1/-1}
+.flip .bk i{display:block;font-style:normal;font-size:15px;text-align:left;margin:2px 0}
 #levr{width:100%;accent-color:#ffd166;height:32px;padding:0;border:0;background:none}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
-.flip{min-height:200px;border-radius:18px;border:2px solid rgba(255,255,255,.3);border-bottom-width:5px;background:rgba(255,255,255,.12);color:#fff;padding:14px;font:inherit}
+.flip{min-height:230px;border-radius:18px;border:2px solid rgba(255,255,255,.3);border-bottom-width:5px;background:rgba(255,255,255,.12);color:#fff;padding:14px;font:inherit}
 .flip span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%}
 .flip .fr b{font-size:20px}.flip small{opacity:.7}
 .flip .bk{display:none;font-size:17px;font-weight:600}.flip .bk b{font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}

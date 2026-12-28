@@ -6,6 +6,8 @@
 const FED=["St. Louis Fed: How compound interest works","https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works"];
 const STK=["Investor.gov: Stocks","https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"];
 const BND=["Investor.gov: Bonds","https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds"];
+const FCIC=["FCIC report on 2007 bank leverage, via PBS NewsHour","https://www.pbs.org/newshour/economy/financial-crisis-commission-strikes-some-common-ground"];
+const LTV=["CFPB: What is a loan-to-value ratio?","https://consumerfinance.gov/ask-cfpb/what-is-a-loan-to-value-ratio-and-how-does-it-relate-to-my-costs-en-121"];
 const MRG=["SEC: Understanding margin accounts","https://www.sec.gov/investor/alerts/ib_marginaccounts.pdf"];
 const RSK=["Investor.gov: What is risk?","https://www.investor.gov/introduction-investing/investing-basics/what-risk"];
 const FND=["Investor.gov: Mutual funds and ETFs","https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-1"];
@@ -35,15 +37,20 @@ const U=[
    ["If a company fails, common stockholders are last in line and may get nothing. Lenders are paid first."],
    [{q:"$400k house, $300k mortgage. Equity?",o:["$100k","$300k","$700k"],a:0,w:"Assets − debt."},
     {q:"Company goes bankrupt. Who’s paid last?",o:["Common stockholders","Bondholders","Banks"],a:0,w:"Owners are last in line."}]),
-  {t:"Leverage",s:[MRG],v:[
-   {k:"big",tag:"Leverage",icon:"scale",big:"Borrow to buy more",x:"Gains get bigger. So do losses."},
-   {k:"guess",tag:"Guess",q:"A $50 stock goes to $75. You paid cash. Your gain?",o:["+25%","+50%","+100%"],a:1,x:"$25 gain on $50 = +50%."},
-   {k:"guess",tag:"Now borrow half",q:"Same stock. $25 yours, $25 borrowed. Your gain?",o:["+25%","+50%","+100%"],a:2,x:"$25 gain on your $25 = +100%, minus interest."},
-   {k:"lev",tag:"Try it"},
-   {k:"sides",tag:"Why each side wants it",a:["user","Borrower","Bigger return on their own cash."],b:["landmark","Lender","Earns interest. Holds the stock as collateral."]},
-   {k:"steps",tag:"Real world",x:[["trending-down","$50 → $25","The stock halves."],["wallet","−50%","Paid cash: half your money is left."],["banknote","−100%","Borrowed half: your $25 is gone, and you still owe interest."],["siren","Margin call","Add cash, or the broker sells your shares, maybe without warning."]]}],
-   Q:[{q:"$50 → $25, bought half on margin. Your loss?",o:["100% plus interest","50%","25%"],a:0,w:"Your $25 is gone and the loan is still owed."},
-    {q:"What’s a margin call?",o:["Broker demands more cash or sells","A dividend","A discount"],a:0,w:"Your account fell below the required level."}]},
+  {t:"Leverage",s:[MRG,LTV,FCIC],v:[
+   {k:"terms",tag:"Leverage",big:"Borrowing so you control more than your own cash",x:[
+    ["Leverage ratio","Assets ÷ your equity","$100k house, $20k down → 5×"],
+    ["LTV","Loan ÷ property value","$80k ÷ $100k = 80%"],
+    ["Debt-to-equity","Debt ÷ equity","$80k ÷ $20k = 4"],
+    ["Margin call","Broker demands cash when your equity falls too low","Or sells your shares, maybe without warning"],
+    ["Deleveraging","Paying down debt or selling assets to cut leverage","Forced selling pushes prices lower"]]},
+   {k:"lab",tag:"Try it",x:"A $100k asset. Borrow, move the price, set the rate."},
+   {k:"sides",tag:"Why each side wants it",a:["user","Borrower",["Bigger return on own cash","Cash stays free for other deals","Pays interest; losses magnified"]],b:["landmark","Lender",["Earns interest","Collateral backs the loan","Caps LTV so the borrower loses first"]]},
+   {k:"steps",tag:"Real world: 2007",x:[["landmark","40 to 1","Leverage at Wall Street’s five big investment banks, by one measure (FCIC)."],["scale","$1 per $40","Only $1 of capital under every $40 of assets."],["trending-down","−2.5%","Enough to erase that $1. The FCIC: less than a 3% drop could wipe out a firm."],["siren","Deleveraging","Firms that must sell to cut debt push prices lower, which hits everyone else’s equity too."]]}],
+   Q:[{q:"$500k building, $100k down. It falls 10%. Your equity?",o:["−50%","−10%","−20%"],a:0,w:"$50k loss on $100k of equity."},
+    {q:"At 40 to 1, what fall in assets wipes out equity?",o:["2.5%","25%","40%"],a:0,w:"Equity is 1/40 of assets = 2.5%."},
+    {q:"A 75% LTV deal. Debt-to-equity?",o:["3","0.75","1.33"],a:0,w:"75 ÷ 25 = 3."},
+    {q:"80% LTV, 8% interest, price flat for a year. Your return?",o:["−32%","−8%","0%"],a:0,w:"Interest $6.4k on $20k equity."}]},
   L4("Risk and return",[RSK],
    ["<b>Risk</b>: uncertainty and possible loss.","<b>Risk-return tradeoff</b>: the riskier it is, the higher the return investors demand."],
    ["A bank savings account barely moves. A single stock can double or halve."],

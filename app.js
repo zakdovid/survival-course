@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v19"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v20"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -197,16 +197,23 @@ function draw() {
 // big: one idea in big type · guess: pick, then the answer shows · lev: leverage slider
 // sides: two cards to flip · steps: tap to reveal one beat at a time
 const tag = v => v.tag ? `<p class="vtag">${v.tag}</p>` : "";
-function levView(m) { const p = 50*(1+m/100), cash = m, bor = Math.max(-100, 2*m);
-  const row = (lab, r) => `<div class="lrow"><span>${lab}</span><div class="ltrack"><i class="${r<0?"neg":"pos"}" style="${r<0?"right:50%":"left:50%"};width:${Math.min(50,Math.abs(r)/2)}%"></i></div><b class="${r<0?"neg":"pos"}">${r>0?"+":""}${r}%</b></div>`;
-  return `<div class="vbig">$50 → $${p.toFixed(0)}</div>${row("Cash", cash)}${row("Half borrowed", bor)}${bor <= -100 ? '<p class="vx">Wiped out. The loan is still owed.</p>' : '<p class="vx">Your return on your own money</p>'}` }
+const pct = x => (x>0?"+":"")+Math.round(x)+"%", usd = x => { const k = Math.abs(x)/1000; return "$"+(k<10&&k%1?k.toFixed(1):Math.round(k))+"k" };
+function labView() { const ltv = +$("lab-l").value/100, mv = +$("lab-m").value/100, rt = +$("lab-r").value/100, V = 100000;
+  const loan = V*ltv, eq = V-loan, intr = loan*rt, pl = V*mv - intr, r = pl/eq*100, lev = V/eq, wipe = (1-ltv)*100;
+  const bar = (lab, x) => `<div class="lrow"><span>${lab}</span><div class="ltrack"><i class="${x<0?"neg":"pos"}" style="${x<0?"right:50%":"left:50%"};width:${Math.min(50,Math.abs(x)/2)}%"></i></div><b class="${x<0?"neg":"pos"}">${pct(Math.max(-100,x))}</b></div>`;
+  $("lab-l-v").textContent = Math.round(ltv*100)+"%"; $("lab-m-v").textContent = pct(mv*100); $("lab-r-v").textContent = Math.round(rt*100)+"%";
+  $("labv").innerHTML = `<div class="lstats"><div><small>Yours</small><b>${usd(eq)}</b></div><div><small>Loan</small><b>${usd(loan)}</b></div><div><small>Leverage</small><b>${lev.toFixed(lev<10?1:0)}×</b></div><div><small>Debt/equity</small><b>${(loan/eq).toFixed(1)}</b></div></div>
+    ${bar("All cash", mv*100)}${bar("Leveraged", r)}
+    <p class="vx">${r <= -100 ? "Wiped out. You still owe the loan." : `Interest ${usd(intr)} a year · wiped out at −${Math.round(wipe)}%`}</p>` }
+function sl(id, lab, min, max, step, val) { return `<label class="sl"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b id="${id}-v"></b></label>` }
 function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
   const more = last ? `<div class="extras" style="justify-content:center">${srcBox(P.L)}</div>` : "";
   if (v.k === "big") b.innerHTML = `<div class="vs">${tag(v)}${v.icon?`<div class="vic">${lu(v.icon,56,2)}</div>`:""}<div class="vbig">${v.big}</div>${v.x?`<p class="vx">${v.x}</p>`:""}${more}</div>`;
   else if (v.k === "guess") { b.innerHTML = `<div class="vs">${tag(v)}<div class="vq">${v.q}</div><div class="opts vrow">${v.o.map((o,i) => `<button class="opt" data-g="${i}">${o}</button>`).join("")}</div><p class="vx vans" hidden>${v.x}</p>${more}</div>`; nb.disabled = true; P.checked = false }
-  else if (v.k === "lev") { b.innerHTML = `<div class="vs">${tag(v)}<div id="levv">${levView(50)}</div><input type="range" id="levr" min="-50" max="50" step="5" value="50" aria-label="Price move"><p class="vhint">Drag the price</p>${more}</div>`;
-    $("levr").addEventListener("input", e => { $("levv").innerHTML = levView(+e.target.value) }) }
-  else if (v.k === "sides") { b.innerHTML = `<div class="vs">${tag(v)}<div class="sides">${[v.a,v.b].map(([ic,who,x]) => `<button class="flip"><span class="fr">${lu(ic,44,2)}<b>${who}</b><small>tap</small></span><span class="bk"><b>${who}</b>${x}</span></button>`).join("")}</div>${more}</div>`; nb.disabled = true }
+  else if (v.k === "lab") { b.innerHTML = `<div class="vs">${tag(v)}<p class="vx">${v.x||"A $100k asset. Move the sliders."}</p><div id="labv" class="labv"></div><div class="sls">${sl("lab-l","Borrowed",0,95,5,80)}${sl("lab-m","Price move",-50,50,5,-10)}${sl("lab-r","Interest",0,12,1,7)}</div>${more}</div>`;
+    labView(); b.querySelectorAll("input[type=range]").forEach(x => x.addEventListener("input", labView)) }
+  else if (v.k === "terms") b.innerHTML = `<div class="vs">${tag(v)}${v.big?`<div class="vq">${v.big}</div>`:""}<div class="terms">${v.x.map(([t,d,e]) => `<div class="term"><b>${t}</b><span>${d}</span>${e?`<em>${e}</em>`:""}</div>`).join("")}</div>${more}</div>`;
+  else if (v.k === "sides") { b.innerHTML = `<div class="vs">${tag(v)}<div class="sides">${[v.a,v.b].map(([ic,who,x]) => `<button class="flip"><span class="fr">${lu(ic,44,2)}<b>${who}</b><small>tap</small></span><span class="bk"><b>${who}</b>${[].concat(x).map(y => `<i>${y}</i>`).join("")}</span></button>`).join("")}</div>${more}</div>`; nb.disabled = true }
   else if (v.k === "steps") { P.rev = 1; b.innerHTML = `<div class="vs">${tag(v)}<div class="beats">${v.x.map(([ic,big,x],i) => `<div class="beat" ${i?"hidden":""}><i>${lu(ic,28,2.2)}</i><div><b>${big}</b><span>${x}</span></div></div>`).join("")}</div>${more}</div>`; nb.textContent = v.x.length > 1 ? "Next" : "Continue"; return }
   nb.textContent = "Continue" }
 function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
