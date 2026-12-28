@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v17"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v18"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -155,8 +155,8 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lnum").textContent = num(u,l) + " " + short(c); $("lesson").classList.add("open"); draw() }
+  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lnum").textContent = num(u,l) + " " + short(c); const le = $("lesson"); le.classList.toggle("vivid", !!L.v); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
 function draw() {
   const s = P.steps[P.i], f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
@@ -167,6 +167,7 @@ function draw() {
     b.innerHTML = `<p class="kick">${lu("hand",16,2.4)} Do it</p>${pics[P.L.t]?`<figure class="pic">${pics[P.L.t]}</figure>`:""}<h2>${P.L.t}</h2><ol class="dosteps">${D.x.map(x => `<li>${x}</li>`).join("")}</ol>${D.safe?`<p class="safe">${lu("triangle-alert",18,2.4)} ${D.safe}</p>`:""}
       <div class="opts"><button class="opt" data-i="0">${lu("check",18,3)} ${D.ok}</button><button class="opt" data-i="1">${lu("rotate-ccw",18,2.6)} Not yet</button></div><div class="extras">${srcBox(P.L)}</div>`;
     nb.textContent = "Log it"; nb.disabled = true; P.sel = null; P.checked = false;
+  } else if (s.k === "v") { drawV(s, b, nb);
   } else if (s.k === "c") {
     b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">${lu("circle-help",18,2.4)} ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
     nb.textContent = "Continue";
@@ -192,13 +193,35 @@ function draw() {
   }
   b.scrollTop = 0;
 }
+// ---------- visual screens (lesson.v) ----------
+// big: one idea in big type · guess: pick, then the answer shows · lev: leverage slider
+// sides: two cards to flip · steps: tap to reveal one beat at a time
+const tag = v => v.tag ? `<p class="vtag">${v.tag}</p>` : "";
+function levView(m) { const p = 50*(1+m/100), cash = m, bor = Math.max(-100, 2*m);
+  const row = (lab, r) => `<div class="lrow"><span>${lab}</span><div class="ltrack"><i class="${r<0?"neg":"pos"}" style="${r<0?"right:50%":"left:50%"};width:${Math.min(50,Math.abs(r)/2)}%"></i></div><b class="${r<0?"neg":"pos"}">${r>0?"+":""}${r}%</b></div>`;
+  return `<div class="vbig">$50 → $${p.toFixed(0)}</div>${row("Cash", cash)}${row("Half borrowed", bor)}${bor <= -100 ? '<p class="vx">Wiped out. The loan is still owed.</p>' : '<p class="vx">Your return on your own money</p>'}` }
+function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
+  const more = last ? `<div class="extras" style="justify-content:center">${srcBox(P.L)}</div>` : "";
+  if (v.k === "big") b.innerHTML = `<div class="vs">${tag(v)}${v.icon?`<div class="vic">${lu(v.icon,56,2)}</div>`:""}<div class="vbig">${v.big}</div>${v.x?`<p class="vx">${v.x}</p>`:""}${more}</div>`;
+  else if (v.k === "guess") { b.innerHTML = `<div class="vs">${tag(v)}<div class="vq">${v.q}</div><div class="opts vrow">${v.o.map((o,i) => `<button class="opt" data-g="${i}">${o}</button>`).join("")}</div><p class="vx vans" hidden>${v.x}</p>${more}</div>`; nb.disabled = true; P.checked = false }
+  else if (v.k === "lev") { b.innerHTML = `<div class="vs">${tag(v)}<div id="levv">${levView(50)}</div><input type="range" id="levr" min="-50" max="50" step="5" value="50" aria-label="Price move"><p class="vhint">Drag the price</p>${more}</div>`;
+    $("levr").addEventListener("input", e => { $("levv").innerHTML = levView(+e.target.value) }) }
+  else if (v.k === "sides") { b.innerHTML = `<div class="vs">${tag(v)}<div class="sides">${[v.a,v.b].map(([ic,who,x]) => `<button class="flip"><span class="fr">${lu(ic,44,2)}<b>${who}</b><small>tap</small></span><span class="bk"><b>${who}</b>${x}</span></button>`).join("")}</div>${more}</div>`; nb.disabled = true }
+  else if (v.k === "steps") { P.rev = 1; b.innerHTML = `<div class="vs">${tag(v)}<div class="beats">${v.x.map(([ic,big,x],i) => `<div class="beat" ${i?"hidden":""}><i>${lu(ic,28,2.2)}</i><div><b>${big}</b><span>${x}</span></div></div>`).join("")}</div>${more}</div>`; nb.textContent = v.x.length > 1 ? "Next" : "Continue"; return }
+  nb.textContent = "Continue" }
 function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
 $("lbody").addEventListener("click", e => {
+  if (P && P.steps[P.i].k === "v") { const v = P.steps[P.i].v;
+    const g = e.target.closest("[data-g]"); if (g && !P.checked) { P.checked = true; const os = document.querySelectorAll("[data-g]"); os.forEach(x => x.disabled = true);
+      os[v.a].classList.add("ok"); if (+g.dataset.g !== v.a) g.classList.add("no"); document.querySelector(".vans").hidden = false; $("next").disabled = false }
+    const f = e.target.closest(".flip"); if (f) { f.classList.toggle("on"); f.dataset.seen = 1; if (document.querySelectorAll(".flip[data-seen]").length === 2) $("next").disabled = false }
+    return }
   if (P && !P.checked && P.steps[P.i].q?.k === "order") { const c = e.target.closest("[data-b],[data-p]"); if (!c) return; if (c.dataset.b != null) P.pick.push(+c.dataset.b); else P.pick.splice(+c.dataset.p,1); drawOrder(); return }
   const o = e.target.closest(".opt"); if (!o || !P || P.checked) return;
   document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false });
 $("next").addEventListener("click", () => {
   const s = P.steps[P.i], f = $("lfoot");
+  if (s.k === "v" && s.v.k === "steps" && P.rev < s.v.x.length) { document.querySelectorAll(".beat")[P.rev++].hidden = false; if (P.rev === s.v.x.length) $("next").textContent = "Continue"; return }
   if (s.k === "d" && !P.checked) { P.checked = true; const pass = P.sel === 0; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
     document.querySelectorAll(".opt")[P.sel].classList.add(pass ? "ok" : "meh"); f.classList.add(pass ? "ok" : "meh");
     const once = P.L.do.once && pass, days = once ? 0 : schedule(P.c.id, lid(P.u,P.l), pass);

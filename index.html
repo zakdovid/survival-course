@@ -62,6 +62,48 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .vq .tick{grid-row:1/4;grid-column:2;width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:none;display:grid;place-items:center}
 .vq .tick.on{background:var(--moss);border-color:var(--moss);color:#fff}
 .note{color:var(--mute);font-size:14px;margin:4px 0 0}
+/* vivid lessons: course color, one idea per screen */
+#lesson.vivid{background:light-dark(var(--cc),color-mix(in srgb,var(--cc) 80%,#000));color:#fff}
+.vivid .lnum,.vivid .x{color:rgba(255,255,255,.85)}
+.vivid .lhead .bar{background:rgba(255,255,255,.22)}
+.vivid .lfoot{border-color:transparent}
+.vivid .lbody h2{color:#fff}
+.vivid .opt{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.vivid .opt.sel{border-color:#ffd166;background:rgba(255,209,102,.18)}
+.vivid .opt.ok{border-color:#b8f5c9;background:#2f9e57}
+.vivid .opt.no{border-color:#ffc2bb;background:#c8402f}
+.vivid .lfoot.ok{background:#1e6b3c}.vivid .lfoot.no{background:#8f2a20}.vivid .lfoot.meh{background:#7a5c00}
+.vivid details{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.vivid details a{color:#fff}
+.vivid .btn:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.7)}
+.vs{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;min-height:100%}
+.vtag{margin:0;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px}
+.vic{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.vbig{font-size:38px;line-height:1.08;font-weight:900}
+.vq{font-size:24px;line-height:1.2;font-weight:800}
+.vx{font-size:19px;opacity:.9;margin:0}
+.vhint{font-size:14px;opacity:.75;margin:0}
+.vrow{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));width:100%}
+.vrow .opt{text-align:center;font-size:20px;font-weight:900}
+.lrow{display:grid;grid-template-columns:110px 1fr 70px;white-space:nowrap;font-size:15px;align-items:center;gap:10px;width:100%;margin:10px 0;font-weight:800;text-align:left}
+.ltrack{position:relative;height:28px;border-radius:99px;background:rgba(255,255,255,.15)}
+.ltrack::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.6)}
+.ltrack i{position:absolute;top:0;bottom:0;border-radius:99px;transition:width .15s}
+.ltrack i.pos{background:#7ee2a0}.ltrack i.neg{background:#ff9a8b}
+.lrow b{font-size:20px;text-align:right}.lrow b.pos{color:#b8f5c9}.lrow b.neg{color:#ffc2bb}
+#levr{width:100%;accent-color:#ffd166;height:32px;padding:0;border:0;background:none}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.flip{min-height:200px;border-radius:18px;border:2px solid rgba(255,255,255,.3);border-bottom-width:5px;background:rgba(255,255,255,.12);color:#fff;padding:14px;font:inherit}
+.flip span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%}
+.flip .fr b{font-size:20px}.flip small{opacity:.7}
+.flip .bk{display:none;font-size:17px;font-weight:600}.flip .bk b{font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.flip.on{background:#fff;color:#14231a}.flip.on .fr{display:none}.flip.on .bk{display:flex}
+.beats{display:grid;gap:12px;width:100%;text-align:left}
+.beat{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:14px;animation:pop .25s ease-out}
+.beat[hidden]{display:none}
+.beat i{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.beat b{display:block;font-size:24px;font-weight:900;line-height:1.1}.beat span{font-size:16px;opacity:.9}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* lesson */
 #lesson{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
 #lesson.open{display:flex}
