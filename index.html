@@ -165,6 +165,22 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 #story .srcbox>summary{color:#fff}
 #story a{color:#fff}
 .tdots{display:inline-flex;gap:4px}.tdots i{width:11px;height:11px;border-radius:50%;border:2px solid #ffd166}.tdots i.on{background:#ffd166}
+.sread{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffd166;color:#14231a;border:0;border-radius:16px;padding:12px 14px;margin:0 0 14px;min-height:60px;text-decoration:none}
+#story a.sread{color:#14231a}
+.sread svg{flex:none}.sread span{flex:1}.sread b,.sread small{display:block}.sread b{font-size:18px;font-weight:900;line-height:1.2}.sread small{font-size:14px;font-weight:700}
+/* article reader */
+#reader{position:fixed;inset:0;z-index:11;background:var(--bg);display:none;flex-direction:column}
+#reader.open{display:flex}
+#rbody{outline:0}
+#rbody h2{font-size:26px;line-height:1.2;margin:4px 0 8px}
+#rbody .rby{color:var(--mute);font-size:14px;margin:0 0 16px}
+#rbody h3{font-size:19px;line-height:1.3;margin:22px 0 6px}
+#rbody p{font-size:18px;line-height:1.6;margin:0 0 14px}
+#rbody details{border-top:2px solid var(--line)}
+#rbody summary{font-weight:900;font-size:18px;line-height:1.3;padding:14px 0;min-height:44px}
+#rbody img{width:100%;height:auto;border-radius:12px;background:#fff}
+.rtab{overflow-x:auto;margin:0 0 14px}.rtab table{min-width:640px;border-collapse:collapse;font-size:15px;line-height:1.4}.rtab caption{text-align:left;font-weight:800;padding:0 0 8px}.rtab th,.rtab td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#rlink{text-align:center;text-decoration:none}
 /* lesson */
 #lesson{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
 #lesson.open{display:flex}
@@ -311,6 +327,19 @@ header{transition:background .25s}
 .cad .off{opacity:.55}
 .later{margin-top:16px}
 .later summary{color:var(--mute)}
+/* ask Claude about this lesson */
+.lfoot{position:relative}
+#lesson .lbody,#story .lbody,#reader .lbody{padding-bottom:88px}
+.askb{position:absolute;bottom:calc(100% + 14px);right:max(16px,calc(50% - 320px));width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#14231a;box-shadow:0 3px 12px #0005;display:grid;place-items:center}
+#askd{position:fixed;inset:auto 0 0;width:100%;max-width:640px;margin:0 auto;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#askd::backdrop{background:#0008}
+.askh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.askh h2{margin:0;font-size:20px;line-height:1.2;font-weight:900}
+.askq{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.askq button{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;font-size:15px}
+.askq button[aria-pressed=true]{border-color:var(--blaze);background:light-dark(#fff1e8,#3a2414)}
+#askgo{margin-top:12px;text-align:center;text-decoration:none}
+#askcopy{margin:6px auto 0}
 </style>
 </head>
 <body>
@@ -365,13 +394,26 @@ header{transition:background .25s}
   <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><b id="lnum" class="lnum"></b><div class="bar"><i id="lbar" style="width:0"></i></div><button class="x" id="lfb" aria-label="Leave feedback on this lesson"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></button></div>
   <div id="lfbbox" hidden><textarea id="lfbtxt" rows="3" placeholder="What should change in this lesson?"></textarea><button class="btn" id="lfbsave">Save note</button></div>
   <div class="lbody" id="lbody"></div>
-  <div class="lfoot" id="lfoot"><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
+  <div class="lfoot" id="lfoot"><button class="askb" aria-label="Ask Claude about this lesson"></button><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
 </div>
+<dialog id="askd" aria-labelledby="askt">
+  <div class="askh"><h2 id="askt"></h2><button class="x" id="askx" aria-label="Close">×</button></div>
+  <div class="askq" id="askq"></div>
+  <textarea id="asktxt" rows="3" aria-label="Your question" placeholder="Ask anything about this screen"></textarea>
+  <a class="btn" id="askgo" target="_blank" rel="noopener">Ask Claude</a>
+  <button class="lnk" id="askcopy">Copy instead</button>
+</dialog>
 
 <div id="story" class="vivid" role="dialog" aria-modal="true" aria-label="News story">
   <div class="lhead"><button class="x" id="sclose" aria-label="Close story">×</button><div class="shead" id="shead"></div></div>
   <div class="lbody" id="sbody"></div>
-  <div class="lfoot"><button class="btn" id="snext">Next</button></div>
+  <div class="lfoot"><button class="askb" aria-label="Ask Claude about this story"></button><button class="btn" id="snext">Next</button></div>
+</div>
+
+<div id="reader" role="dialog" aria-modal="true" aria-label="Article">
+  <div class="lhead"><button class="x" id="rclose" aria-label="Back to the story">×</button><div class="bar"><i id="rbar" style="width:0"></i></div></div>
+  <div class="lbody" id="rbody" tabindex="-1"></div>
+  <div class="lfoot"><button class="askb" aria-label="Ask Claude about this article"></button><a class="btn" id="rlink" target="_blank" rel="noopener">Open the original</a></div>
 </div>
 
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
@@ -395,5 +437,6 @@ header{transition:background .25s}
 <script src="feed.js"></script>
 <!-- The engine that runs every course -->
 <script src="app.js"></script>
+<script src="ask.js"></script>
 </body>
 </html>

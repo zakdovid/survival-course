@@ -58,6 +58,7 @@ Keeps the learner up to date on a subject, separate from lessons: no quiz, XP or
 
 **Only big news gets in. If nothing clears the bar that day, add nothing** and just move `FEED_CHECKED` to that day.
 
+- Worth reading, either subject: a piece many people in the field are passing around, if it changes how the learner would think or act.
 - AI: a new main model from a leading lab, or a change in what AI can do that people will notice. Not small or niche models, tools, tutorials, opinion or business news.
 - Gym: a new study that could change how someone trains, such as a large trial, a review of many studies, or a clear and surprising result. Not a small study that found no difference, and not a rewrite of old advice.
 
@@ -69,6 +70,7 @@ A story is one object:
 - `what`: what happened, in one to three sentences. `you`: what to do or think differently, or that there is nothing to do.
 - `how` (behind a tap): why it works. Explain any term in plain words, and say so if nobody knows.
 - `trust`: 1 early, 2 decent, 3 strong. `why` says why: who was tested, how many, and who ran the numbers. A company testing its own product is a 1.
+- `read` (optional): the piece behind the big yellow button. Without it, the button opens the first source. `by` is who made it, `min` the reading time, `url` a different link, `v:1` marks a video. `full` is the name of a file in `articles/` and opens the whole text in the app. **Only do that when the license allows copying, such as CC BY**, and credit the authors, the license and any changes. Everything else links out.
 - `s`: sources. Open them before writing the story, and say in `why` if only a summary could be read.
 
 ## Progress

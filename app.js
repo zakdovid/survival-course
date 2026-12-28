@@ -306,6 +306,7 @@ function openStory(s) {
   $("story").style.setProperty("--cc", c.color); $("story").classList.add("open");
   $("shead").innerHTML = `<i class="ci sm">${cicon(c)}</i>${esc(short(c))} · ${fwhen(s)}`;
   $("sbody").innerHTML = `<div class="sbig">${s.big}</div><h2>${s.h}</h2>
+    ${readBtn(s)}
     <div class="nbars">${s.bars.map(([l,v,t],i) => `<div class="${i===hi?"hi":""}"><span>${l}<b>${t}</b></span><i style="width:${Math.max(1.5, v/top*100)}%"></i></div>`).join("")}${s.unit?`<small>${s.unit}</small>`:""}</div>
     <p class="swhat">${s.what}</p>
     <p class="syou">${lu("hand",22,2.2)}<span>${s.you}</span></p>
@@ -314,6 +315,27 @@ function openStory(s) {
     <div class="extras">${srcBox(s)}</div>`;
   $("sbody").scrollTop = 0; $("snext").textContent = nextStory() ? "Next" : "Done"; $("sclose").focus({preventScroll:true});
 }
+// The piece itself. `full` opens in the app (openly licensed text only); anything else opens on its own site.
+function readBtn(s) {
+  const r = {...s.read}, [name,url] = s.s[0], sub = [r.by || name.split(":")[0], r.min && r.min + " min"].filter(Boolean).join(" · ");
+  const inner = t => `${lu(r.v ? "play" : "newspaper",26,2.2)}<span><b>${t}</b><small>${sub}</small></span>`;
+  return r.full ? `<button class="sread" data-read="${r.full}">${inner("Read it here")}</button>`
+    : `<a class="sread" href="${r.url || url}" target="_blank" rel="noopener">${inner(r.v ? "Watch the video" : "Read the article")}${ICON.ext}</a>`;
+}
+let R = null; // article open in the reader
+window.ART = window.ART || {};
+function openReader(id) {
+  if (!ART[id]) { const j = document.createElement("script"); j.src = `articles/${id}.js`; j.onload = () => { if (S && ART[id]) openReader(id) };
+    j.onerror = () => { j.remove(); const m = document.querySelector(`[data-read="${id}"] small`); if (m) m.textContent = "Couldn't load. Check your connection and tap again." }; document.head.append(j); return }
+  R = ART[id];
+  $("rbody").innerHTML = `<h2>${R.t}</h2><p class="rby">${R.by}<br>${R.note}</p>${R.x.map(([h,b,o]) => `<details ${o?"open":""}><summary>${h}</summary>${b}</details>`).join("")}`;
+  $("rlink").href = R.url; $("reader").classList.add("open"); $("rbody").scrollTop = 0; readBar(); $("rbody").focus({preventScroll:true});
+}
+const readBar = () => { const b = $("rbody"), h = b.scrollHeight - b.clientHeight; $("rbar").style.width = (h > 0 ? Math.min(100, b.scrollTop / h * 100) : 0) + "%" };
+function closeReader() { $("reader").classList.remove("open"); R = null; const b = document.querySelector("[data-read]"); if (b) b.focus({preventScroll:true}) }
+$("sbody").addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) openReader(b.dataset.read) });
+$("rbody").addEventListener("scroll", readBar, {passive:true});
+$("rclose").addEventListener("click", closeReader);
 function closeStory() { $("story").classList.remove("open"); S = null; renderNews(); const b = document.querySelector(`section:not([hidden]) [data-s="${sBack}"]`); if (b) b.focus({preventScroll:true}) }
 $("news").addEventListener("click", e => { const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews() } });
 for (const v of ["news","cnews"]) $(v).addEventListener("click", e => { const s = e.target.closest("[data-s]"); if (s) openStory(FEED.find(x => x.id === s.dataset.s)) });
@@ -363,8 +385,8 @@ $("fbclear").addEventListener("click", () => { G.fb = pending(); save(); drawFb(
 $("lfb").addEventListener("click", () => { $("lfbbox").hidden = !$("lfbbox").hidden; if (!$("lfbbox").hidden) $("lfbtxt").focus() });
 $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value, P.c.title+", module "+(P.u+1)+": "+P.L.t)) { $("lfbtxt").value = ""; $("lfbbox").hidden = true; $("lfb").setAttribute("aria-label","Note saved. Leave another") } });
 
-window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get G() { return G }, tab};
-document.addEventListener("keydown", e => { if (e.key === "Escape" && S) { closeStory(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
+window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get S() { return S }, get R() { return R }, get G() { return G }, tab};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && R) { closeReader(); return } if (e.key === "Escape" && S) { closeStory(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
 drawFb(); tab("daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
