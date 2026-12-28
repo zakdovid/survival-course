@@ -9,8 +9,10 @@ const BND=["Investor.gov: Bonds","https://www.investor.gov/introduction-investin
 const MRG=["SEC: Understanding margin accounts","https://www.sec.gov/investor/alerts/ib_marginaccounts.pdf"];
 const RSK=["Investor.gov: What is risk?","https://www.investor.gov/introduction-investing/investing-basics/what-risk"];
 const FND=["Investor.gov: Mutual funds and ETFs","https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-1"];
-const AAPL=["Apple FY2024 statements (year to Sept 28, 2024)","https://www.apple.com/newsroom/pdfs/fy2024-q4/FY24_Q4_Consolidated_Financial_Statements.pdf"];
-const K10=["Apple 10-K, fiscal 2024 (SEC)","https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"];
+const AAPL=["Apple FY2026 statements (year to Sept 26, 2026)","https://images.apple.com/newsroom/pdfs/fy2026q4/FY26_Q4_Consolidated_Financial_Statements.pdf"];
+const K10=["Apple 10-K, fiscal 2026","https://s2.q4cdn.com/470004039/files/doc_earnings/2026/q4/filing/10K-Q4-2026-as-filed.pdf"];
+const K24=["Apple 10-K, fiscal 2024 (SEC)","https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"];
+const YH=["Yahoo Finance: AAPL, close Dec 23, 2026","https://finance.yahoo.com/quote/AAPL/"];
 const PE=["Nasdaq: What is the P/E ratio?","https://www.nasdaq.com/articles/what-is-the-price-to-earnings-p-e-ratio"];
 const FCF=["Chase: Free cash flow","https://www.chase.com/business/knowledge-center/manage/free-cash-flow"];
 // def, example, sides, real world → the four cards every lesson uses
@@ -59,46 +61,47 @@ const U=[
  {t:"Stocks",g:"What you own, how companies are measured, and how they pay you.",L:[
   L4("What a share is",[STK,K10],
    ["A <b>share</b> of stock is a slice of ownership in a company."],
-   ["Apple had 15,115,823,000 shares outstanding on Oct 18, 2024. One share is one of those."],
+   ["Apple had 14,532,182,000 shares outstanding on Oct 23, 2026. One share is one of those."],
    ["<b>Company</b>: raises money without having to repay it.","<b>Shareholder</b>: gains if the price rises, and may get dividends."],
    ["Prices swing even for healthy companies. Sell below what you paid and you lose money."],
    [{q:"Owning a share means…",o:["Owning a slice of the company","Lending to the company","Working for it"],a:0,w:"Stock = ownership; bonds = lending."},
     {q:"Two ways shareholders make money?",o:["Price rises and dividends","Interest and fees","Rent and royalties"],a:0,w:"Capital appreciation and dividends."}]),
-  L4("Price vs market cap",[K10],
+  L4("Price vs market cap",[K10,YH],
    ["<b>Market cap</b> = share price × shares outstanding. It’s what the whole company is valued at."],
-   ["Apple, at an illustrative $230 a share: 230 × 15.1 billion ≈ $3.5 trillion."],
+   ["Apple closed at $342.43 on Dec 23, 2026. × 14.53 billion shares ≈ $4.98 trillion."],
    ["<b>Buyer</b>: compares companies by market cap, not share price.","<b>Seller</b>: a high price per share doesn’t mean the company is big."],
    ["Company A: $10 × 1 billion shares = $10 billion. Company B: $200 × 20 million = $4 billion. The cheaper share is the bigger company."],
    [{q:"$10 × 1B shares vs $200 × 20M. Bigger company?",o:["The $10 one","The $200 one","Same"],a:0,w:"$10B vs $4B."},
     {q:"Market cap is…",o:["Price × shares","Revenue × 10","Price ÷ earnings"],a:0,w:"Price times shares outstanding."}]),
   L4("Revenue, profit and margins",[AAPL,K10],
    ["<b>Revenue</b>: money in from sales. <b>Gross margin</b>: revenue minus the cost of what was sold.","<b>Operating income</b>: after running costs. <b>Net income</b>: after everything, the profit."],
-   ["Apple, fiscal 2024: revenue $391.0B → gross margin $180.7B (46.2%) → operating income $123.2B → net income $93.7B."],
+   ["Apple, fiscal 2026: revenue $478.8B → gross margin $233.6B (48.8%) → operating income $158.1B → net income $132.2B."],
    ["<b>Investors</b>: margins show pricing power and efficiency.","<b>Company</b>: wants revenue to grow without margins shrinking."],
-   ["Net margin = net income ÷ revenue. Apple: 93.7 ÷ 391.0 ≈ 24 cents of profit per dollar of sales."],
+   ["Net margin = net income ÷ revenue. Apple: 132.2 ÷ 478.8 ≈ 28 cents of profit per dollar of sales."],
    [{q:"Profit after all costs?",o:["Net income","Revenue","Gross margin"],a:0,w:"Net income is the bottom line."},
-    {q:"Apple FY24 net margin?",o:["About 24%","About 46%","About 2%"],a:0,w:"46% is gross margin."}]),
+    {q:"Apple FY26 net margin?",o:["About 28%","About 49%","About 3%"],a:0,w:"49% is gross margin."}]),
   L4("Capex and free cash flow",[FCF,AAPL],
    ["<b>Capex</b> (capital expenditures): money spent to buy, keep up or improve long-lasting assets, like factories and equipment.","<b>Free cash flow</b> = operating cash flow − capex."],
-   ["Apple FY24: operating cash flow $118.3B − capex $9.4B = free cash flow ≈ $108.8B."],
+   ["Apple, fiscal 2026: operating cash flow $145.1B − capex $9.0B = free cash flow ≈ $136.1B."],
    ["<b>Company</b>: capex builds future growth.","<b>Investors</b>: free cash flow is what can come back to them."],
    ["A chipmaker building a new factory can show big profits but little free cash flow, because the factory eats the cash."],
    [{q:"Operating cash flow $50B, capex $20B. FCF?",o:["$30B","$70B","$20B"],a:0,w:"50 − 20."},
     {q:"Capex is spending on…",o:["Long-lasting assets","Salaries","Dividends"],a:0,w:"Factories, equipment, buildings."}]),
-  L4("P/E and valuation",[PE],
+  L4("P/E and valuation",[PE,YH,AAPL],
    ["<b>P/E</b> = share price ÷ earnings per share (EPS). How many dollars you pay per $1 of yearly profit."],
    ["Share price $100, EPS $4 → P/E 25."],
    ["<b>Buyer</b>: a lower P/E can mean a bargain, or a business in decline.","<b>Seller</b>: a high P/E means buyers expect strong growth, or the stock is overpriced."],
-   ["Two companies each earn $4 a share. One trades at $40 (P/E 10), one at $120 (P/E 30). The market expects much more growth from the second."],
+   ["Apple: $342.43 (close Dec 23, 2026) ÷ fiscal 2026 EPS $8.98 ≈ P/E 38.","Buyers pay about $38 for each $1 of Apple’s yearly profit."],
    [{q:"Price $60, EPS $3. P/E?",o:["20","180","3"],a:0,w:"60 ÷ 3."},
+    {q:"Apple at $342.43, EPS $8.98. P/E about?",o:["38","3","342"],a:0,w:"342.43 ÷ 8.98 ≈ 38."},
     {q:"High P/E usually signals…",o:["Expected growth, or overpricing","Guaranteed profit","Low risk"],a:0,w:"It’s a bet on the future."}]),
-  L4("Dividends and buybacks",[STK,K10],
+  L4("Dividends and buybacks",[AAPL,K10,K24],
    ["<b>Dividend</b>: cash paid to shareholders from earnings.","<b>Buyback</b>: the company buys its own shares, so each remaining share owns more."],
-   ["Apple, fiscal 2024: $15.2B in dividends and $95.0B in buybacks."],
+   ["Apple, fiscal 2026: $15.7B in dividends and $86.4B in buybacks."],
    ["<b>Shareholder</b>: dividends are cash now; buybacks can lift the value of each share.","<b>Company</b>: returns spare cash it can’t invest well."],
-   ["Apple returned over $110B in a year, paid for by its free cash flow of about $109B."],
+   ["Apple’s share count fell from 15.12 billion (Oct 2024) to 14.53 billion (Oct 2026). Each share now owns about 4% more of the company."],
    [{q:"A buyback means…",o:["The company buys its own shares","It sells new shares","It pays interest"],a:0,w:"Fewer shares left, each a bigger slice."},
-    {q:"Apple FY24: bigger?",o:["Buybacks ($95.0B)","Dividends ($15.2B)","Equal"],a:0,w:"Buybacks were over 6× dividends."}]),
+    {q:"Apple FY26: bigger?",o:["Buybacks ($86.4B)","Dividends ($15.7B)","Equal"],a:0,w:"Buybacks were about 5.5× dividends."}]),
   L4("Index funds and ETFs",[FND],
    ["<b>Index fund</b>: holds everything in an index, like the 500 biggest US companies, instead of picking stocks.","<b>ETF</b>: a fund that trades on an exchange like a stock."],
    ["One fund share can mean a tiny slice of hundreds of companies."],
