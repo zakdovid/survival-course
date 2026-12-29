@@ -26,6 +26,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - Quiz `Q`: multiple choice `{q, o, a, w}`, true/false (two options), or order `{k:"order", q, o, w}` with `o` in the right order.
 - Scenario: `{t, s, sc:{start, intro, N}}`. Each node is `{x, c:[{t, to, ok, w}]}` or `{x, end:1}`. `ok` is 1 good, 0 okay, -1 bad.
 - Do it (a real-life task): `{t, s, do:{x:[steps], ok:"pass label", safe:"safety note", once:1}}`. Passing brings it back after 2, 7 and 30 days; "Not yet" brings it back in 2. `once:1` is for one-off tasks that shouldn't repeat. End each module with one.
+- `ask` (optional, any lesson): `[["Likely question?","Short answer."], ...]`. The **?** button shows these as saved answers, along with each card's `q` pairs. They are free and work offline. Aim for three, using the lesson's own example.
 - `open:1` on a lesson unlocks it right away.
 - Visual lesson: `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
   - `{k:"steps", tag, x:[[icon, big, line], ...]}`: tap to reveal one beat at a time. Use it to teach and to work an example.
@@ -56,6 +57,10 @@ The engine handles two things, so a course file doesn't have to:
 - **Order.** Options are shuffled every time they're shown, so write the right answer anywhere. True/false keeps its order, and "Same", "Both", "Neither" and the like stay last. Don't write "the first one" or "option B" in a question or explanation.
 - **Missed questions.** A quiz question missed in a lesson repeats at the end of that lesson, then comes back on Daily the next day, and after 2, 7 and 30 more days. Missing it again starts over. At most 5 a day, oldest first. It is tracked by the question's exact text, so rewording a question drops its review.
 
+
+## Ask Claude
+
+The **?** in a lesson (`ask.js`) shows saved answers, plus a link that opens Claude with the lesson filled in. Live answers appear only where the page runs on claude.ai. There is no API key, and none may go in this public repository.
 
 ## Progress
 

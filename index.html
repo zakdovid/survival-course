@@ -273,6 +273,34 @@ header{transition:background .25s}
 .cad .off{opacity:.55}
 .later{margin-top:16px}
 .later summary{color:var(--mute)}
+/* ask Claude about this lesson */
+.lfoot{position:relative}
+#lesson .lbody{padding-bottom:88px}
+.askb{position:absolute;bottom:calc(100% + 14px);right:max(16px,calc(50% - 320px));width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#14231a;box-shadow:0 3px 12px #0005;display:grid;place-items:center}
+#askd{position:fixed;inset:auto 0 0;width:100%;max-width:640px;height:86dvh;max-height:none;margin:0 auto;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:10px}
+#askd[open]{display:flex}
+#askd::backdrop{background:#0008}
+.askh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.askh h2{margin:0;font-size:20px;line-height:1.2;font-weight:900}
+#askm{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;border-radius:18px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.45}
+.msg.user{align-self:flex-end;background:var(--pine);color:#fff;border-bottom-right-radius:6px}
+.msg.assistant{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.msg.wait,.msg.note{color:var(--mute)}
+.msg.note a{font-weight:800}
+.msg .tag{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-top:4px}
+.msg button{background:none;border:0;padding:0 10px 0 0;min-height:44px;color:var(--moss);font-weight:800;text-decoration:underline}
+.askq{display:flex;flex-wrap:wrap;gap:8px;max-height:46%;overflow-y:auto;flex:none}
+.askq.row{flex-wrap:nowrap;overflow:auto hidden}.askq.row button{flex:none}
+.askq .saved{border-color:var(--moss)}
+#askf[hidden],#askgo[hidden]{display:none}
+#askgo{text-align:center;text-decoration:none;flex:none}
+.askq[hidden]{display:none}
+.askq button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;font-size:15px}
+#askf{display:flex;gap:8px;align-items:flex-end}
+#asktxt{flex:1;resize:none;border-radius:24px;padding:11px 16px;height:50px;field-sizing:content;max-height:130px}
+#asksend{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--blaze);color:#fff;display:grid;place-items:center}
+#asksend .stop{width:16px;height:16px;border-radius:3px;background:#fff}
 </style>
 </head>
 <body>
@@ -324,8 +352,15 @@ header{transition:background .25s}
   <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><b id="lnum" class="lnum"></b><div class="bar"><i id="lbar" style="width:0"></i></div><button class="x" id="lfb" aria-label="Leave feedback on this lesson"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></button></div>
   <div id="lfbbox" hidden><textarea id="lfbtxt" rows="3" placeholder="What should change in this lesson?"></textarea><button class="btn" id="lfbsave">Save note</button></div>
   <div class="lbody" id="lbody"></div>
-  <div class="lfoot" id="lfoot"><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
+  <div class="lfoot" id="lfoot"><button class="askb" aria-label="Ask Claude about this lesson"></button><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
 </div>
+<dialog id="askd" aria-labelledby="askt">
+  <div class="askh"><h2 id="askt"></h2><button class="x" id="askx" aria-label="Close">×</button></div>
+  <div id="askm" aria-live="polite"></div>
+  <div class="askq" id="askq"></div>
+  <a class="btn" id="askgo" target="_blank" rel="noopener" hidden>Ask something else in Claude</a>
+  <form id="askf"><textarea id="asktxt" rows="1" aria-label="Your question" placeholder="Ask anything"></textarea><button id="asksend" aria-label="Send"></button></form>
+</dialog>
 
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
 <script src="icons.js"></script>
@@ -346,5 +381,6 @@ header{transition:background .25s}
 <script src="courses/nutrition.js"></script>
 <!-- The engine that runs every course -->
 <script src="app.js"></script>
+<script src="ask.js"></script>
 </body>
 </html>
