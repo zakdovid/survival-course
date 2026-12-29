@@ -37,6 +37,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
   - `pic` on a beat changes the pinned picture: `{bars:[[label, size, text, "hi"|"lo"]], t}` or `{body:{chest:1, triceps:2}, main, help}` (1 main muscle, 2 helper, names in `body.js`).
   - `{k:"sort", q, bins:[A,B], o:[[thing, 0|1]], w}`, `{k:"say", q, o:[points to tick]}` (not scored), and multiple choice `{q, o, a, f, w}`.
   - A scored question can come back days later on its own, so write it to make sense without the rest of its page.
+- Gym is split over several files. `gym.js` holds the course, the first module and the first Push lessons. The other lift lessons are in `gym-push`, `gym-pull`, `gym-legs`, `gym-core` and `gym-more.js`, written with the short builders in `gym-kit.js` (`idea`, `b`, `guess`, `rc`, `pt`, `quiz`, `sort`, `say`, `body`, `bars`). They load before `gym.js`. Add new lessons at the end of a module: a lesson's position is what saved progress points to.
 - Visual lesson (older style): `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
   - `{k:"steps", tag, x:[[icon, big, line], ...]}`: tap to reveal one beat at a time. Use it to teach and to work an example.
   - `{k:"guess", tag, q, h, o, a, x}`: the learner tries first (`h` is an optional hint), then `x` explains. Not graded.

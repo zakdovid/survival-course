@@ -1,4 +1,5 @@
 // Gym: one lesson per lift. What it works, how to do it, what it overlaps with, and whether it earns its place.
+// This file has the course, the first module and the first six Push lessons. The rest are in gym-push, gym-pull, gym-legs, gym-core and gym-more.js.
 // Lessons use pages (`p`), described in courses/README.md. Weights are in pounds, converted from the studies' kilograms.
 // "Verdict" pages are our judgment, drawn from the facts on the page.
 (window.COURSES=window.COURSES||[]).push((()=>{
@@ -39,6 +40,13 @@ const terms={
  "front shoulder":"The front part of the shoulder muscle. It lifts your arm forward and up.",
  "one-rep max":"The heaviest weight you can lift once.",
  "retract":"Squeeze your shoulder blades back and together.",
+ "lats":"The big, wide muscles on the sides of your back. They pull your arms down and back.",
+ "quads":"The four muscles on the front of your thigh. They straighten your knee.",
+ "hamstrings":"The muscles on the back of your thigh. They bend your knee and help straighten your hip.",
+ "glutes":"The muscles of your backside. They straighten your hip.",
+ "hip flexors":"The muscles at the front of your hip. They lift your leg.",
+ "hinge":"Bending at your hips, with your back flat and your knees nearly still.",
+ "brace":"Tightening your whole middle, as if someone is about to poke your stomach.",
  "overlap":"When two lifts train mostly the same muscles in the same way."
 };
 const PRESS={chest:1,"front-deltoids":2,triceps:2};
@@ -325,12 +333,14 @@ const fly={t:"Chest fly",s:[FLYHOW,FLYEMG,FLYGROW],
 
 const U=[
  {t:"Start here",g:"How much, how hard, and what to believe.",L:[sets,effort,claims]},
- {t:"Push",g:"Chest, shoulders and triceps, one lift at a time.",L:[bench,pushup,incline,dbbench,dip,fly],plan:["Shoulder press","Dumbbell shoulder press","Pike push-up","Handstand push-up","Lateral raise","Close-grip bench press","Triceps pushdown","Overhead triceps extension","Planche"]},
- {t:"Pull",g:"Back and biceps.",L:[],plan:["Pull-up","Chin-up","Lat pulldown","Bodyweight row","Barbell row","One-arm dumbbell row","Seated cable row","Chest-supported row","Face pull","Rear shoulder fly","Biceps curl","Hammer curl","Muscle-up"]},
- {t:"Legs",g:"Quads, hamstrings, glutes and calves.",L:[],plan:["Back squat","Front squat","Leg press","Lunge","Bulgarian split squat","Pistol squat","Leg extension","Deadlift","Romanian deadlift","Hip thrust","Leg curl","Nordic curl","Calf raise"]},
- {t:"Core",g:"Abs, sides and grip.",L:[],plan:["Plank","Ab wheel","Cable crunch","Hanging leg raise","L-sit","Side plank","Farmer’s carry"]},
- {t:"Other training",g:"What each kind is worth.",L:[],plan:["Kickboxing","Running","Rowing","Intervals","Yoga"]},
- {t:"Mobility and recovery",g:"Move well and stay unhurt.",L:[],plan:["Stiff joints","The backbend","Sleep and rest days","Common injuries"]}
+ {t:"Push",g:"Chest, shoulders and triceps, one lift at a time.",L:[bench,pushup,incline,dbbench,dip,fly,...GYM.push]},
+ {t:"Pull",g:"Back and biceps.",L:GYM.pull},
+ {t:"Legs",g:"Quads, hamstrings, glutes and calves.",L:GYM.legs},
+ {t:"Core",g:"Abs, sides and grip.",L:GYM.core},
+ {t:"Other training",g:"What each kind is worth.",L:GYM.other},
+ {t:"Mobility and recovery",g:"Move well and stay unhurt.",L:GYM.mobility}
 ];
+// Every lift lesson stands alone, so none of them is locked behind another.
+U.slice(1).forEach(m=>m.L.forEach(L=>{L.open=1}));
 return {id:"gym",rev:2,short:"Gym",icon:"dumbbell",title:"Gym",blurb:"One lesson per lift: what it works, what it repeats, and if it’s worth it.",color:"#56616e",names:1,terms,modules:U};
 })());

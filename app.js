@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v38"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v39"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -169,7 +169,7 @@ function render() {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
     const nodes = ready ? u.L.map((l,li) => { const id = lid(ui,li), d = st.done.includes(id), now = next && next[0]===ui && next[1]===li;
       const cls = d ? "done" : (now || l.open) ? "now" : "", x = off[li%3]*(li%2?1:-1)/1.5;
-      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}${c.names?" "+l.t:""}</div></div>` }).join("")
+      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":l.open?", open":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}${c.names?" "+l.t:""}</div></div>` }).join("")
       : u.plan ? "" : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
     return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${ui+1} · ${u.t}</h2></div><div class="path">${nodes}${ready&&more>0&&!u.plan?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>${u.plan?`<details class="plan"><summary>${u.plan.length} ${ready?"more ":""}coming</summary><ol start="${u.L.length+1}">${u.plan.map(x => `<li>${x}</li>`).join("")}</ol></details>`:""}` }).join("");
   const V = c.videos || [];
