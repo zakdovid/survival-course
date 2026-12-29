@@ -1,11 +1,11 @@
 // Offline support. The app's own files are fetched fresh whenever the phone is online
 // (so new courses and fixes show up on the next open) and served from the saved copy when offline.
-const CACHE = "learn-v41";
+const CACHE = "learn-v42";
 // Photos never change, so they are kept across versions. Each one is saved the first time it is seen.
 const PHOTOS = "photos-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app.js", "./ask.js", "./icons.js", "./body.js", "./feed.js", "./version.json",
   "./courses/ai-email-lessons.js", "./courses/ai-prompting.js", "./courses/ui.js", "./courses/system-design.js", "./courses/dev-tools.js", "./courses/finance.js", "./courses/real-estate.js", "./courses/physics.js", "./courses/handyman.js", "./courses/survival.js", "./courses/plants.js", "./courses/animals.js",
-  "./prices/index.html", "./courses/builds.js", "./courses/medical.js", "./courses/gym.js", "./courses/nutrition.js"];
+  "./prices/index.html", "./courses/builds.js", "./courses/medical.js", "./courses/gym-kit.js", "./courses/gym-push.js", "./courses/gym-pull.js", "./courses/gym-legs.js", "./courses/gym-core.js", "./courses/gym-more.js", "./courses/gym.js", "./courses/nutrition.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
