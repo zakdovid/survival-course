@@ -1,6 +1,14 @@
 // News tab and each course's News button: real articles, with the publisher's own headline, name, date and picture.
 // What gets in, and how to add one, is in courses/README.md under "News".
 window.FEED = [
+ {id:"claude-desktop-test", c:"tech", day:"2026-12-29", d:"2026-12-28", by:"Claude Help Center", t:"Removing a fraud prevention test from Claude",
+  url:"https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+  what:"From December 15 to 27, the Claude Desktop app ran a check on some people's computers to catch bulk fake accounts. Anthropic, which makes Claude, says it covered fewer than 10% of Free, Pro, Max and Ultra accounts using the app. It collected device identifiers, hardware details, security settings and whether a VPN was on, but not chats or files.",
+  why:"If you use Claude on a computer, update the app, which removes the code. Outside developers found the check hidden in the app before this page explained it. Anthropic says the code was broader than the test needed, the test is off, and the data is being deleted. Those are the company's own statements. This summary was written by Claude, so read the original too."},
+ {id:"ansible-galaxy", c:"tech", day:"2026-12-29", d:"2026-12-28", by:"LAVA", t:"Lava Research Team Uncovers Major Breach of Ansible's Official Registry", url:"https://lava.security/blog/ansible-galaxy-compromise",
+  img:"https://www.datocms-assets.com/235501/1798470377-lava-blog-brand_gemini-3-nano-banana-pro-2026-12-28_15-06-06.png?w=1200&h=630&fit=crop&auto=format",
+  what:"Ansible is a tool companies use to set up and manage many servers at once. Its official library of shared add-ons, Ansible Galaxy, was broken into through a flaw nobody knew about. Security company Lava says it found this on December 26, and the site has been offline since.",
+  why:"A tampered add-on could reach every server a company manages. It isn't confirmed that any were tampered with, and the investigation is still going. If you or your team downloaded add-ons from Galaxy since December 7, check them against a copy you trust."},
  {id:"sha-512", c:"tech", day:"2026-12-28", d:"2026-12-25", by:"IACR ePrint", t:"New Collision Attacks on SHA-512", url:"https://eprint.iacr.org/2026/3595",
   what:"SHA-512 turns any file into a short fingerprint, and two files should never share one. Researchers at Tsinghua University made matching pairs for a weakened version that runs 38 of its 80 steps.",
   why:"SHA-512 helps check downloads, software updates and signatures. The full version is not broken, so there is nothing to change today. Attacks like this show how much safety margin is left. Another group recomputed the matching pairs and got the same result."},
