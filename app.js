@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v38"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v39"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -85,10 +85,24 @@ function noteAnswer(c, q, right) { G.qr = G.qr || {}; const k = qkey(c, q), r = 
   save() }
 const reviewedToday = () => G.qd && G.qd.d === today() ? G.qd.n : 0;
 function findQ(k) { const i = k.indexOf("|"), c = COURSES.find(x => x.id === k.slice(0, i)), t = k.slice(i + 1); if (!c || cad(c.id).per === "off") return null;
-  for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) { const L = c.modules[u].L[l], q = (L.Q || (L.p || []).flatMap(scored)).find(x => x.q === t); if (q) return {c, u, l, L, q} }
+  for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) { const L = c.modules[u].L[l], q = (L.Q || (L.ph ? photoQs(L) : (L.p || []).flatMap(scored))).find(x => x.q === t); if (q) return {c, u, l, L, q} }
   return null }
 // the questions on a page that count: the page itself, or the ones inside an idea page that aren't guesses
 const scored = p => p.st ? p.st.x.filter(x => x.q && !x.try) : p.k === "say" ? [] : [p];
+// ---------- photo lessons (lesson.ph): name the species from four look-alikes ----------
+// One question per species, under a permanent key, so a miss comes back like any other question.
+// G.ph[key] counts how often a species was shown, so each showing is a new photo until all have been seen.
+const photoQs = L => L.pq || (L.pq = L.ph.map((x, i) => ({k:"photo", q:"photo:" + L.t + ":" + x.n, o:L.ph.map(y => y.n), a:i, L})));
+const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+// every species twice, never the same one twice in a row
+function photoRound(L) { const Q = photoQs(L); let r; do r = [...shuffled(Q), ...shuffled(Q)]; while (r.some((q, i) => i && q === r[i-1])); return r }
+const psrc = p => `photos/${p[0]}.jpg`;
+const nextPhoto = q => { const p = q.L.ph[q.a].p; return p[((G.ph || {})[q.q] || 0) % p.length] };
+// Daily photos: four species from photo lessons finished before today, the least seen first, once a day.
+const PHOTO_DAILY = 4;
+function photosDue() { if (G.pd === today()) return []; const now = ((G.ld || {})[today()] || []).map(x => x.c + "|" + x.l);
+  const pool = COURSES.filter(c => cad(c.id).per !== "off").flatMap(c => c.modules.flatMap((m,u) => m.L.flatMap((L,l) => L.ph && cs(c.id).done.includes(lid(u,l)) && !now.includes(c.id + "|" + lid(u,l)) ? photoQs(L).map(q => ({c, u, l, L, q})) : [])));
+  return shuffled(pool).sort((a, b) => ((G.ph || {})[a.q.q] || 0) - ((G.ph || {})[b.q.q] || 0)).slice(0, PHOTO_DAILY) }
 const questionsDue = () => Object.entries(G.qr || {}).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : 0)
   .map(([k]) => findQ(k)).filter(Boolean).slice(0, Math.max(0, REVIEW_MAX - reviewedToday()));
 const num = (u,l) => (u+1)+"."+(l+1);
@@ -124,13 +138,13 @@ function renderXP() {
 }
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
-  const qs = questionsDue();
-  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (qs.length ? 1 : 0), tot = tc + left;
+  const qs = questionsDue(), ph = photosDue().length;
+  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (qs.length ? 1 : 0) + (ph ? 1 : 0), tot = tc + left;
   const card = (c, n) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
     return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${num(nx[0],nx[1])} ${esc(short(c))}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
   $("daily").innerHTML = `
   <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  <div class="todaylist">${qs.length ? `<button class="tl" data-review style="--cc:var(--moss)" aria-label="Review ${qs.length} missed question${qs.length>1?"s":""}"><i>${lu("rotate-ccw",24,2.2)}</i><small>Review</small><b>Missed questions</b><span class="n">${qs.length}</span></button>` : ""}${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${num(r.u,r.l)} ${esc(short(r.c))}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || (qs.length ? "" : `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`)}</div>
+  <div class="todaylist">${qs.length ? `<button class="tl" data-review style="--cc:var(--moss)" aria-label="Review ${qs.length} missed question${qs.length>1?"s":""}"><i>${lu("rotate-ccw",24,2.2)}</i><small>Review</small><b>Missed questions</b><span class="n">${qs.length}</span></button>` : ""}${ph ? `<button class="tl" data-photos style="--cc:var(--moss)" aria-label="Name ${ph} animals or plants from photos"><i>${lu("camera",24,2.2)}</i><small>Photos</small><b>Name that species</b></button>` : ""}${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${num(r.u,r.l)} ${esc(short(r.c))}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || (qs.length || ph ? "" : `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`)}</div>
   ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="todaylist">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
@@ -180,11 +194,14 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.classList.toggle("vivid", !!(L.v || L.p)); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
+  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.classList.toggle("vivid", !!(L.v || L.p || L.ph)); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { const Q = questionsDue(); if (!Q.length) return;
   P = {...Q[0], review: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lesson").classList.add("vivid", "open"); draw() }
+function openPhotos() { const Q = photosDue(); if (!Q.length) return;
+  P = {...Q[0], photos: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("vivid", "open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
 function draw() {
@@ -192,7 +209,7 @@ function draw() {
   if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.u,P.l) + " " + short(P.c); $("lesson").style.setProperty("--cc", P.c.color) }
   const f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
   $("lbar").style.width = (P.i/(P.steps.length-1)*100)+"%";
-  const nb = $("next"); nb.disabled = false;
+  const nb = $("next"); nb.disabled = false; nb.hidden = false;
   if (s.k === "d") {
     const D = P.L.do;
     b.innerHTML = `<p class="kick">${lu("hand",16,2.4)} Do it</p>${pics[P.L.t]?`<figure class="pic">${pics[P.L.t]}</figure>`:""}<h2>${P.L.t}</h2><ol class="dosteps">${D.x.map(x => `<li>${x}</li>`).join("")}</ol>${D.safe?`<p class="safe">${lu("triangle-alert",18,2.4)} ${D.safe}</p>`:""}
@@ -214,15 +231,16 @@ function draw() {
     if (P.bank.every((x,i) => x===i)) P.bank.reverse();
     b.innerHTML = `<h2>${s.q.q}</h2><div class="ord" id="ans"></div><div class="opts" id="bank"></div>`;
     drawOrder(); nb.textContent = "Check"; nb.disabled = true;
+  } else if (s.k === "q" && s.q.k === "photo") { photoOpen(s, b, nb);
   } else if (s.k === "q") {
     b.innerHTML = `<h2>${terms(s.q.q)}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
-    const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = P.review || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
-    const first = todayCount() === 0, hitGoal = !P.review && dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
+    const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = P.review || P.photos || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
+    const first = todayCount() === 0, hitGoal = !P.review && !P.photos && dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
     const ds = first ? dayStreak() + 1 : dayStreak();
     const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${level()+1}!</b>` : ""].filter(Boolean);
-    b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><div class="big">+${gain} XP</div>${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}</div><div class="extras" style="justify-content:center">${srcBox(P.L)}</div>`;
+    b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><div class="big">+${gain} XP</div>${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}</div><div class="extras" style="justify-content:center">${srcBox(P.L)}</div>${P.L.safe && !P.review && !P.photos ? `<p class="safe">${lu("triangle-alert",18,2.4)} ${P.L.safe}</p>` : ""}`;
     nb.textContent = "Finish";
   }
   b.scrollTop = 0;
@@ -267,6 +285,17 @@ function ideaTap(e) { const o = e.target.closest("[data-s]"), x = P.sq; if (!o |
 function sortOpen(s, b, nb) { P.checked = false; P.so = {}; b.innerHTML = `<h2 class="pq">${terms(s.q.q)}</h2><div class="srt">${mix(s.q.o.map((x,i) => " " + i)).map(i => `<div data-r="${i}"><b>${s.q.o[i][0]}</b><span>${s.q.bins.map((n,j) => `<button data-b2="${j}" aria-pressed="false">${n}</button>`).join("")}</span></div>`).join("")}</div>`; nb.textContent = "Check"; nb.disabled = true }
 function sortTap(e) { const c = e.target.closest("[data-b2]"); if (!c || P.checked) return; const w = c.closest("[data-r]"); w.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === c); x.setAttribute("aria-pressed", x === c) }); P.so[w.dataset.r] = +c.dataset.b2; $("next").disabled = Object.keys(P.so).length < P.steps[P.i].q.o.length }
 function sortCheck(q) { let ok = true; document.querySelectorAll(".srt>div").forEach(w => { const i = w.dataset.r, r = P.so[i] === q.o[i][1]; if (!r) ok = false; w.classList.add(r ? "ok" : "fix"); w.querySelectorAll("button").forEach((x,j) => { x.disabled = true; x.classList.toggle("on", j === q.o[i][1]) }) }); return ok }
+// Photo: one tap answers. A miss puts the photo beside one of the species that was picked.
+const LIC = {"CC0":"publicdomain/zero/1.0/", "CC BY":"licenses/by/4.0/", "CC BY-SA":"licenses/by-sa/4.0/"};
+const credit = p => `<a href="https://www.inaturalist.org/photos/${p[0]}" target="_blank" rel="noopener">${esc(p[2])}</a>, <a href="https://creativecommons.org/${LIC[p[3]]}" target="_blank" rel="noopener">${p[3]}</a>`;
+function photoOpen(s, b, nb) { const q = s.q, p = s.ph = nextPhoto(q); G.ph = G.ph || {}; G.ph[q.q] = (G.ph[q.q] || 0) + 1; save();
+  P.sel = null; P.checked = false; nb.hidden = true;
+  b.innerHTML = `<div class="phw"><img src="${psrc(p)}" alt="Photo to identify" width="840" height="672"></div><p class="cred">Photo: ${esc(p[2])}, ${p[3]}, cropped</p><h2 class="pq">Which one is this?</h2><div class="opts two">${mix(q.o).map(i => `<button class="opt" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`;
+  b.querySelector("img").onerror = e => { e.target.parentNode.innerHTML = `<p class="phoff">This photo needs the internet.</p>` };
+  const n = P.steps[P.i+1]; if (n && n.q && n.q.k === "photo") new Image().src = psrc(nextPhoto(n.q)) }
+function photoShow(s, right) { const q = s.q, p = s.ph, w = q.L.ph[P.sel].p[0];
+  document.querySelector(".cred").innerHTML = right ? `Photo: ${credit(p)}, cropped` : `Photos: ${credit(p)}; ${credit(w)}, cropped`;
+  if (!right) document.querySelector(".phw").outerHTML = `<div class="duo">${[[p, q.a], [w, P.sel]].map(([x, i]) => `<figure><img src="${psrc(x)}" alt="${esc(q.o[i])}"><figcaption>${q.o[i]}</figcaption></figure>`).join("")}</div>` }
 // Say: explain it in your own words, then tick what you covered. Not scored.
 function sayOpen(s, b, nb) { P.checked = false; b.innerHTML = `<div class="shead"><i class="ico">${lu("message-circle",26,2.2)}</i><b>Say it yourself</b></div><h2 class="pq">${terms(s.q.q)}</h2><textarea id="say" rows="4" aria-label="Your answer" placeholder="Type it, or just say it out loud"></textarea><div id="mpw" hidden><p class="why">Tick what you covered:</p>${s.q.o.map(x => `<button class="mp" aria-pressed="false"><i>${lu("check",16,3)}</i><span>${x}</span></button>`).join("")}</div>`; nb.textContent = "Compare" }
 const optAt = (i, a = "i") => document.querySelector(`.opt[data-${a}="${i}"]`);
@@ -319,7 +348,8 @@ $("lbody").addEventListener("click", e => {
     return }
   if (P && !P.checked && P.steps[P.i].q?.k === "order") { const c = e.target.closest("[data-b],[data-p]"); if (!c) return; if (c.dataset.b != null) P.pick.push(+c.dataset.b); else P.pick.splice(+c.dataset.p,1); drawOrder(); return }
   const o = e.target.closest(".opt"); if (!o || !P || P.checked) return;
-  document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false });
+  document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false;
+  if (P.steps[P.i].q?.k === "photo") { $("next").hidden = false; $("next").click() } });
 $("next").addEventListener("click", () => {
   const s = P.steps[P.i], f = $("lfoot");
   if (s.k === "v" && s.v.k === "steps" && P.rev < s.v.x.length) { document.querySelectorAll(".beat")[P.rev++].hidden = false; if (P.rev === s.v.x.length) $("next").textContent = "Continue"; return }
@@ -342,13 +372,14 @@ $("next").addEventListener("click", () => {
     let right;
     if (s.q.k === "sort") right = sortCheck(s.q);
     else if (s.q.k === "order") { right = P.pick.every((x,i) => x === i); document.querySelectorAll(".chip").forEach((c,i) => c.classList.add(P.pick[i] === i ? "ok" : "no")) }
-    else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no") }
+    else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no"); if (s.ph) photoShow(s, right) }
     f.classList.add(right ? "ok" : "no");
-    $("fb").innerHTML = (right ? "Nice." : s.q.k === "sort" ? "Not quite. The orange ones are fixed for you." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : "Answer: " + s.q.o[s.q.a]) + `<span>${!right && s.q.f && s.q.f[P.sel] ? s.q.f[P.sel] + " " : ""}${s.q.w}</span>`;
-    if (!s.again) { if (P.review) { G.qd = {d: today(), n: reviewedToday() + 1}; P.n++ } if (!right || P.review) noteAnswer(P.c, s.q, right) }
+    $("fb").innerHTML = (right ? "Nice." : s.q.k === "sort" ? "Not quite. The orange ones are fixed for you." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : s.ph ? "It’s " + s.q.L.ph[s.q.a].a + "." : "Answer: " + s.q.o[s.q.a]) + `<span>${!right && s.q.f && s.q.f[P.sel] ? s.q.f[P.sel] + " " : ""}${s.ph ? s.ph[1] : s.q.w}</span>`;
+    if (!s.again) { if (P.review) { G.qd = {d: today(), n: reviewedToday() + 1}; P.n++ } if (P.photos) P.n++; if (!right || P.review) noteAnswer(P.c, s.q, right) }
     if (!right) { P.miss++; P.steps.splice(P.steps.length-1, 0, {...s, again: 1}) }
     $("next").textContent = "Continue"; return }
   if (s.k === "w" && P.review) { G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
+  if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l);
     if (!st.done.includes(id)) st.done.push(id);
     G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}); save(); close(); return }
@@ -433,6 +464,7 @@ $("set").addEventListener("click", e => {
   const p = e.target.closest("[data-cp]"); if (p) { G.cad[p.dataset.cp] = {...cad(p.dataset.cp), per: p.dataset.p}; save(); render() } });
 $("daily").addEventListener("click", e => {
   if (e.target.closest("[data-review]")) { openReview(); return }
+  if (e.target.closest("[data-photos]")) { openPhotos(); return }
   const d = e.target.closest("[data-d]"); if (d) { G.cur = d.dataset.d; save(); open(+d.dataset.u, +d.dataset.l) } });
 
 // ---------- feedback, saved offline and sent by email ----------
