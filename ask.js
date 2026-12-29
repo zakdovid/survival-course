@@ -38,14 +38,16 @@ function lessonContext(P) {
     waiting(P) && "I haven't answered this one yet, so give me a hint, not the answer."].filter(Boolean).join("\n");
 }
 // An article that opens on its own site: Claude gets the headline, the link and the short notes kept in feed.js.
-const itemContext = N => [`I'm asking about a news article: "${N.t}" (${N.by}, ${N.d}). ${N.url}`, `Notes on it, not its full text: ${N.about}`].join("\n");
+const itemContext = N => [`I'm asking about a news article: "${N.t}" (${N.by}, ${N.d}). ${N.url}`, `Notes on it, not its full text: ${N.about || N.what + " " + N.why}`].join("\n");
 const articleContext = R => [`I'm reading an article: "${plain(R.t)}" ${R.url}`, `Its summary: ${cut(plain(R.x[0][1]), 1800)}`, `On my screen now:\n${reading()}`].join("\n");
+// Free answers for an article, from the notes in feed.js.
+const newsSaved = N => !N ? [] : N.why ? [["What happened?", N.what], ["Why does it matter?", N.why]] : N.about ? [["What does it say?", N.about]] : [];
 let item = null; // article in the feed that the chat was opened for
 // Whatever is on top: an open article, one in the feed, or a lesson. `key` keeps one conversation for each.
 function here() {
   const {P, R} = window.SURV;
-  if (R) return {key: "read|" + R.url, title: "Ask about this article", quick: NEWSQ, context: articleContext(R)};
-  if (item) return {key: "news|" + item.id, title: item.t, quick: NEWSQ, context: itemContext(item)};
+  if (R) return {key: "read|" + R.url, title: "Ask about this article", quick: NEWSQ, saved: newsSaved(window.SURV.FEED.find(x => x.url === R.url)), context: articleContext(R)};
+  if (item) return {key: "news|" + item.id, title: item.t, quick: NEWSQ, saved: newsSaved(item), context: itemContext(item)};
   if (P) return {key: P.c.id + "|" + P.u + "-" + P.l, title: P.L && P.L.t ? "Ask about " + plain(P.L.t) : "Ask Claude", quick: QUICK, saved: P.L ? saved(P.L) : [], context: lessonContext(P)};
   return null;
 }

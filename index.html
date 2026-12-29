@@ -127,6 +127,47 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .beat i{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
 .beat b{display:block;font-size:24px;font-weight:900;line-height:1.1}.beat span{font-size:16px;opacity:.9}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* news feed */
+#news,#cnews{font-family:system-ui,-apple-system,sans-serif}
+.fchips{display:flex;gap:8px;margin:14px 0 2px}
+.fchips button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 16px;font-weight:600;font-size:15px;min-height:44px;color:var(--ink)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fi{border-bottom:1px solid var(--line);padding:16px 0 4px}
+.fa{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:4px 14px;width:100%;background:none;border:0;padding:0;text-align:left;color:var(--ink);text-decoration:none;font-family:inherit}
+.fa img{grid-column:2;grid-row:1/3;width:96px;height:96px;object-fit:cover;border-radius:8px;background:var(--lock)}
+.fsrc{grid-column:1;font-size:13px;font-weight:600;color:var(--mute)}
+.ft{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;grid-column:1;font-size:17px;line-height:1.3;font-weight:650;align-self:start;overflow-wrap:break-word}
+.fi.lead .fa{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+.fi.lead .fa img{grid-column:1;grid-row:auto;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:6px}
+.fi.lead .ft{font-size:22px;line-height:1.25}
+.fi.seen .ft{color:var(--mute)}
+.fday{font-size:15px;font-weight:700;margin:22px 0 0;color:var(--ink)}
+.fw{margin:8px 0 0}
+#news .fw,#cnews .fw{background:none;border:0;padding:0}
+.fw summary{font-size:14px;font-weight:600;color:var(--moss);min-height:36px;display:flex;align-items:center;list-style:none}
+.fw summary::-webkit-details-marker{display:none}
+.fw summary::after{content:"+";margin-left:6px}.fw[open] summary::after{content:"−"}
+.fw p{margin:0 0 8px;font-size:15px;line-height:1.5}
+.fm{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute)}
+.fm button{background:none;border:0;color:var(--mute);width:44px;height:44px;margin-right:-12px;display:grid;place-items:center}
+#s-cnews{position:relative}#s-cnews[hidden]{display:none}
+.cdot{position:absolute;top:5px;right:7px;width:11px;height:11px;border-radius:50%;background:var(--blaze)}.cdot[hidden]{display:none}
+#t-news{position:relative}
+#ndot{position:absolute;top:10px;left:calc(50% + 10px);width:11px;height:11px;border-radius:50%;background:var(--blaze);border:2px solid var(--card)}
+#ndot[hidden]{display:none}
+/* article reader */
+#reader{position:fixed;inset:0;z-index:11;background:var(--bg);display:none;flex-direction:column}
+#reader.open{display:flex}
+#rbody{outline:0}
+#rbody h2{font-size:26px;line-height:1.2;margin:4px 0 8px}
+#rbody .rby{color:var(--mute);font-size:14px;margin:0 0 16px}
+#rbody h3{font-size:19px;line-height:1.3;margin:22px 0 6px}
+#rbody p{font-size:18px;line-height:1.6;margin:0 0 14px}
+#rbody details{border-top:2px solid var(--line)}
+#rbody summary{font-weight:900;font-size:18px;line-height:1.3;padding:14px 0;min-height:44px}
+#rbody img{width:100%;height:auto;border-radius:12px;background:#fff}
+.rtab{overflow-x:auto;margin:0 0 14px}.rtab table{min-width:640px;border-collapse:collapse;font-size:15px;line-height:1.4}.rtab caption{text-align:left;font-weight:800;padding:0 0 8px}.rtab th,.rtab td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#rlink{text-align:center;text-decoration:none}
 /* lesson */
 #lesson{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
 #lesson.open{display:flex}
@@ -236,7 +277,7 @@ textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 #chead{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:6px 0 10px}
 #chead[hidden]{display:none}
 #back{padding:10px 0}
-.seg2{grid-template-columns:repeat(2,auto)}
+.seg2{grid-auto-flow:column;grid-template-columns:none}
 .seg2 button{padding:8px 14px}
 header{transition:background .25s}
 .todaylist{display:grid;gap:10px;margin-top:14px}
@@ -275,7 +316,7 @@ header{transition:background .25s}
 .later summary{color:var(--mute)}
 /* ask Claude about this lesson */
 .lfoot{position:relative}
-#lesson .lbody{padding-bottom:88px}
+#lesson .lbody,#reader .lbody{padding-bottom:88px}
 .askb{position:absolute;bottom:calc(100% + 14px);right:max(16px,calc(50% - 320px));width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#14231a;box-shadow:0 3px 12px #0005;display:grid;place-items:center}
 #askd{position:fixed;inset:auto 0 0;width:100%;max-width:640px;height:86dvh;max-height:none;margin:0 auto;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:10px}
 #askd[open]{display:flex}
@@ -318,7 +359,9 @@ header{transition:background .25s}
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
-  <div id="chead" hidden><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /></svg></button></div></div>
+  <div id="chead" hidden><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /></svg></button><button id="s-cnews" aria-pressed="false" aria-label="News for this course" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /> <path d="M18 14h-8" /> <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /> <rect width="8" height="4" x="10" y="6" rx="1" /></svg><i class="cdot" id="cdot" hidden></i></button></div></div>
+  <section id="v-cnews" hidden><div id="cnews"></div></section>
+  <section id="v-news" hidden><div id="news"></div></section>
   <section id="v-path" hidden>
     <div class="hero" id="hero"></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:0"></i></div>
@@ -344,6 +387,7 @@ header{transition:background .25s}
   <nav role="tablist">
     <button id="t-daily" role="tab" aria-selected="true" aria-label="Daily"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /></svg></button>
     <button id="t-home" role="tab" aria-selected="false" aria-label="Courses"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></button>
+    <button id="t-news" role="tab" aria-selected="false" aria-label="News"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /> <path d="M18 14h-8" /> <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /> <rect width="8" height="4" x="10" y="6" rx="1" /></svg><i id="ndot" hidden></i></button>
     <button id="t-fb" role="tab" aria-selected="false" aria-label="Feedback"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span id="fbn"></span></button>
   </nav>
 
@@ -353,6 +397,11 @@ header{transition:background .25s}
   <div id="lfbbox" hidden><textarea id="lfbtxt" rows="3" placeholder="What should change in this lesson?"></textarea><button class="btn" id="lfbsave">Save note</button></div>
   <div class="lbody" id="lbody"></div>
   <div class="lfoot" id="lfoot"><button class="askb" aria-label="Ask Claude about this lesson"></button><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
+</div>
+<div id="reader" role="dialog" aria-modal="true" aria-label="Article">
+  <div class="lhead"><button class="x" id="rclose" aria-label="Back to the news">×</button><div class="bar"><i id="rbar" style="width:0"></i></div></div>
+  <div class="lbody" id="rbody" tabindex="-1"></div>
+  <div class="lfoot"><button class="askb" aria-label="Ask Claude about this article"></button><a class="btn" id="rlink" target="_blank" rel="noopener">Open the original</a></div>
 </div>
 <dialog id="askd" aria-labelledby="askt">
   <div class="askh"><h2 id="askt"></h2><button class="x" id="askx" aria-label="Close">×</button></div>
@@ -379,6 +428,8 @@ header{transition:background .25s}
 <script src="courses/medical.js"></script>
 <script src="courses/gym.js"></script>
 <script src="courses/nutrition.js"></script>
+<!-- News tab stories -->
+<script src="feed.js"></script>
 <!-- The engine that runs every course -->
 <script src="app.js"></script>
 <script src="ask.js"></script>

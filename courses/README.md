@@ -62,6 +62,32 @@ The engine handles two things, so a course file doesn't have to:
 
 The **?** in a lesson (`ask.js`) shows saved answers, plus a link that opens Claude with the lesson filled in. Live answers appear only where the page runs on claude.ai. There is no API key, and none may go in this public repository.
 
+## News
+
+A plain news feed that keeps the learner up to date on a subject, separate from lessons: no quiz, XP or streak. Every article is in the News tab, and a course with articles also gets a News button beside Lessons and Videos. The list is `feed.js`. Which ones were opened is saved on the phone.
+
+**It lists real articles and never rewrites them.** The headline, publisher, date and picture are the publisher's own. Open the page and copy the headline exactly; if the page can't be opened, leave the article out.
+
+**Few and important. An article gets in only if it could change what the learner does.** Before adding one, finish the sentence "after reading this, I might…". If it ends in "know more about the topic", leave it out. On a day with nothing, add nothing.
+
+- Gym: findings that could change a routine: how many sets, how heavy, how often, which exercise, what to do between workouts. New official guidelines count. Not general advice, supplements, animal studies, or a study that has no results yet.
+- AI and tech: a new main model from a leading lab, or something an AI can now do for you that it couldn't before. Not opinion, business, funding, policy, benchmarks or research with nothing to use yet.
+- Tech (`c:"tech"`, no course needed): two real updates a day, the ones that matter most in software, security, chips and the web, and not already under AI. Same rule against teasers, opinion and business news. If only one is worth it, add one.
+- Link to the original study or announcement when there is one. Use a news story only when it adds something or is the only source. Skip headlines that tease ("the one rule", "scientists reveal") and find the original instead.
+- Several articles on one finding: keep the original only.
+
+One article is one object:
+
+- `id`: unique and permanent. `c`: the course id. `d`: the date on the article. `when` (optional): text to show instead when only the month is known.
+- `by`: the publisher. `t`: the exact headline. `url`: the article.
+- `img` (optional): the link to the article's own share picture (`og:image`). Link to it; don't copy the file here. Without one, or if it can't load, the row is text only.
+- `day` (Tech only): the day it was picked for, which is the heading it sits under.
+- `what` and `why` (Tech only): what happened and why it matters, two to four plain sentences each, explaining any term. They sit behind a "Why it matters" tap under the headline. Say who measured it and what is still unproven.
+- `about` (not needed when `what` and `why` are there): two to four sentences of facts from the article and how solid they are. Shown as a saved answer in the chat, so write it to be read.
+- `full` (optional): the name of a file in `articles/` with the whole text, which then opens in the app. **Only when the license allows copying, such as CC BY.** Credit the authors, the license and any changes.
+
+News is checked once a day. When stories are added, run `./bump.sh` too, so apps already open pick them up. Tech keeps the last 14 days; AI and Gym keep articles until something newer replaces them or they pass 120 days.
+
 ## Progress
 
 Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal), finished lessons and videos per course, and missed questions waiting for review (`qr`).
