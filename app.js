@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v42"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v43"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -63,7 +63,6 @@ const caughtUp = d => COURSES.every(c => { const k = cad(c.id); return k.per ===
 // ---------- icons ----------
 const ICON = {check: lu("check",32,3,"#fff"), star: lu("star",30,2.4,"#fff"), map: lu("map",30,2.4,"#fff"), lock: lu("lock",28,2.4),
  flame: lu("flame",22,2.2,"#ff8a3d"), ext: lu("external-link",16,2.4)};
-const DEFAULT_HERO = c => `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="220" fill="${c.color||"#1f3d2b"}"/><circle cx="520" cy="60" r="120" fill="#fff" opacity=".08"/><circle cx="90" cy="230" r="150" fill="#fff" opacity=".06"/></svg>`;
 
 // sources: shown as tappable links at the top of a lesson and again at the end
 const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" target="_blank" rel="noopener">${ICON.ext}<span>${n}</span></a>`).join("");
@@ -139,16 +138,29 @@ function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
   $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div>`;
 }
+// Course photos (covers.js). A course without one shows its color and icon instead.
+const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
+const cvar = c => `--cc:${c.color || "#2f7a4a"}`;
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
-  const qs = questionsDue(), ph = photosDue().length;
-  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (qs.length ? 1 : 0) + (ph ? 1 : 0), tot = tc + left;
-  const card = (c, n) => { const nx = nextLesson(c), L = c.modules[nx[0]].L[nx[1]];
-    return `<button class="tl" data-d="${c.id}" data-u="${nx[0]}" data-l="${nx[1]}" style="--cc:${c.color}" aria-label="${esc(c.title)}: ${esc(L.t)}"><i>${cicon(c)}</i><small>${num(nx[0],nx[1])} ${esc(short(c))}</small><b>${L.t}</b>${n>1?`<span class="n">${n}</span>`:""}</button>` };
+  const qs = questionsDue(), pd = photosDue();
+  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (qs.length ? 1 : 0) + (pd.length ? 1 : 0), tot = tc + left;
+  const lesson = (c, n) => { const [u,l] = nextLesson(c), L = c.modules[u].L[l]; return {c, at:`data-d="${c.id}" data-u="${u}" data-l="${l}"`, k:`${esc(short(c))} ${num(u,l)}`, t:L.t, n: n > 1 ? n : 0, say:`${c.title}: ${L.t}`} };
+  const list = [...(qs.length ? [{c:qs[0].c, at:"data-review", k:"Review", t:"Missed questions", n:qs.length, say:`Review ${qs.length} missed question${qs.length>1?"s":""}`}] : []),
+    ...(pd.length ? [{c:pd[0].c, at:"data-photos", k:"Photos", t:"Name that species", n:0, say:`Name ${pd.length} animals or plants from photos`}] : []),
+    ...reviewsDue().map(r => ({c:r.c, at:`data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}"`, k:`${esc(short(r.c))} ${num(r.u,r.l)}`, t:r.L.t, n:0, again:1, say:`Redo: ${r.L.t}`})),
+    ...due.map(c => lesson(c, dueLeft(c)))];
+  const row = x => `<button class="drow" ${x.at} style="${cvar(x.c)}" aria-label="${esc(x.say)}">${cover(x.c)}<span class="tx"><small>${x.again ? lu("repeat",14,2.4) : ""}${x.k}</small><b>${x.t}</b></span>${x.n ? `<span class="n">${x.n}</span>` : ""}</button>`;
+  const big = x => `<button class="pcard dbig" ${x.at} style="${cvar(x.c)}" aria-label="Start ${esc(x.say)}">${cover(x.c, 1)}<span class="tx"><small>${x.again ? lu("repeat",15,2.4) : ""}${x.k}${x.n ? `<span class="n">${x.n}</span>` : ""}</small><b>${x.t}</b><span class="pbtn">${lu("play",18,2.4)}Start</span></span></button>`;
+  // finished today: the exact lessons, newest last
+  const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) return `<span class="dd"><span class="ph none">${lu("check",22,3)}</span><span>Review<br>${x.r}</span></span>`;
+    const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l]; if (!L) return "";
+    return `<button class="dd" data-d="${c.id}" data-u="${u}" data-l="${l}" style="${cvar(c)}" aria-label="Done: ${esc(L.t)}">${cover(c)}${lu("check",22,3)}<span>${esc(short(c))}<br>${num(u,l)}</span></button>` }).join("");
   $("daily").innerHTML = `
-  <div class="pbig" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  <div class="todaylist">${qs.length ? `<button class="tl" data-review style="--cc:var(--moss)" aria-label="Review ${qs.length} missed question${qs.length>1?"s":""}"><i>${lu("rotate-ccw",24,2.2)}</i><small>Review</small><b>Missed questions</b><span class="n">${qs.length}</span></button>` : ""}${ph ? `<button class="tl" data-photos style="--cc:var(--moss)" aria-label="Name ${ph} animals or plants from photos"><i>${lu("camera",24,2.2)}</i><small>Photos</small><b>Name that species</b></button>` : ""}${reviewsDue().map(r => `<button class="tl" data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}" style="--cc:${r.c.color}" aria-label="Redo: ${esc(r.L.t)}"><i>${lu("repeat",24,2.2)}</i><small>${num(r.u,r.l)} ${esc(short(r.c))}</small><b>${r.L.t}</b></button>`).join("")}${due.map(c => card(c, dueLeft(c))).join("") || (qs.length || ph ? "" : `<div class="win" style="padding-top:20px" aria-label="All caught up"><svg viewBox="0 0 120 120" style="width:96px;height:96px"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M38 62l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`)}</div>
-  ${later.length ? `<details class="later"><summary aria-label="${later.length} courses not due yet">+${later.length}</summary><div class="todaylist">${later.map(c => card(c, 0)).join("")}</div></details>` : ""}`;
+  <div class="dprog" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
+  ${did ? `<div class="did">${did}</div>` : ""}
+  ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
+  ${later.length ? `<details class="more"><summary aria-label="${later.length} courses not due yet">+${later.length}${lu("chevron-left",20,2.2)}</summary><div class="dlist">${later.map(c => row(lesson(c, 0))).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
   const pause = lu("pause",22,2.2);
@@ -158,11 +170,17 @@ function renderSet() {
     return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
     <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
-  `;
+  <details class="plan creds"><summary>Photo credits</summary>${Object.values(window.COVERS || {}).map(v => `<p><a href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}</a>, ${esc(v.by)}, ${v.l}</p>`).join("")}<p>Cropped and recolored.</p></details>`;
 }
 function renderHome() {
-  $("home").innerHTML = `<div class="courses" style="margin-top:18px">${COURSES.map(c => { const n = cs(c.id).done.length, t = total(c), soon = !hasLessons(c) && !n;
-    return `<button class="ccard" data-c="${c.id}" style="--cc:${c.color}${soon?";opacity:.75":""}" aria-label="${esc(c.title)}, ${soon?"coming soon":n+" of "+t+" lessons"}"><h3><i class="ci">${cicon(c)}</i>${c.title}</h3><div class="row"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><b>${soon?"soon":n+"/"+t}</b></div></button>` }).join("")}</div>`;
+  const did = c => cs(c.id).done.length, last = c => (cs(c.id).hist || []).at(-1) || "";
+  const soon = COURSES.filter(c => !hasLessons(c) && !did(c)), live = COURSES.filter(c => !soon.includes(c));
+  // the one you studied last comes first and large, then the others you've started, then the rest
+  const on = live.filter(did).sort((a, b) => last(b).localeCompare(last(a)) || did(b) - did(a)), [top, ...rest] = [...on, ...live.filter(c => !did(c))];
+  const say = c => `aria-label="${esc(c.title)}, ${did(c)} of ${total(c)} lessons"`, pr = c => `<span class="pr">${did(c)}/${total(c)}${did(c) ? `<span class="bar"><i style="width:${did(c)/total(c)*100}%"></i></span>` : ""}</span>`;
+  $("home").innerHTML = (top ? `<button class="pcard ctop" data-c="${top.id}" style="${cvar(top)}" ${say(top)}>${cover(top, 1)}<span class="tx"><b>${top.title}</b>${pr(top)}</span></button>` : "")
+  + `<div class="cgrid">${rest.map(c => `<button class="ctile" data-c="${c.id}" style="${cvar(c)}" ${say(c)}>${cover(c)}<b>${c.title}</b>${pr(c)}</button>`).join("")}</div>`
+  + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "");
 }
 
 // ---------- path for the current course ----------
@@ -170,27 +188,28 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = ["path","vids","cnews"].includes(tabNow);
-  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], news:["News","newspaper"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
-  const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.6)}</button>` : "";
-  $("title").innerHTML = back + (inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "");
+  const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", streak:"Streak", xpv:"Level"}[tabNow];
+  const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
+  $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>`;
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP(); renderNews();
-  const inCourse = ["path","vids","cnews"].includes(tabNow);
-  document.querySelector("header").style.background = inCourse ? c.color : "";
-  document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
+  document.body.classList.toggle("inc", inC); headBar();
   const n = st.done.length, T = total(c), next = nextLesson(c);
-  $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n}/${T}</p>`;
-  $("pbar").style.width = (T?n/T*100:0)+"%";
+  $("hero").hidden = !inC; $("hero").style.cssText = cvar(c); $("units").style.cssText = cvar(c);
+  if (inC) $("hero").innerHTML = cover(c, 1) + `<div class="tx"><h2>${c.title}</h2>${T ? `<span class="pr">${n}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>` : ""}</div>`;
   $("gamego").hidden = !c.game; if (c.game) $("gamego").innerHTML = `<i class="ci sm" style="background:${c.color}">${cicon(c)}</i><span><b>${esc(c.game.t)}</b><small>${esc(c.game.s)}</small></span>`;
-  const off = [60,-60,0];
+  // The route: each lesson is a row that draws its own piece of the line, so rows can be any height.
+  const WX = [40,72,96,72,48,84], wx = i => WX[i % WX.length];
   $("units").innerHTML = c.modules.map((u,ui) => {
-    const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
-    const nodes = ready ? u.L.map((l,li) => { const id = lid(ui,li), d = st.done.includes(id), now = next && next[0]===ui && next[1]===li;
-      const cls = d ? "done" : now ? "now" : l.open ? (c.names ? "now free" : "now") : "", x = off[li%3]*(li%2?1:-1)/1.5;
-      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":l.open?", open":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}${c.names?" "+l.t:""}</div></div>` }).join("")
-      : u.plan ? "" : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
-    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${ui+1} · ${u.t}</h2></div><div class="path">${nodes}${ready&&more>0&&!u.plan?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>${u.plan?`<details class="plan"><summary>${u.plan.length} ${ready?"more ":""}coming</summary><ol start="${u.L.length+1}">${u.plan.map(x => `<li>${x}</li>`).join("")}</ol></details>`:""}` }).join("");
+    const plan = u.plan ? `<details class="plan"><summary>${u.plan.length} ${u.L.length ? "more " : ""}coming</summary><ol start="${u.L.length+1}">${u.plan.map(x => `<li>${x}</li>`).join("")}</ol></details>` : "";
+    const cnt = c.counts ? c.counts[ui] : u.L.length + (u.plan || []).length, dn = u.L.filter((l,li) => st.done.includes(lid(ui,li))).length;
+    const head = `<h2 class="unit ${u.L.length ? "" : "off"}"><span>${ui+1}</span>${u.t}${cnt ? `<em>${dn}/${cnt}</em>` : ""}</h2>`;
+    const state = u.L.map((l,li) => st.done.includes(lid(ui,li)) ? "done" : next && next[0] === ui && next[1] === li ? "now" : l.open ? "free" : "");
+    return head + (u.L.length ? `<div class="route">${u.L.map((l,li) => { const s = state[li], x = wx(li), p = li ? wx(li-1) : 0, q = wx(li+1), reach = k => ["done","now"].includes(state[k]) ? "on" : "";
+      const line = (li ? `<path class="${reach(li)}" d="M${(p+x)/2} -1V0C${(p+3*x)/4} 12.5 ${x} 25 ${x} 50"/>` : "") + (li < u.L.length-1 ? `<path class="${reach(li+1)}" d="M${x} 50C${x} 75 ${(3*x+q)/4} 87.5 ${(x+q)/2} 100V101"/>` : "");
+      return `<button class="node ${s}" data-u="${ui}" data-l="${li}" ${s ? "" : "disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${{done:", done", now:", start", free:", open"}[s] || ", locked"}"><svg class="ln" viewBox="0 0 136 100" preserveAspectRatio="none" aria-hidden="true">${line}</svg><i style="left:${x}px">${s === "done" ? lu("check",20,3) : s === "now" ? lu("play",30,2.2) : s === "free" ? lu("play",15,2.6) : lu("lock",15,2.4)}</i><span class="tx"><small>${num(ui,li)}</small><b>${l.t}</b></span></button>` }).join("")}</div>` : "") + plan }).join("");
   const V = c.videos || [];
+  $("s-vids").hidden = !V.length; $("chead").hidden = !inC || ($("s-vids").hidden && $("s-cnews").hidden);
   $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
     : '';
 }
@@ -454,8 +473,13 @@ let tabNow = "daily";
 const tab = w => { tabNow = w; const inC = ["path","vids","cnews"].includes(w);
   for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
   for (const k of ["daily","home","news","cnews","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
-  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
-  if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
+  $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
+  if (w === "fb") drawFb(); render(); window.scrollTo(0,0);
+  // deep into a course, start at the next lesson instead of the top
+  if (w === "path") { const n = document.querySelector(".node.now"), r = n && n.getBoundingClientRect(); if (r && r.bottom > innerHeight - 90) window.scrollTo(0, r.top - innerHeight * .4) } headBar() };
+// over a course photo the header is see-through until you scroll past the photo
+function headBar() { document.querySelector("header").classList.toggle("over", document.body.classList.contains("inc") && scrollY < 130) }
+window.addEventListener("scroll", headBar, {passive:true});
 for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));

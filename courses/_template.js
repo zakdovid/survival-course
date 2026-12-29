@@ -27,6 +27,5 @@ return {id:"my-course",          // unique, never change it once you've started 
         title:"My course", blurb:"One line for the home screen.", color:"#1f3d2b",
         modules:U, counts:[2,5],   // optional: planned lessons per module, to show "N more being written"
         pics:PICS,                 // optional
-        videos:[{id:"v1",t:"Video title",s:"Channel · YouTube",u:"https://youtube.com/..."}], // optional
-        hero:null};                // optional SVG banner; a plain one in the course color is used if left out
+        videos:[{id:"v1",t:"Video title",s:"Channel · YouTube",u:"https://youtube.com/..."}]}; // optional
 })());

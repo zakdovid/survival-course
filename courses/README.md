@@ -17,9 +17,9 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - `counts` (optional): planned lessons per module.
 - `pics` (optional): SVG keyed by card heading.
 - `videos` (optional): full-length videos for the Videos tab.
-- `hero` (optional): SVG banner at the top of the path.
+- Course photo: `photos/covers/<id>.jpg`, about 900 px wide, plus a line in `covers.js` with the part to keep in view and the credit. Daily, Courses and the course page all use it. Without one, the course color and icon show instead. Use only CC0, CC BY or CC BY-SA photos.
 - `terms` (optional): `{word: meaning}`. Writing `[[word]]` in a page makes it tappable. Keys are lowercase.
-- `names:1` (optional): shows each lesson's name on the path, for courses where the name matters, like Gym's lifts.
+- `names:1` (optional): shows the lesson's name in the lesson header, for courses where the name matters, like Gym's lifts. The course page always shows names.
 - `plan` on a module (optional): names of lessons still to be written, shown as a list under the module. Take a name off when its lesson is added. It replaces `counts`.
 - `rev` (optional): raise it when a course is rebuilt and its lessons change places. Finished lessons are saved by position, so this clears that course's ticks on the phone (XP and streaks stay).
 
