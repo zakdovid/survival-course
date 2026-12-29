@@ -18,6 +18,10 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - `pics` (optional): SVG keyed by card heading.
 - `videos` (optional): full-length videos for the Videos tab.
 - `hero` (optional): SVG banner at the top of the path.
+- `terms` (optional): `{word: meaning}`. Writing `[[word]]` in a page makes it tappable. Keys are lowercase.
+- `names:1` (optional): shows each lesson's name on the path, for courses where the name matters, like Gym's lifts.
+- `plan` on a module (optional): names of lessons still to be written, shown as a list under the module. Take a name off when its lesson is added. It replaces `counts`.
+- `rev` (optional): raise it when a course is rebuilt and its lessons change places. Finished lessons are saved by position, so this clears that course's ticks on the phone (XP and streaks stay).
 
 ## Lessons
 
@@ -28,7 +32,12 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - Do it (a real-life task): `{t, s, do:{x:[steps], ok:"pass label", safe:"safety note", once:1}}`. Passing brings it back after 2, 7 and 30 days; "Not yet" brings it back in 2. `once:1` is for one-off tasks that shouldn't repeat. End each module with one.
 - `ask` (optional, any lesson): `[["Likely question?","Short answer."], ...]`. The **?** button shows these as saved answers, along with each card's `q` pairs. They are free and work offline. Aim for three, using the lesson's own example.
 - `open:1` on a lesson unlocks it right away.
-- Visual lesson: `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
+- Page lesson: `{t, s, ask, p}`, the format for new lessons. `p` is a list of pages, and each page holds everything needed to answer it:
+  - Idea page `{st:{icon, title, x:[...]}}`: unfolds a tap at a time. Beats: `{b}` text, `{q, o, a, try:1, f}` a guess that isn't scored, `{rc:[title, [steps]]}` a short list, `{pt:[name, meaning]}` the idea's name, `{q, o, a, f, w}` a new problem that is scored. Every idea page needs one `pt` and one scored question after it. `f` has a reply for each option.
+  - `pic` on a beat changes the pinned picture: `{bars:[[label, size, text, "hi"|"lo"]], t}` or `{body:{chest:1, triceps:2}, main, help}` (1 main muscle, 2 helper, names in `body.js`).
+  - `{k:"sort", q, bins:[A,B], o:[[thing, 0|1]], w}`, `{k:"say", q, o:[points to tick]}` (not scored), and multiple choice `{q, o, a, f, w}`.
+  - A scored question can come back days later on its own, so write it to make sense without the rest of its page.
+- Visual lesson (older style): `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
   - `{k:"steps", tag, x:[[icon, big, line], ...]}`: tap to reveal one beat at a time. Use it to teach and to work an example.
   - `{k:"guess", tag, q, h, o, a, x}`: the learner tries first (`h` is an optional hint), then `x` explains. Not graded.
   - `{k:"sides", tag, a:[icon, who, [lines]], b:[...]}`: two cards to flip, one per side of a deal.

@@ -314,6 +314,32 @@ header{transition:background .25s}
 .cad .off{opacity:.55}
 .later{margin-top:16px}
 .later summary{color:var(--mute)}
+/* pages: idea, sort, say it yourself */
+.vivid .pq{font-size:25px;line-height:1.2;margin:18px 0 12px}
+.story{padding-bottom:8px}.shead{display:flex;align-items:center;gap:12px;font-weight:800;line-height:1.2}.shead b{flex:1;font-size:23px}
+.ico{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+#sbar:not(:empty){position:sticky;top:-12px;z-index:2;background:var(--cc);padding:10px 0}
+.pich{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
+.bods{display:flex;justify-content:center;gap:34px}.bods svg{height:150px;width:auto}.bods polygon{fill:rgba(255,255,255,.2)}.bods .m1{fill:#ffd166}.bods .m2{fill:#ff9a8b}
+.keyl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:6px;font-size:14px;font-weight:800}.keyl span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.keyl .m1::before{background:#ffd166}.keyl .m2::before{background:#ff9a8b}
+.hbars{display:grid;gap:7px}.hbars>div{display:grid;grid-template-columns:minmax(84px,34%) 1fr minmax(48px,auto);gap:8px;align-items:center;font-size:14px;font-weight:800;line-height:1.15}.hbars i{display:block;height:24px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}.hbars em{display:block;height:100%;border-radius:7px;background:rgba(255,255,255,.4)}.hbars em.hi{background:#ffd166}.hbars em.lo{background:#ff9a8b}.hbars b{font-size:16px;text-align:right}
+.bt,.sq,.pt,.rcl{scroll-margin:16px 0 80px;animation:pop .25s ease-out}
+.bt{font-size:19px;line-height:1.42;margin:14px 0}.bt b{color:#ffd166}
+.sq{background:rgba(0,0,0,.16);border-radius:18px;padding:14px;margin:14px 0}.sq p{font-size:19px;font-weight:800;margin:0 0 4px}.sq small{display:block;font-size:14px;font-weight:800;color:#ffd166;margin-bottom:4px}
+.vivid .opt.meh{border-color:#ffd166;background:rgba(255,209,102,.22);color:#fff}
+#lesson .why{font-size:17px;font-weight:600;margin:12px 0 0}
+.pt{display:flex;gap:12px;background:#ffd166;color:#14231a;border-radius:18px;padding:16px;margin:16px 0}.pt svg{flex:none}.pt b{display:block;font-size:20px;line-height:1.2;font-weight:900}.pt span{display:block;font-size:17px;line-height:1.4;margin-top:4px}
+.rcl{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;margin:14px 0}.rcl b{font-size:18px}.rcl ol{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.4;display:grid;gap:5px}
+.term-h{font:inherit;color:inherit;background:none;border:0;padding:0;display:inline;border-bottom:3px dotted #ffd166;cursor:pointer}
+.tip{background:#ffd166;color:#14231a;font-weight:700;font-size:16px;border-radius:14px;padding:10px 14px;margin:8px 0 12px}
+.srt{display:grid;gap:12px}.srt>div{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;line-height:1.25}.srt span{display:flex;gap:6px;flex:none}
+.srt button{font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 11px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff}.srt button.on{background:#ffd166;border-color:#ffd166;color:#14231a}
+.srt .ok button.on{background:#2f9e55;border-color:#d7f5df;color:#fff}.srt .fix button.on{background:#ff9a8b;border-color:#ff9a8b}
+.vivid #say{color:#14231a;background:#fff;border:0;font-size:18px}
+.mp{display:flex;gap:12px;align-items:center;width:100%;font:inherit;font-size:17px;line-height:1.35;text-align:left;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:14px;padding:12px;margin-top:8px}.mp i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center}.mp i svg{opacity:0}.mp.on i{background:#2f9e55}.mp.on i svg{opacity:1}
+.plan{margin:0 0 18px}.plan summary{color:var(--mute)}.plan ol{margin:0 0 12px;padding-left:28px;display:grid;gap:4px}
+@media(max-height:760px){#sbar:not(:empty){position:static}}
+.vivid .srcbox>summary,.vivid .srcl{color:#fff}.vivid .perks span{color:#14231a;background:#fff1e8}
 /* ask Claude about this lesson */
 .lfoot{position:relative}
 #lesson .lbody,#reader .lbody{padding-bottom:88px}
@@ -431,6 +457,7 @@ header{transition:background .25s}
 
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
 <script src="icons.js"></script>
+<script src="body.js"></script>
 <script src="courses/ai-prompting.js"></script>
 <script src="courses/ui.js"></script>
 <script src="courses/system-design.js"></script>

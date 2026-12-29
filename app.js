@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v35"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v36"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,6 +19,13 @@ try { const r = localStorage.getItem(K); if (r) G = Object.assign(G, JSON.parse(
 const save = () => { try { localStorage.setItem(K, JSON.stringify(G)) } catch(e) {} };
 if (!COURSES.find(c => c.id === G.cur)) G.cur = COURSES[0] && COURSES[0].id;
 const cs = id => G.c[id] || (G.c[id] = {done:[], vids:[]});
+// A course rebuilt from scratch raises `rev`: finished lessons are saved by position, so the old ones would tick the wrong new lessons.
+// XP and streaks stay. The old list is kept under `old`.
+COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.rev)) return;
+  if (st && st.done.length) { st.old = st.done; st.done = [];
+    Object.keys(G.rev || {}).filter(k => k.startsWith(c.id + "|")).forEach(k => delete G.rev[k]);
+    Object.values(G.ld || {}).flat().forEach(x => { if (x.c === c.id) x.l = "old" }) }
+  cs(c.id).rev = c.rev });
 const course = () => COURSES.find(c => c.id === G.cur);
 
 // ---------- streaks, weeks, levels ----------
@@ -78,14 +85,16 @@ function noteAnswer(c, q, right) { G.qr = G.qr || {}; const k = qkey(c, q), r = 
   save() }
 const reviewedToday = () => G.qd && G.qd.d === today() ? G.qd.n : 0;
 function findQ(k) { const i = k.indexOf("|"), c = COURSES.find(x => x.id === k.slice(0, i)), t = k.slice(i + 1); if (!c || cad(c.id).per === "off") return null;
-  for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) { const L = c.modules[u].L[l], q = (L.Q || []).find(x => x.q === t); if (q) return {c, u, l, L, q} }
+  for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) { const L = c.modules[u].L[l], q = (L.Q || (L.p || []).flatMap(scored)).find(x => x.q === t); if (q) return {c, u, l, L, q} }
   return null }
+// the questions on a page that count: the page itself, or the ones inside an idea page that aren't guesses
+const scored = p => p.st ? p.st.x.filter(x => x.q && !x.try) : p.k === "say" ? [] : [p];
 const questionsDue = () => Object.entries(G.qr || {}).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : 0)
   .map(([k]) => findQ(k)).filter(Boolean).slice(0, Math.max(0, REVIEW_MAX - reviewedToday()));
 const num = (u,l) => (u+1)+"."+(l+1);
 const short = c => c.short || c.title;
 // ---------- course stats ----------
-const total = c => (c.counts || c.modules.map(m => m.L.length)).reduce((a,b) => a+b, 0);
+const total = c => (c.counts || c.modules.map(m => m.L.length + (m.plan || []).length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
 function nextLesson(c) { const d = cs(c.id).done;
   for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) if (!d.includes(lid(u,l))) return [u,l];
@@ -160,9 +169,9 @@ function render() {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
     const nodes = ready ? u.L.map((l,li) => { const id = lid(ui,li), d = st.done.includes(id), now = next && next[0]===ui && next[1]===li;
       const cls = d ? "done" : (now || l.open) ? "now" : "", x = off[li%3]*(li%2?1:-1)/1.5;
-      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}</div></div>` }).join("")
-      : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
-    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${ui+1} · ${u.t}</h2></div><div class="path">${nodes}${ready&&more>0?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>` }).join("");
+      return `<div style="transform:translateX(${x}px);display:grid;justify-items:center;gap:10px"><button class="node ${cls}" data-u="${ui}" data-l="${li}" ${d||now||l.open?"":"disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${d?", done":now?", start":", locked"}">${d?ICON.check:(now||l.open)?(l.sc?ICON.map:ICON.star):ICON.lock}</button><div class="lab">${num(ui,li)}${c.names?" "+l.t:""}</div></div>` }).join("")
+      : u.plan ? "" : `<div class="ghost"></div>`.repeat(Math.min(3, c.counts ? c.counts[ui] : 1));
+    return `<div class="unit ${ready?"":"off"}" style="${ready?"background:"+(c.color||"var(--moss)"):""}"><h2>${ui+1} · ${u.t}</h2></div><div class="path">${nodes}${ready&&more>0&&!u.plan?`<div class="ghost"></div>`.repeat(Math.min(2,more)):""}</div>${u.plan?`<details class="plan"><summary>${u.plan.length} ${ready?"more ":""}coming</summary><ol start="${u.L.length+1}">${u.plan.map(x => `<li>${x}</li>`).join("")}</ol></details>`:""}` }).join("");
   const V = c.videos || [];
   $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
     : '';
@@ -171,8 +180,8 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lnum").textContent = num(u,l) + " " + short(c); const le = $("lesson"); le.classList.toggle("vivid", !!L.v); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
+  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.classList.toggle("vivid", !!(L.v || L.p)); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { const Q = questionsDue(); if (!Q.length) return;
   P = {...Q[0], review: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
@@ -190,6 +199,9 @@ function draw() {
       <div class="opts"><button class="opt" data-i="0">${lu("check",18,3)} ${D.ok}</button><button class="opt" data-i="1">${lu("rotate-ccw",18,2.6)} Not yet</button></div><div class="extras">${srcBox(P.L)}</div>`;
     nb.textContent = "Log it"; nb.disabled = true; P.sel = null; P.checked = false;
   } else if (s.k === "v") { drawV(s, b, nb);
+  } else if (s.k === "st") { ideaOpen(s, b); return;
+  } else if (s.k === "q" && s.q.k === "sort") { sortOpen(s, b, nb);
+  } else if (s.k === "q" && s.q.k === "say") { sayOpen(s, b, nb);
   } else if (s.k === "c") {
     b.innerHTML = `${pics[s.c.h]?`<figure class="pic">${pics[s.c.h]}</figure>`:""}<h2>${s.c.h}</h2>${s.c.b.map(p => `<p>${p}</p>`).join("")}<div class="extras">${s.c.q&&s.c.q.length?`<details class="askd"><summary aria-label="Follow-up questions">${lu("circle-help",18,2.4)} ${s.c.q.length}</summary>${s.c.q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</details>`:""}${srcBox(P.L)}</div>`;
     nb.textContent = "Continue";
@@ -203,7 +215,7 @@ function draw() {
     b.innerHTML = `<h2>${s.q.q}</h2><div class="ord" id="ans"></div><div class="opts" id="bank"></div>`;
     drawOrder(); nb.textContent = "Check"; nb.disabled = true;
   } else if (s.k === "q") {
-    b.innerHTML = `<h2>${s.q.q}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
+    b.innerHTML = `<h2>${terms(s.q.q)}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
     const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = P.review || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
@@ -224,6 +236,39 @@ function mix(o) { const ix = o.map((x,i) => i); if (o.length < 3 && /^true$/i.te
   const tail = ix.filter(i => /^(same|both|both the same|neither|equal|nobody|none|all of (them|these)|none of (them|these))$/i.test(o[i])), m = ix.filter(i => !tail.includes(i));
   for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]] }
   return [...m, ...tail] }
+// ---------- pages (lesson.p): each one holds everything needed to answer it ----------
+// [[term]] is tappable and shows its meaning from the course's `terms`
+const terms = t => t.replace(/\[\[(.+?)\]\]/g, (_, w) => `<button class="term-h" data-term="${esc(w.toLowerCase())}">${w}</button>`);
+// Pinned picture. body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
+const drawPic = p => (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
+  : `<div class="hbars">${p.bars.map(([l,v,t,k]) => `<div><span>${l}</span><i><em class="${k||""}" style="width:${v / Math.max(...p.bars.map(x => x[1])) * 100}%"></em></i><b>${t}</b></div>`).join("")}</div>`);
+const showEnd = el => el.scrollIntoView({block:"end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+// Idea page: unfolds a tap at a time. b: text · q: question (try:1 is a guess, not scored) · pt: the idea's name · rc: short list · pic: changes the picture
+function ideaOpen(s, b) { const S = s.st; P.si = 0; P.sq = null; P.bm = 0;
+  b.innerHTML = `<div class="story"><div class="shead"><i class="ico">${lu(S.icon,26,2.2)}</i><b>${S.title}</b></div><div id="sbar"></div><div id="slines"></div><div class="extras">${srcBox(P.L)}</div></div>`;
+  // a missed page comes back as its picture, the idea's name and the scored question
+  if (s.again) { P.si = S.x.findIndex(y => y.pt); const pic = S.x.slice(0, P.si).filter(y => y.pic).pop(); if (pic) $("sbar").innerHTML = drawPic(pic.pic) }
+  b.scrollTop = 0; ideaNext(); ideaNext() }
+function ideaNext() { const s = P.steps[P.i], S = s.st, x = S.x[P.si], nb = $("next");
+  if (!x) { if (P.bm) P.steps.splice(P.steps.length-1, 0, {...s, again:1}); P.i++; draw(); return }
+  const el = document.createElement("div"); nb.textContent = "Continue"; nb.disabled = false; P.sq = null;
+  if (x.q) { el.className = "sq"; el.innerHTML = `<small>${x.try ? "Your guess" : "Now you"}</small><p>${terms(x.q)}</p><div class="opts">${mix(x.o).map(i => `<button class="opt" data-s="${i}">${x.o[i]}</button>`).join("")}</div>`; P.sq = x; nb.disabled = true }
+  else if (x.pt) { el.className = "pt"; el.innerHTML = `${lu("lightbulb",26,2.2)}<div><b>${x.pt[0]}</b><span>${x.pt[1]}</span></div>` }
+  else if (x.rc) { el.className = "rcl"; el.innerHTML = `<b>${x.rc[0]}</b><ol>${x.rc[1].map(y => `<li>${y}</li>`).join("")}</ol>` }
+  else { el.className = "bt"; el.innerHTML = terms(x.b) }
+  if (x.pic) $("sbar").innerHTML = drawPic(x.pic);
+  $("slines").appendChild(el); P.si++; $("lbar").style.width = ((P.i + P.si / S.x.length) / (P.steps.length-1) * 100) + "%"; if (P.si > 2) showEnd(el) }
+function ideaTap(e) { const o = e.target.closest("[data-s]"), x = P.sq; if (!o || !x) return; P.sq = null; const box = o.closest(".sq"), k = +o.dataset.s, ok = k === x.a;
+  box.querySelectorAll(".opt").forEach(y => { y.disabled = true; if (+y.dataset.s === x.a) y.classList.add("ok") });
+  if (!ok) o.classList.add(x.try ? "meh" : "no");
+  if (!x.try) { if (!ok) { P.miss++; P.bm++ } if (!P.steps[P.i].again && !ok) noteAnswer(P.c, x, false) }
+  box.insertAdjacentHTML("beforeend", `<p class="why">${terms([x.f && x.f[k], x.w].filter(Boolean).join(" "))}</p>`); $("next").disabled = false; showEnd(box) }
+// Sort: put each thing in one of two groups
+function sortOpen(s, b, nb) { P.checked = false; P.so = {}; b.innerHTML = `<h2 class="pq">${terms(s.q.q)}</h2><div class="srt">${mix(s.q.o.map((x,i) => " " + i)).map(i => `<div data-r="${i}"><b>${s.q.o[i][0]}</b><span>${s.q.bins.map((n,j) => `<button data-b2="${j}" aria-pressed="false">${n}</button>`).join("")}</span></div>`).join("")}</div>`; nb.textContent = "Check"; nb.disabled = true }
+function sortTap(e) { const c = e.target.closest("[data-b2]"); if (!c || P.checked) return; const w = c.closest("[data-r]"); w.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === c); x.setAttribute("aria-pressed", x === c) }); P.so[w.dataset.r] = +c.dataset.b2; $("next").disabled = Object.keys(P.so).length < P.steps[P.i].q.o.length }
+function sortCheck(q) { let ok = true; document.querySelectorAll(".srt>div").forEach(w => { const i = w.dataset.r, r = P.so[i] === q.o[i][1]; if (!r) ok = false; w.classList.add(r ? "ok" : "fix"); w.querySelectorAll("button").forEach((x,j) => { x.disabled = true; x.classList.toggle("on", j === q.o[i][1]) }) }); return ok }
+// Say: explain it in your own words, then tick what you covered. Not scored.
+function sayOpen(s, b, nb) { P.checked = false; b.innerHTML = `<div class="shead"><i class="ico">${lu("message-circle",26,2.2)}</i><b>Say it yourself</b></div><h2 class="pq">${terms(s.q.q)}</h2><textarea id="say" rows="4" aria-label="Your answer" placeholder="Type it, or just say it out loud"></textarea><div id="mpw" hidden><p class="why">Tick what you covered:</p>${s.q.o.map(x => `<button class="mp" aria-pressed="false"><i>${lu("check",16,3)}</i><span>${x}</span></button>`).join("")}</div>`; nb.textContent = "Compare" }
 const optAt = (i, a = "i") => document.querySelector(`.opt[data-${a}="${i}"]`);
 const tag = v => v.tag ? `<p class="vtag">${v.tag}</p>` : "";
 const pct = x => (x>0?"+":"")+Math.round(x)+"%", usd = x => { const k = Math.abs(x)/1000; return "$"+(k<10&&k%1?k.toFixed(1):Math.round(k))+"k" };
@@ -263,6 +308,10 @@ function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
   nb.textContent = "Continue" }
 function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
 $("lbody").addEventListener("click", e => {
+  const th = e.target.closest("[data-term]"); if (th && P) { const at = th.closest("h2,p,.bt"), on = th.classList.toggle("on"); at.parentNode.querySelectorAll(".tip").forEach(x => x.remove()); document.querySelectorAll("#lbody .term-h.on").forEach(x => x !== th && x.classList.remove("on")); if (on) at.insertAdjacentHTML("afterend", `<div class="tip">${P.c.terms[th.dataset.term]}</div>`); return }
+  if (P && P.steps[P.i].k === "st") { ideaTap(e); return }
+  if (P && P.steps[P.i].q?.k === "sort") { sortTap(e); return }
+  if (P && P.steps[P.i].q?.k === "say") { const l = e.target.closest(".mp"); if (l) l.setAttribute("aria-pressed", l.classList.toggle("on")); return }
   if (P && P.steps[P.i].k === "v") { const v = P.steps[P.i].v;
     const g = e.target.closest("[data-g]"); if (g && !P.checked) { P.checked = true; const os = document.querySelectorAll("[data-g]"); os.forEach(x => x.disabled = true);
       optAt(v.a, "g").classList.add("ok"); if (+g.dataset.g !== v.a) g.classList.add("no"); document.querySelector(".vans").hidden = false; $("next").disabled = false }
@@ -287,12 +336,15 @@ $("next").addEventListener("click", () => {
       f.classList.add(cls); $("fb").innerHTML = `${ch.ok>0?"Good call.":ch.ok<0?"That went badly.":"Okay, but not the best move."}<span>${ch.w}</span>`;
       $("next").textContent = "Continue"; P.steps.splice(P.i+1, 0, {k:"s", n:ch.to}); return }
     P.i++; draw(); return }
+  if (s.k === "st") { ideaNext(); return }
+  if (s.k === "q" && s.q.k === "say" && !P.checked) { P.checked = true; $("say").readOnly = true; $("mpw").hidden = false; showEnd($("mpw")); $("next").textContent = "Continue"; return }
   if (s.k === "q" && !P.checked) { P.checked = true;
     let right;
-    if (s.q.k === "order") { right = P.pick.every((x,i) => x === i); document.querySelectorAll(".chip").forEach((c,i) => c.classList.add(P.pick[i] === i ? "ok" : "no")) }
+    if (s.q.k === "sort") right = sortCheck(s.q);
+    else if (s.q.k === "order") { right = P.pick.every((x,i) => x === i); document.querySelectorAll(".chip").forEach((c,i) => c.classList.add(P.pick[i] === i ? "ok" : "no")) }
     else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no") }
     f.classList.add(right ? "ok" : "no");
-    $("fb").innerHTML = (right ? "Nice." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : "Answer: " + s.q.o[s.q.a]) + `<span>${s.q.w}</span>`;
+    $("fb").innerHTML = (right ? "Nice." : s.q.k === "sort" ? "Not quite. The orange ones are fixed for you." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : "Answer: " + s.q.o[s.q.a]) + `<span>${!right && s.q.f && s.q.f[P.sel] ? s.q.f[P.sel] + " " : ""}${s.q.w}</span>`;
     if (!s.again) { if (P.review) { G.qd = {d: today(), n: reviewedToday() + 1}; P.n++ } if (!right || P.review) noteAnswer(P.c, s.q, right) }
     if (!right) { P.miss++; P.steps.splice(P.steps.length-1, 0, {...s, again: 1}) }
     $("next").textContent = "Continue"; return }
