@@ -14,7 +14,7 @@ const plain = t => new DOMParser().parseFromString(String(t), "text/html").body.
 
 // What the lesson covers, in a line or two, from whichever kind of lesson it is.
 function gist(L) {
-  const x = L.v ? L.v.flatMap(v => v.k === "steps" ? v.x.map(b => b[1]) : v.k === "terms" ? v.x.map(t => t[0]) : v.k === "big" ? [v.big] : [])
+  const x = L.p ? L.p.filter(p => p.st).map(p => p.st.x.find(y => y.pt).pt.join(": ")) : L.v ? L.v.flatMap(v => v.k === "steps" ? v.x.map(b => b[1]) : v.k === "terms" ? v.x.map(t => t[0]) : v.k === "big" ? [v.big] : [])
     : L.c ? L.c.map(c => c.h) : L.sc ? [L.sc.intro] : L.do ? L.do.x : [];
   return cut(x.map(plain).join("; "), 400);
 }
@@ -31,7 +31,7 @@ function reading() {
   const box = $("rbody").getBoundingClientRect();
   return cut([...$("rbody").querySelectorAll("p,h3,tr")].filter(p => { const r = p.getBoundingClientRect(); return r.height && r.bottom > box.top + 20 && r.top < box.bottom - 80 }).map(p => p.innerText).join("\n"), 900);
 }
-const waiting = P => { const s = P.steps[P.i]; return !P.checked && (s.k === "q" || s.k === "s" || (s.k === "v" && s.v.k === "guess")) };
+const waiting = P => { const s = P.steps[P.i]; if (s.k === "st") return !!P.sq; return !P.checked && (s.k === "q" || s.k === "s" || (s.k === "v" && s.v.k === "guess")) };
 // What Claude is told along with each question. The person only sees their own words.
 function lessonContext(P) {
   const s = P.steps[P.i], L = P.L || {}, about = gist(L);
