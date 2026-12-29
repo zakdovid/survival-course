@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v38"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v39"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -26,6 +26,9 @@ COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.r
     Object.keys(G.rev || {}).filter(k => k.startsWith(c.id + "|")).forEach(k => delete G.rev[k]);
     Object.values(G.ld || {}).flat().forEach(x => { if (x.c === c.id) x.l = "old" }) }
   cs(c.id).rev = c.rev });
+// `pre`: lessons already finished elsewhere (like the AI email lessons), ticked once on first load.
+COURSES.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c.pre.join()) return;
+  c.pre.forEach(id => { if (!st.done.includes(id)) st.done.push(id) }); st.pre = c.pre.join() });
 const course = () => COURSES.find(c => c.id === G.cur);
 
 // ---------- streaks, weeks, levels ----------
@@ -180,7 +183,7 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.classList.toggle("vivid", !!(L.v || L.p)); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { const Q = questionsDue(); if (!Q.length) return;
@@ -198,6 +201,7 @@ function draw() {
     b.innerHTML = `<p class="kick">${lu("hand",16,2.4)} Do it</p>${pics[P.L.t]?`<figure class="pic">${pics[P.L.t]}</figure>`:""}<h2>${P.L.t}</h2><ol class="dosteps">${D.x.map(x => `<li>${x}</li>`).join("")}</ol>${D.safe?`<p class="safe">${lu("triangle-alert",18,2.4)} ${D.safe}</p>`:""}
       <div class="opts"><button class="opt" data-i="0">${lu("check",18,3)} ${D.ok}</button><button class="opt" data-i="1">${lu("rotate-ccw",18,2.6)} Not yet</button></div><div class="extras">${srcBox(P.L)}</div>`;
     nb.textContent = "Log it"; nb.disabled = true; P.sel = null; P.checked = false;
+  } else if (s.k === "r") { b.innerHTML = `<div class="rd">${P.L.rd}</div>`; nb.textContent = "I've finished it";
   } else if (s.k === "v") { drawV(s, b, nb);
   } else if (s.k === "st") { ideaOpen(s, b); return;
   } else if (s.k === "q" && s.q.k === "sort") { sortOpen(s, b, nb);

@@ -1,9 +1,9 @@
-// AI, UI and context layers. Modules follow a reading list of AI resources, reordered by learning research.
+// AI and context layers. Modules follow a reading list of AI resources, reordered by learning research.
 // File format is described in courses/README.md.
 (window.COURSES=window.COURSES||[]).push((()=>{
 const SRC=[["Anthropic: Prompting best practices","https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct"]];
 const U=[
-{t:"How LLMs work",g:"Next-word prediction, tokens, attention, and how models are trained.",L:[]},
+{t:"How a model works",g:"Your email lessons: one resource each, 30 minutes at most.",L:window.AI_EMAIL||[]},
 {t:"Prompting basics",g:"Get better answers from Claude and other AI models.",L:[
  {t:"Brief it like a brilliant new hire",s:SRC,c:[
   {h:"The new-hire test",b:["Anthropic's own guide says to think of the model as a <b>brilliant but new employee</b>: smart, but it knows nothing about your norms, your audience or what you already tried.","A quick check: show your prompt to a colleague with no context. If they'd be confused about what you want, the model will be too."],
@@ -72,5 +72,5 @@ const U=[
 {t:"Multi-agent work",g:"Subagents and running agents in parallel.",L:[]},
 {t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model’s thoughts.",L:[]}
 ];
-return {id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#4a5a8c",modules:U,counts:[5,6,3,5,5,4,4,4,2,4]};
+return {pre:["0-0","0-1","0-2","0-3","0-4","0-5"],id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#4a5a8c",modules:U,counts:[33,6,3,5,5,4,4,4,2,4]};
 })());
