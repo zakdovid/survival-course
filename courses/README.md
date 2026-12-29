@@ -71,6 +71,10 @@ The engine handles two things, so a course file doesn't have to:
 - **Missed questions.** A quiz question missed in a lesson repeats at the end of that lesson, then comes back on Daily the next day, and after 2, 7 and 30 more days. Missing it again starts over. At most 5 a day, oldest first. It is tracked by the question's exact text, so rewording a question drops its review.
 
 
+## Games
+
+A course can have one game that is a page of its own. Put `game:{t:"title",s:"one line about it",u:"folder/"}` in the course file and it shows as a button above the lessons, opening over the app. `prices/` is the Florida home price game: real sales from the state tax roll, with public-domain USGS aerial photos. Add its page to `CORE` in `sw.js`. The photos are cached for good, so give a changed photo a new file name.
+
 ## Ask Claude
 
 The **?** in a lesson (`ask.js`) shows saved answers first. The typed chat box is shown but switched off until a key is added. Live answers use the learner's own Claude API key, pasted into the app and kept in that browser under `learn-claude-key`. This repository and its pages are public, so never put a key in any file here.
