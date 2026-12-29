@@ -177,6 +177,21 @@ main{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 #rbody img{width:100%;height:auto;border-radius:12px;background:#fff}
 .rtab{overflow-x:auto;margin:0 0 14px}.rtab table{min-width:640px;border-collapse:collapse;font-size:15px;line-height:1.4}.rtab caption{text-align:left;font-weight:800;padding:0 0 8px}.rtab th,.rtab td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 #rlink{text-align:center;text-decoration:none}
+/* read lessons (AI email lessons) */
+.rd{font-size:17px;line-height:1.5}
+.rd .kicker{font-size:13px;font-weight:800;color:var(--mute);margin:0 0 4px}
+.rd h2{font-size:26px!important}
+.rd .oneliner{font-size:18px;font-weight:600}
+.rd h3{font-size:19px;margin:22px 0 8px;font-weight:900}
+.rd ol.steps,.rd ul.plain{padding-left:20px;margin:0}
+.rd ol.steps li,.rd ul.plain li{margin:0 0 10px}
+.rd .term{display:block;font-weight:800;background:none;padding:0;border-radius:0}
+.rd .glossary{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.rd .glossary span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:700}
+.rd .source{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.rd .source a{font-weight:800;color:var(--moss);display:block}
+.rd .source .note{font-size:14px;color:var(--mute)}
+.rd a{color:var(--moss)}
 /* lesson */
 #lesson{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
 #lesson.open{display:flex}
@@ -467,6 +482,7 @@ header{transition:background .25s}
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
 <script src="icons.js"></script>
 <script src="body.js"></script>
+<script src="courses/ai-email-lessons.js"></script>
 <script src="courses/ai-prompting.js"></script>
 <script src="courses/ui.js"></script>
 <script src="courses/system-design.js"></script>
