@@ -38,6 +38,10 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
   - `{k:"sort", q, bins:[A,B], o:[[thing, 0|1]], w}`, `{k:"say", q, o:[points to tick]}` (not scored), and multiple choice `{q, o, a, f, w}`.
   - A scored question can come back days later on its own, so write it to make sense without the rest of its page.
 - Gym is split over several files. `gym.js` holds the course, the first module and the first Push lessons. The other lift lessons are in `gym-push`, `gym-pull`, `gym-legs`, `gym-core` and `gym-more.js`, written with the short builders in `gym-kit.js` (`idea`, `b`, `guess`, `rc`, `pt`, `quiz`, `sort`, `say`, `body`, `bars`). They load before `gym.js`. Add new lessons at the end of a module: a lesson's position is what saved progress points to.
+- Photo lesson: `{t, s, safe, ph}`. The learner names the species in a photo. `ph` is four species that really get confused with each other, `{n:name, a:"a name", p:[[iNaturalist photo id, tip, photographer, license], ...]}`, with three or more photos each from different angles.
+  - The file is `photos/<id>.jpg`, 840 by 672, named by id so it doesn't give the answer away. Use only CC0, CC BY or CC BY-SA photos from research-grade observations, and look at each one: the feature in the tip must be visible in it.
+  - The tip says what gives it away, from the lesson's sources. `safe` is a warning shown at the end.
+  - Each species comes up twice per lesson, always with its next photo. A miss comes back on later days, and Daily shows four species a day from finished photo lessons. Keep `t` and `n` as they are once released, since reviews are saved under them.
 - Visual lesson (older style): `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
   - `{k:"steps", tag, x:[[icon, big, line], ...]}`: tap to reveal one beat at a time. Use it to teach and to work an example.
   - `{k:"guess", tag, q, h, o, a, x}`: the learner tries first (`h` is an optional hint), then `x` explains. Not graded.
