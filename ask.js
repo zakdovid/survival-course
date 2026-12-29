@@ -1,6 +1,7 @@
-// "Ask Claude" button in a lesson, an open article or the news feed: a back-and-forth chat on top of it. Claude gets
-// what is open and the current screen with each question. Answers come from the claude.ai page the app runs on (window.claude).
-// Where that isn't available, the chat offers a link that opens Claude with the question filled in. No key is stored here.
+// "Ask Claude" button: a back-and-forth chat on top of a lesson, an open article or the news feed.
+// 1. Saved answers written into the lesson (`ask` on a lesson, `q` on a card): free, work offline.
+// 2. Live answers, only where the page runs on claude.ai (window.claude). Everywhere else there is no paid API and no key:
+//    a link hands the question to the Claude app instead.
 {
 const $ = i => document.getElementById(i);
 const QUICK = ["Explain it simpler", "Give me another example", "Why does this matter?"];
@@ -14,6 +15,8 @@ function gist(L) {
     : L.c ? L.c.map(c => c.h) : L.sc ? [L.sc.intro] : L.do ? L.do.x : [];
   return cut(x.map(plain).join("; "), 400);
 }
+// Questions already answered in the lesson: [question, answer] pairs.
+const saved = L => [...(L.ask || []), ...(L.c || []).flatMap(c => c.q || [])].map(([q, a]) => [plain(q), plain(a)]);
 // The text showing right now. Hidden steps, unflipped cards and closed notes are left out.
 function screen() {
   const b = $("lbody"), more = b.querySelector(".extras");
@@ -37,13 +40,15 @@ function lessonContext(P) {
 // An article that opens on its own site: Claude gets the headline, the link and the short notes kept in feed.js.
 const itemContext = N => [`I'm asking about a news article: "${N.t}" (${N.by}, ${N.d}). ${N.url}`, `Notes on it, not its full text: ${N.about || N.what + " " + N.why}`].join("\n");
 const articleContext = R => [`I'm reading an article: "${plain(R.t)}" ${R.url}`, `Its summary: ${cut(plain(R.x[0][1]), 1800)}`, `On my screen now:\n${reading()}`].join("\n");
+// Free answers for an article, from the notes in feed.js.
+const newsSaved = N => !N ? [] : N.why ? [["What happened?", N.what], ["Why does it matter?", N.why]] : N.about ? [["What does it say?", N.about]] : [];
 let item = null; // article in the feed that the chat was opened for
 // Whatever is on top: an open article, one in the feed, or a lesson. `key` keeps one conversation for each.
 function here() {
   const {P, R} = window.SURV;
-  if (R) return {key: "read|" + R.url, title: "Ask about this article", quick: NEWSQ, context: articleContext(R)};
-  if (item) return {key: "news|" + item.id, title: item.t, quick: NEWSQ, context: itemContext(item)};
-  if (P) return {key: P.c.id + "|" + P.u + "-" + P.l, title: P.L && P.L.t ? "Ask about " + plain(P.L.t) : "Ask Claude", quick: QUICK, context: lessonContext(P)};
+  if (R) return {key: "read|" + R.url, title: "Ask about this article", quick: NEWSQ, saved: newsSaved(window.SURV.FEED.find(x => x.url === R.url)), context: articleContext(R)};
+  if (item) return {key: "news|" + item.id, title: item.t, quick: NEWSQ, saved: newsSaved(item), context: itemContext(item)};
+  if (P) return {key: P.c.id + "|" + P.u + "-" + P.l, title: P.L && P.L.t ? "Ask about " + plain(P.L.t) : "Ask Claude", quick: QUICK, saved: P.L ? saved(P.L) : [], context: lessonContext(P)};
   return null;
 }
 const STYLE = "Keep it short and in plain words, and use the example on the screen where you can.";
@@ -58,11 +63,23 @@ ready.then(s => sampler = s);
 const link = (q, about) => "https://claude.ai/new?q=" + encodeURIComponent([q, "", about, "", STYLE].join("\n"));
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e };
 const end = () => { $("askm").scrollTop = $("askm").scrollHeight };
+function bubble(m) { const e = el("div", "msg " + m.role, m.show); if (m.saved) e.append(el("span", "tag", "Saved answer")); return e }
+let live = false; // whether a live answer is possible: only on claude.ai
 function drawChat() {
-  $("askm").replaceChildren(...chat.map(m => el("div", "msg " + m.role, m.show)));
-  $("askq").hidden = chat.length > 0; end();
+  const at = here(); if (!at) return;
+  $("askm").replaceChildren(...chat.map(bubble));
+  const left = (at.saved || []).filter(([q]) => !chat.some(m => m.show === q)), quick = live && !chat.length ? at.quick : [];
+  $("askq").replaceChildren(...left.map(([q, a]) => { const b = el("button", "saved", q); b.onclick = () => tell(q, a); return b }), ...quick.map(q => { const b = el("button", "", q); b.onclick = () => send(q); return b }));
+  $("askq").classList.toggle("row", chat.length > 0); $("askq").hidden = !$("askq").children.length;
+  $("askf").hidden = !live; $("askgo").hidden = live;
+  if (!live) { $("askgo").href = link("I have a question about this:", at.context); if (!chat.length && !left.length) $("askm").append(el("div", "msg note", "No saved answers here yet.")) }
+  end();
 }
+// A saved question: the answer is already here. It stays in the chat, so a live follow-up can build on it.
+function tell(q, a) { if (busy) return; const at = here(); if (!at) return;
+  chat.push({role: "user", show: q, content: at.context + "\n\nMy question: " + q}, {role: "assistant", show: a, content: a, saved: 1}); drawChat() }
 function setBusy(b) { busy = b; $("asksend").innerHTML = b ? '<i class="stop"></i>' : lu("arrow-up", 24, 2.6); $("asksend").setAttribute("aria-label", b ? "Stop" : "Send") }
+const SAY = {rate_limited: "Too many questions for now. Try again later.", not_granted: "Claude wasn't allowed to answer here."};
 async function send(q) {
   q = q.trim(); const at = here(); if (!q || busy || !at) return;
   const mine = chat, turn = {role: "user", show: q, content: at.context + "\n\nMy question: " + q}, url = link(q, at.context);
@@ -74,18 +91,18 @@ async function send(q) {
   try {
     const s = sampler || await ready;
     if (stop.signal.aborted) return fail("Stopped.");
-    if (!s) return fail("Chat isn't available here.", true);
-    const msgs = mine.map((m, i) => ({role: m.role, content: i ? m.content : RULES + "\n\n" + m.content}));
-    const r = await s(msgs, {signal: stop.signal, cache: false, onText: ({text}) => { out.classList.remove("wait"); out.textContent = text; end() }});
+    if (!s) return fail("Live answers aren't available here.", true);
+    const opts = {signal: stop.signal, cache: false, onText: ({text}) => { out.classList.remove("wait"); out.textContent = text; end() }};
+    const msgs = mine.map(m => ({role: m.role, content: m.content}));
+    msgs[0] = {role: "user", content: RULES + "\n\n" + msgs[0].content};
+    const r = await s(msgs, opts);
     const text = r.text.replace(/\*\*/g, "").trim();
     out.className = "msg assistant"; out.textContent = text; mine.push({role: "assistant", show: text, content: text});
   } catch (e) {
     const part = e && e.text;
     if (stop.signal.aborted && part) { out.className = "msg assistant"; out.textContent = part; mine.push({role: "assistant", show: part, content: part}) }
     else if (stop.signal.aborted) fail("Stopped.");
-    else if (e && e.code === "not_granted") fail("Claude wasn't allowed to answer here.", true);
-    else if (e && e.code === "rate_limited") fail("You've hit your Claude limit for now. Try again later.");
-    else fail("That didn't go through. Try again.", true);
+    else { const c = e && e.code; fail(SAY[c] || "That didn't go through. Try again.", true) }
   } finally { setBusy(null); end() }
 }
 
@@ -95,15 +112,15 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-ask]
 function openChat() {
   const at = here(); if (!at) return;
   if (busy) busy.abort();
-  $("askt").textContent = at.title; $("askq").innerHTML = at.quick.map(q => `<button>${q}</button>`).join("");
+  $("askt").textContent = at.title;
   chat = chats[at.key] = chats[at.key] || []; $("askd").showModal(); drawChat();
 }
-$("askq").addEventListener("click", e => { const b = e.target.closest("button"); if (b) send(b.textContent) });
 $("askf").addEventListener("submit", e => { e.preventDefault(); busy ? busy.abort() : send($("asktxt").value) });
 $("asktxt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send($("asktxt").value) } });
 $("askx").addEventListener("click", () => $("askd").close());
 $("askd").addEventListener("close", () => { item = null; if (busy) busy.abort() });
 $("askd").addEventListener("click", e => { if (e.target === $("askd")) $("askd").close() });
+ready.then(() => { live = !!sampler; if ($("askd").open) drawChat() });
 // Escape closes only this sheet; app.js would close the whole lesson.
 $("askd").addEventListener("keydown", e => { if (e.key === "Escape") e.stopPropagation() });
 // Keep the sheet above the phone's keyboard.

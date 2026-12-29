@@ -26,6 +26,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - Quiz `Q`: multiple choice `{q, o, a, w}`, true/false (two options), or order `{k:"order", q, o, w}` with `o` in the right order.
 - Scenario: `{t, s, sc:{start, intro, N}}`. Each node is `{x, c:[{t, to, ok, w}]}` or `{x, end:1}`. `ok` is 1 good, 0 okay, -1 bad.
 - Do it (a real-life task): `{t, s, do:{x:[steps], ok:"pass label", safe:"safety note", once:1}}`. Passing brings it back after 2, 7 and 30 days; "Not yet" brings it back in 2. `once:1` is for one-off tasks that shouldn't repeat. End each module with one.
+- `ask` (optional, any lesson): `[["Likely question?","Short answer."], ...]`. The **?** button shows these as saved answers, along with each card's `q` pairs. They are free and work offline. Aim for three, using the lesson's own example.
 - `open:1` on a lesson unlocks it right away.
 - Visual lesson: `{t, s, v, Q}`. Shown in the course color, one idea per screen. Screen kinds in `v`:
   - `{k:"steps", tag, x:[[icon, big, line], ...]}`: tap to reveal one beat at a time. Use it to teach and to work an example.
@@ -51,6 +52,15 @@ Quizzes follow one rule:
 - **Application** gets several iterations in different scenarios (a house, then a stock, then a business), not one example. Each application question should need a small calculation or a judgment, not a remembered phrase.
 - Quiz only what the lesson taught.
 
+The engine handles two things, so a course file doesn't have to:
+
+- **Order.** Options are shuffled every time they're shown, so write the right answer anywhere. True/false keeps its order, and "Same", "Both", "Neither" and the like stay last. Don't write "the first one" or "option B" in a question or explanation.
+- **Missed questions.** A quiz question missed in a lesson repeats at the end of that lesson, then comes back on Daily the next day, and after 2, 7 and 30 more days. Missing it again starts over. At most 5 a day, oldest first. It is tracked by the question's exact text, so rewording a question drops its review.
+
+
+## Ask Claude
+
+The **?** in a lesson (`ask.js`) shows saved answers, plus a link that opens Claude with the lesson filled in. Live answers appear only where the page runs on claude.ai. There is no API key, and none may go in this public repository.
 
 ## News
 
@@ -73,9 +83,11 @@ One article is one object:
 - `img` (optional): the link to the article's own share picture (`og:image`). Link to it; don't copy the file here. Without one, or if it can't load, the row is text only.
 - `day` (Tech only): the day it was picked for, which is the heading it sits under.
 - `what` and `why` (Tech only): what happened and why it matters, two to four plain sentences each, explaining any term. They sit behind a "Why it matters" tap under the headline. Say who measured it and what is still unproven.
-- `about` (not needed when `what` and `why` are there): two to four sentences of facts from the article and how solid they are. Never shown in the feed; only the chat button uses it.
+- `about` (not needed when `what` and `why` are there): two to four sentences of facts from the article and how solid they are. Shown as a saved answer in the chat, so write it to be read.
 - `full` (optional): the name of a file in `articles/` with the whole text, which then opens in the app. **Only when the license allows copying, such as CC BY.** Credit the authors, the license and any changes.
+
+News is checked once a day. When stories are added, run `./bump.sh` too, so apps already open pick them up. Tech keeps the last 14 days; AI and Gym keep articles until something newer replaces them or they pass 120 days.
 
 ## Progress
 
-Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal), and finished lessons and videos per course.
+Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal), finished lessons and videos per course, and missed questions waiting for review (`qr`).
