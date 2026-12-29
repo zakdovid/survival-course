@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v34"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v35"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -143,13 +143,13 @@ function renderHome() {
 function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
-  const inC = tabNow === "path" || tabNow === "vids";
-  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
+  const inC = ["path","vids","cnews"].includes(tabNow);
+  const PAGE = {daily:["Daily lessons","calendar-check"], home:["Courses","layout-grid"], news:["News","newspaper"], fb:["Feedback","message-circle"], set:["Settings","settings"], streak:["Streak","flame"], xpv:["Level","zap"]}[tabNow];
   const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.6)}</button>` : "";
   $("title").innerHTML = back + (inC ? `<i class="ci sm" style="background:#ffffff26">${cicon(c)}</i>${esc(c.title)}` : PAGE ? `<i class="ci sm" style="background:#ffffff26">${lu(PAGE[1],18,2)}</i>${PAGE[0]}` : "");
   document.title = inC ? c.title : "Learn";
-  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP();
-  const inCourse = tabNow === "path" || tabNow === "vids";
+  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP(); renderNews();
+  const inCourse = ["path","vids","cnews"].includes(tabNow);
   document.querySelector("header").style.background = inCourse ? c.color : "";
   document.querySelector('meta[name="theme-color"]').content = inCourse ? c.color : "#1f3d2b";
   const n = st.done.length, T = total(c), next = nextLesson(c);
@@ -309,23 +309,72 @@ $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if
 $("home").addEventListener("click", e => {
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
+// ---------- news feed (articles in feed.js) ----------
+// Subjects with news: every course, plus Tech, which has no course.
+const subj = id => id === "tech" ? "Tech" : (c => c && short(c))(COURSES.find(c => c.id === id));
+const FEED = (window.FEED || []).filter(s => subj(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+const seen = id => !!(G.news && G.news[id]);
+let newsC = "";
+const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
+// One article: the publisher's own headline, name, date and picture. Tapping it opens the article.
+function frow(s, i) {
+  const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)}</span><b class="ft">${esc(s.t)}</b>`;
+  return `<article class="fi ${i === 0 && s.img ? "lead" : ""} ${seen(s.id) ? "seen" : ""}" data-s="${s.id}">
+    ${s.full ? `<button class="fa" data-read="${s.full}">${inner}</button>` : `<a class="fa" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`}
+    ${s.why ? `<details class="fw"><summary>Why it matters</summary><p>${esc(s.what)}</p><p>${esc(s.why)}</p></details>` : ""}
+    <div class="fm"><span>${s.when || fdate(s.d)} · ${esc(subj(s.c))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
+const feedList = list => `<div class="feed">${list.map(frow).join("")}</div>`;
+// Tech is a daily pair, grouped by the day it was picked for.
+const newsDays = list => [...new Set(list.map(s => s.day))].sort().reverse().map(d => `<h2 class="fday">${new Date(d+"T12:00").toLocaleDateString("en-US", {weekday:"long", month:"short", day:"numeric"})}</h2>${feedList(list.filter(s => s.day === d))}`).join("");
+function renderNews() {
+  const mine = FEED.filter(s => s.c === G.cur), cats = [...COURSES.map(c => c.id), "tech"].filter(id => FEED.some(s => s.c === id)), shown = FEED.filter(s => !newsC || s.c === newsC);
+  $("s-cnews").hidden = !mine.length; $("cdot").hidden = mine.every(s => seen(s.id)); $("cnews").innerHTML = feedList(mine);
+  $("ndot").hidden = FEED.every(s => seen(s.id));
+  $("news").innerHTML = `<div class="fchips">${[["","All"], ...cats.map(id => [id, subj(id)])].map(([id,t]) => `<button data-nc="${id}" aria-pressed="${newsC===id}">${esc(t)}</button>`).join("")}</div>${newsC === "tech" ? newsDays(shown) : feedList(shown)}`;
+}
+let R = null, want = ""; // article open in the reader, and the one being loaded
+window.ART = window.ART || {};
+function openReader(id) {
+  want = id;
+  if (!ART[id]) { const j = document.createElement("script"); j.src = `articles/${id}.js`; j.onload = () => { if (want === id && ART[id]) openReader(id) };
+    j.onerror = () => { j.remove(); const s = FEED.find(x => x.full === id); if (s) window.open(s.url, "_blank", "noopener") }; document.head.append(j); return }
+  R = ART[id];
+  $("rbody").innerHTML = `<h2>${R.t}</h2><p class="rby">${R.by}<br>${R.note}</p>${R.x.map(([h,b,o]) => `<details ${o?"open":""}><summary>${h}</summary>${b}</details>`).join("")}`;
+  $("rlink").href = R.url; $("reader").classList.add("open"); $("rbody").scrollTop = 0; readBar(); $("rbody").focus({preventScroll:true});
+}
+const readBar = () => { const b = $("rbody"), h = b.scrollHeight - b.clientHeight; $("rbar").style.width = (h > 0 ? Math.min(100, b.scrollTop / h * 100) : 0) + "%" };
+function closeReader() { $("reader").classList.remove("open"); R = null; want = ""; const b = document.querySelector("section:not([hidden]) [data-read]"); if (b) b.focus({preventScroll:true}) }
+$("rbody").addEventListener("scroll", readBar, {passive:true});
+$("rclose").addEventListener("click", closeReader);
+for (const v of ["news","cnews"]) {
+  $(v).addEventListener("click", e => {
+    const n = e.target.closest("[data-nc]"); if (n) { newsC = n.dataset.nc; renderNews(); return }
+    const a = e.target.closest(".fa"); if (!a) return;
+    const row = a.closest("[data-s]"); G.news = G.news || {}; G.news[row.dataset.s] = 1; save(); row.classList.add("seen");
+    $("ndot").hidden = FEED.every(s => seen(s.id)); $("cdot").hidden = FEED.every(s => s.c !== G.cur || seen(s.id));
+    if (a.dataset.read) openReader(a.dataset.read) });
+  // A picture that can't load is taken out, so the row reads as plain text.
+  $(v).addEventListener("error", e => { if (e.target.tagName === "IMG") { e.target.closest(".fi").classList.remove("lead"); e.target.remove() } }, true);
+}
+
 // ---------- tabs ----------
 let tabNow = "daily";
-const tab = w => { tabNow = w; const inC = w === "path" || w === "vids";
-  for (const k of ["daily","home","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
-  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids");
+const tab = w => { tabNow = w; const inC = ["path","vids","cnews"].includes(w);
+  for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
+  for (const k of ["daily","home","news","cnews","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  $("chead").hidden = !inC; $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0) };
-for (const k of ["daily","home","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
+for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
+$("s-cnews").addEventListener("click", () => tab("cnews"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
 $("b-streak").addEventListener("click", () => { selDay = today(); sheet("streak") });
 $("streakv").addEventListener("click", e => { const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; renderStreak() } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(tabNow === "path" || tabNow === "vids" ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   const n = e.target.closest("[data-cn]"); if (n) { const k = {...cad(n.dataset.cn)}; k.n = Math.min(10, Math.max(1, k.n + +n.dataset.dn)); if (k.per === "off") k.per = "day"; G.cad[n.dataset.cn] = k; save(); render(); return }
@@ -352,18 +401,18 @@ $("fbclear").addEventListener("click", () => { G.fb = pending(); save(); drawFb(
 $("lfb").addEventListener("click", () => { $("lfbbox").hidden = !$("lfbbox").hidden; if (!$("lfbbox").hidden) $("lfbtxt").focus() });
 $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value, P.c.title+", module "+(P.u+1)+": "+P.L.t)) { $("lfbtxt").value = ""; $("lfbbox").hidden = true; $("lfb").setAttribute("aria-label","Note saved. Leave another") } });
 
-window.SURV = {open:(u,l) => open(u,l), get P() { return P }, get G() { return G }, tab};
-document.addEventListener("keydown", e => { if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
+window.SURV = {open:(u,l) => open(u,l), get P() { return P }, FEED, get R() { return R }, get G() { return G }, tab};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && R) { closeReader(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
 drawFb(); tab("daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P) { reloaded = true; location.reload() } });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadSW && !reloaded && !P && !R && !document.querySelector("dialog[open]")) { reloaded = true; location.reload() } });
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
     // iPhone keeps the app open in the background, so check for a new version each time it comes back.
     const check = async () => { reg.update().catch(() => {});
       try { const r = await fetch("version.json", {cache: "no-store"}); const v = (await r.json()).v;
-        const busy = P || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
+        const busy = P || R || document.querySelector("dialog[open]") || [...document.querySelectorAll("textarea")].some(t => t.value.trim());
         const n = +(sessionStorage.getItem("reloads") || 0), last = +(sessionStorage.getItem("reloadAt") || 0), recent = Date.now() - last < 60000;
         if (v && v !== APP_V && !busy && !reloaded && !(recent && n >= 2)) { reloaded = true; sessionStorage.setItem("reloads", recent ? n + 1 : 1); sessionStorage.setItem("reloadAt", Date.now()); location.reload() } } catch(e) {} };
     check();
