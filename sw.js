@@ -1,6 +1,6 @@
 // Offline support. The app's own files are fetched fresh whenever the phone is online
 // (so new courses and fixes show up on the next open) and served from the saved copy when offline.
-const CACHE = "learn-v37";
+const CACHE = "learn-v38";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app.js", "./ask.js", "./icons.js", "./body.js", "./feed.js", "./version.json",
   "./courses/ai-prompting.js", "./courses/ui.js", "./courses/system-design.js", "./courses/dev-tools.js", "./courses/finance.js", "./courses/real-estate.js", "./courses/physics.js", "./courses/handyman.js", "./courses/survival.js", "./courses/plants.js", "./courses/animals.js",
   "./courses/builds.js", "./courses/medical.js", "./courses/gym.js", "./courses/nutrition.js"];
