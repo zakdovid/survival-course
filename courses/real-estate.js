@@ -192,5 +192,5 @@ const U=[
    {q:"What part of a rental can't be depreciated?",o:["The roof", "The walls", "The land", "The plumbing"],a:2,w:"Land doesn't wear out."},
    {q:"In a 1031 exchange you swap one investment property for another. You must name the new one within…",o:["45 days", "10 days", "180 days", "1 year"],a:0,w:"Name it in 45 days, and close within 180 or by your tax return's due date if that's sooner."}]}]}
 ];
-return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Study for the New York salesperson exam.",color:"#8a5a44",modules:U};
+return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Study for the New York salesperson exam.",color:"#8a5a44",game:{t:"Guess the home price",s:"Real Florida homes and what they sold for",u:"prices/"},modules:U};
 })());

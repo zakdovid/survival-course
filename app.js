@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v41"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v42"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -181,6 +181,7 @@ function render() {
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").innerHTML = (c.hero || DEFAULT_HERO(c)) + `<p id="sum">${n}/${T}</p>`;
   $("pbar").style.width = (T?n/T*100:0)+"%";
+  $("gamego").hidden = !c.game; if (c.game) $("gamego").innerHTML = `<i class="ci sm" style="background:${c.color}">${cicon(c)}</i><span><b>${esc(c.game.t)}</b><small>${esc(c.game.s)}</small></span>`;
   const off = [60,-60,0];
   $("units").innerHTML = c.modules.map((u,ui) => {
     const ready = u.L.length > 0, more = (c.counts ? c.counts[ui] : u.L.length) - u.L.length;
@@ -443,6 +444,10 @@ for (const v of ["news","cnews"]) {
   // A picture that can't load is taken out, so the row reads as plain text.
   $(v).addEventListener("error", e => { if (e.target.tagName === "IMG") { e.target.closest(".fi").classList.remove("lead"); e.target.remove() } }, true);
 }
+
+// ---------- course game (its own page, listed as game in the course file) ----------
+$("gamego").addEventListener("click", () => { const g = course().game, f = document.createElement("iframe"); f.src = g.u; f.title = g.t; $("gname").textContent = g.t; $("gamev").append(f); $("gamev").classList.add("open"); document.body.style.overflow = "hidden"; $("gclose").focus({preventScroll:true}) });
+$("gclose").addEventListener("click", () => { $("gamev").classList.remove("open"); $("gamev").querySelector("iframe").remove(); document.body.style.overflow = ""; $("gamego").focus({preventScroll:true}) });
 
 // ---------- tabs ----------
 let tabNow = "daily";
