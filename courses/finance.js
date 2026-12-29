@@ -22,7 +22,9 @@ const L4=(t,s,def,ex,sides,real,Q,q)=>({t,s,c:[
  {h:"Definition",b:def,q:q||[]},{h:"Example",b:ex,q:[]},{h:"Why each side wants it",b:sides,q:[]},{h:"Real world",b:real,q:[]}],Q});
 const U=[
  {t:"The basics",g:"Interest, ownership vs debt, leverage, risk and liquidity.",L:[
-  {t:"Interest and compounding",s:[FED],v:[
+  {t:"Interest and compounding",s:[FED],
+   ask:[["Why would anyone pay interest?", "Because they get the money now. A friend who borrows $1,000 can use it today, and the $100 is the price of not having to save up first."], ["What if it didn't compound?", "You'd earn 10% of the first $1,000 every year: $100, $100, $100. After 3 years that's $1,300, not $1,331. The gap looks small at first and gets huge over decades."], ["Why 72?", "It's a number that makes the math land close for everyday rates and divides easily. The exact answer uses logarithms. It's a good estimate around 5% to 12% and drifts at very high rates."]],
+   v:[
    {k:"steps",tag:"The problem",x:[["user","A friend needs $1,000","They’ll pay you back in a year."],["wallet","You can’t use it meanwhile","And they might not pay you back."],["banknote","So you charge 10%: $100","That’s interest: the price of borrowing money."]]},
    {k:"steps",tag:"Watch: leave it in for 3 years",x:[["trending-up","Year 1: $1,000 → $1,100","10% of $1,000 = $100."],["trending-up","Year 2: $1,100 → $1,210","10% of $1,100 = $110. The extra $10 is interest on last year’s interest."],["sparkles","That’s compounding","Interest earns interest, so growth speeds up."]]},
    {k:"guess",tag:"Your turn",q:"Year 3: 10% of $1,210. What do you have?",h:"$1,210 + 10% of $1,210",o:["$1,310","$1,331","$1,300"],a:1,x:"$1,210 + $121 = $1,331. Each year’s gain is bigger than the last."},
@@ -34,7 +36,9 @@ const U=[
     {q:"The rule of 72: years to double =",o:["72 ÷ rate","72 × rate","Rate ÷ 72"],a:0,w:"72 ÷ 8% = 9 years."},
     {q:"$2,000 at 6% for 24 years. About how much?",o:["$8,000","$4,000","$2,880"],a:0,w:"72 ÷ 6 = 12 years per doubling. 24 years = 2 doublings: $4k, then $8k."},
     {q:"A $3,000 loan at 12% that you never pay down. Roughly when is it $6,000?",o:["6 years","12 years","3 years"],a:0,w:"72 ÷ 12 = 6."}]},
-  {t:"Assets, debt and equity",s:[BND,STK],v:[
+  {t:"Assets, debt and equity",s:[BND,STK],
+   ask:[["Is my home an asset if I have a mortgage?", "Yes. The whole $100k place is your asset and the $80k mortgage is your debt. Only the $20k difference is your equity."], ["Why do lenders get paid first?", "That's the deal they made. They gave up any extra profit in return for fixed interest and first claim on whatever is left if things go wrong."], ["Can equity change if I do nothing?", "Yes. If the place rises to $110k and you still owe $80k, your equity goes from $20k to $30k. It works the same way in reverse."]],
+   v:[
    {k:"steps",tag:"Start with you",x:[["landmark","Asset: $100k","Something you own that’s worth money. Your place."],["banknote","Debt: $80k","What you owe. The mortgage."],["wallet","Equity: $20k","What’s really yours: asset − debt."]]},
    {k:"steps",tag:"A company works the same way",x:[["landmark","A pizza shop owns $500k","Building, ovens, cash."],["banknote","It owes the bank $300k","That’s its debt."],["wallet","Equity: $200k","That belongs to the owners."]]},
    {k:"steps",tag:"Two ways to raise money",x:[["banknote","Borrow it: debt","Sell a bond, an IOU. Pay interest, repay at the end. The owners keep the whole shop."],["user","Sell a slice: equity","Sell shares. Nothing to repay, but the new owners share the profits."]]},
@@ -46,7 +50,9 @@ const U=[
     {q:"A company owns $2B and owes $1.5B. Its equity?",o:["$0.5B","$3.5B","$1.5B"],a:0,w:"$2B − $1.5B."},
     {q:"It goes bust and sells for $1.2B. Who takes a loss?",o:["Lenders and owners","Owners only","Nobody"],a:0,w:"Owners get $0. Lenders get $1.2B of the $1.5B owed."},
     {q:"Recall: compounding is…",o:["Interest on interest","A one-off fee","Paying debt early"],a:0,w:"From 1.1."}]},
-  {t:"Leverage",s:[LTV,MRG],v:[
+  {t:"Leverage",s:[LTV,MRG],
+   ask:[["Is leverage good or bad?", "Neither. It multiplies whatever happens. At 5×, a 10% rise makes you 50% and a 10% fall costs you 50%. The interest is owed either way."], ["Where does the 5× come from?", "It's what you control divided by what you put in: $100k ÷ $20k = 5. Put in $50k instead and it's 2×."], ["What does LTV tell the bank?", "How much of the price is its money. At 80%, the price can fall 20% before the place is worth less than the loan. A lower LTV gives the bank more cushion."]],
+   v:[
    {k:"steps",tag:"The problem",x:[["landmark","$100k","You want a place that costs $100k."],["wallet","$20k","You only have $20k."],["hand-coins","Borrow $80k","The bank lends the rest. Now $20k of yours controls a $100k place. That’s leverage."]]},
    {k:"steps",tag:"Three numbers people quote",x:[["wallet","Equity: $20k","Your share: what it’s worth minus what you owe."],["banknote","LTV: 80%","Loan-to-value: the $80k loan ÷ the $100k price. The bank’s share."],["scale","Leverage: 5×","$100k you control ÷ $20k of yours."]]},
    {k:"steps",tag:"Watch: prices rise 10%",x:[["trending-up","$100k → $110k","The place gains $10k."],["banknote","Still owe $80k","The loan doesn’t grow when the price does."],["wallet","$20k → $30k","The whole $10k is yours: +50% on your money."],["scale","10% × 5 = 50%","That’s why it’s called 5× leverage. It multiplies the move."]]},
@@ -60,7 +66,9 @@ const U=[
     {q:"A $200k place with $40k down. What’s the LTV?",o:["80%","20%","40%"],a:0,w:"$160k loan ÷ $200k = 80%."},
     {q:"That place rises 5%. What do you make on your $40k?",o:["+25%","+5%","+10%"],a:0,w:"+$10k on $40k = +25%. 5% × 5."},
     {q:"A $1M building, $250k down, falls 10%. Your equity?",o:["−40%","−10%","−25%"],a:0,w:"$100k loss on $250k. 4× leverage × 10%."}]},
-  {t:"Risk and return",s:[RSK],v:[
+  {t:"Risk and return",s:[RSK],
+   ask:[["Does more risk always pay more?", "No. It means people expect more before they'll take it. A risky investment can still lose, which is exactly why it has to offer more."], ["Why 11% and not 10%?", "One borrower in 10 doesn't pay, so only 9 are left to cover the lost $1,000. $1,000 ÷ 9 is about $111 each, or about 11%."], ["Why would a lender say no?", "Past some point, a rate high enough to cover the risk is one the borrower can't keep up with. Saying no is safer than charging it."]],
+   v:[
    {k:"steps",tag:"The problem",x:[["user","Two friends each want $1,000","For a year."],["check","One always pays back",""],["triangle-alert","One sometimes doesn’t","Would you charge them the same?"]]},
    {k:"steps",tag:"Why risk costs more",x:[["triangle-alert","Risk","Uncertainty, and the chance of losing money."],["user","Lend $1,000 to 10 shaky people","1 won’t pay. You lose $1,000."],["banknote","The other 9 must cover it","$1,000 ÷ 9 ≈ $111 each: about 11% just to break even."],["scale","Risk-return tradeoff","More risk → lenders and investors demand more return."]]},
    {k:"guess",tag:"Your turn",q:"20 borrowers, $1,000 each. 1 won’t pay. What rate just breaks even?",h:"$1,000 ÷ the 19 who pay",o:["About 5%","About 10%","About 20%"],a:0,x:"$1,000 ÷ 19 ≈ $53 each = about 5%. Fewer losses, lower rate."},
@@ -70,7 +78,9 @@ const U=[
     {q:"Riskier borrower, same loan. The rate?",o:["Higher","Lower","Same"],a:0,w:"Lenders want paying for the extra risk."},
     {q:"Lend to 50 people, $1,000 each. 5 default. Break-even rate?",o:["About 11%","About 5%","About 50%"],a:0,w:"$5,000 lost ÷ 45 payers ≈ $111 each."},
     {q:"Recall: LTV =",o:["Loan ÷ value","Value ÷ loan","Equity ÷ loan"],a:0,w:"From 1.3."}]},
-  {t:"Liquidity",s:[RSK],v:[
+  {t:"Liquidity",s:[RSK],
+   ask:[["Is a house a bad thing to own, then?", "Not at all. It's just slow to turn into cash. The trouble starts when most of your money is in it and you need $10k by next week."], ["Why does illiquid pay more?", "You're giving something up: the option to get out quickly. A CD pays you extra for locking money up, the same way."], ["How does leverage make it worse?", "A rushed sale at 10% less takes $10k off a $100k place. You still owe $80k, so your $20k drops to $10k. A small discount became half your money."]],
+   v:[
    {k:"steps",tag:"The problem",x:[["siren","You need $10k by next week","Your car died."],["wallet","$10k in savings","Cash today."],["trending-up","$10k in fund shares","Sell today, cash in a day or two."],["landmark","$10k in a CD","Locked up. Pull it early and pay a penalty."],["landmark","$20k equity in your place","Selling takes months."]]},
    {k:"steps",tag:"That’s liquidity",x:[["banknote","Liquidity","How fast you can turn something into cash without losing much."],["triangle-alert","Liquidity risk","Not finding a buyer when you need one."],["scale","Selling fast costs","Rush a house sale and you may take less."]]},
    {k:"guess",tag:"Your turn",q:"You must sell your $100k place this week, so you take 10% less. Your $20k equity becomes…",h:"$90k − the $80k you owe",o:["$10k","$18k","$20k"],a:0,x:"A forced sale cut your equity in half. Low liquidity plus leverage hurts twice."},
