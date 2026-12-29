@@ -60,7 +60,7 @@ The engine handles two things, so a course file doesn't have to:
 
 ## Ask Claude
 
-The **?** in a lesson (`ask.js`) shows saved answers, plus a link that opens Claude with the lesson filled in. Live answers appear only where the page runs on claude.ai. There is no API key, and none may go in this public repository.
+The **?** in a lesson (`ask.js`) shows saved answers first. The typed chat box is shown but switched off until a key is added. Live answers use the learner's own Claude API key, pasted into the app and kept in that browser under `learn-claude-key`. This repository and its pages are public, so never put a key in any file here.
 
 ## News
 

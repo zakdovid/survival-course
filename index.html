@@ -334,8 +334,14 @@ header{transition:background .25s}
 .askq{display:flex;flex-wrap:wrap;gap:8px;max-height:46%;overflow-y:auto;flex:none}
 .askq.row{flex-wrap:nowrap;overflow:auto hidden}.askq.row button{flex:none}
 .askq .saved{border-color:var(--moss)}
-#askf[hidden],#askgo[hidden]{display:none}
-#askgo{text-align:center;text-decoration:none;flex:none}
+#askk{overflow-y:auto;flex:1}#askdel[hidden],#askk[hidden],#askf[hidden],#askoff[hidden],#askm[hidden]{display:none}
+#askk p,#askk ol{margin:0 0 12px}#askk ol{padding-left:1.3em;display:grid;gap:8px}
+#asknote:not(:empty){font-weight:800;margin-top:10px}
+#asktxt:disabled,#asksend:disabled{opacity:.55}#asksend:disabled{background:var(--mute)}
+#askoff{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14px;color:var(--mute)}
+#askoff a,#askoff button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:800;color:var(--moss);text-decoration:underline}
+.askset{display:flex;width:100%;align-items:center;gap:10px;margin-top:18px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;font-weight:800;min-height:56px}
+.askset span{margin-left:auto;color:var(--mute);font-size:14px}
 .askq[hidden]{display:none}
 .askq button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;font-size:15px}
 #askf{display:flex;gap:8px;align-items:flex-end}
@@ -357,7 +363,7 @@ header{transition:background .25s}
   <section id="v-daily"><div id="daily"></div></section>
   <section id="v-streak" hidden><div id="streakv"></div></section>
   <section id="v-xpv" hidden><div id="xpv"></div></section>
-  <section id="v-set" hidden><div id="set"></div></section>
+  <section id="v-set" hidden><button class="askset" id="askset"></button><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
   <div id="chead" hidden><div class="seg seg2" role="tablist"><button id="s-path" aria-pressed="true" aria-label="Lessons"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></button><button id="s-vids" aria-pressed="false" aria-label="Videos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /></svg></button><button id="s-cnews" aria-pressed="false" aria-label="News for this course" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /> <path d="M18 14h-8" /> <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /> <rect width="8" height="4" x="10" y="6" rx="1" /></svg><i class="cdot" id="cdot" hidden></i></button></div></div>
   <section id="v-cnews" hidden><div id="cnews"></div></section>
@@ -407,8 +413,20 @@ header{transition:background .25s}
   <div class="askh"><h2 id="askt"></h2><button class="x" id="askx" aria-label="Close">×</button></div>
   <div id="askm" aria-live="polite"></div>
   <div class="askq" id="askq"></div>
-  <a class="btn" id="askgo" target="_blank" rel="noopener" hidden>Ask something else in Claude</a>
+  <div id="askk" hidden>
+    <p>Typed chat is off until you add your own Claude key with paid credit. It costs around 1 to 3 cents a question. Saved answers are always free.</p>
+    <ol>
+      <li>Open <a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener">Billing</a>, sign in, and add a little credit. Keep auto-reload off.</li>
+      <li>Open <a href="https://platform.claude.com/spending/spend-limits" target="_blank" rel="noopener">Spend limits</a> and set a low monthly limit.</li>
+      <li>Open <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">API keys</a> and create a key for one workspace. Copy it.</li>
+    </ol>
+    <form id="askkf"><label class="fbl" for="askkey">Paste the key</label><input id="askkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"><button class="btn" style="margin-top:10px">Save on this phone</button></form>
+    <p id="asknote" role="status"></p>
+    <button class="lnk" id="askdel">Remove key from this phone</button>
+    <p class="note">The key stays in this browser and is sent only to Claude. If you lose the phone, delete the key on the API keys page.</p>
+  </div>
   <form id="askf"><textarea id="asktxt" rows="1" aria-label="Your question" placeholder="Ask anything"></textarea><button id="asksend" aria-label="Send"></button></form>
+  <p id="askoff">It needs paid credit. <a id="askgo" target="_blank" rel="noopener">Ask in Claude free</a><button id="askon">Turn on</button></p>
 </dialog>
 
 <!-- Courses: one file each. To add a course, copy courses/_template.js and add a line here. -->
