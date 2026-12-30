@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v63"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v65"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -243,7 +243,7 @@ document.addEventListener("click", e => { const t = e.target.closest("[data-real
 function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
-  const inC = ["path","vids","cnews","real"].includes(tabNow);
+  const inC = ["path","vids","cnews","real","words"].includes(tabNow);
   const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", streak:"Streak", xpv:"Level"}[tabNow];
   const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
   $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>`;
@@ -268,8 +268,9 @@ function render() {
   const T1 = c.real || [], left = realLeft(c).length;
   $("s-real").hidden = !T1.length; $("s-real").innerHTML = `Real life${left ? `<em>${left}</em>` : ""}`;
   $("real").innerHTML = T1.length ? `<p class="note">Optional. Try these whenever you like.</p>${T1.map(t => realRow(c, t)).join("")}` : "";
+  $("s-words").hidden = !WORDS.all(c).length; WORDS.page($("words"), c, (u,l) => num(c,u,l));
   const V = c.videos || [];
-  $("s-vids").hidden = !V.length; $("chead").hidden = !inC || ["s-vids","s-cnews","s-real"].every(k => $(k).hidden);
+  $("s-vids").hidden = !V.length; $("chead").hidden = !inC || ["s-vids","s-cnews","s-real","s-words"].every(k => $(k).hidden);
   $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
     : '';
 }
@@ -286,8 +287,8 @@ function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) ret
 function openPhotos() { hideUndo(); const Q = photosDue(); if (!Q.length) return;
   P = {...Q[0], photos: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("open"); draw() }
-function close() { START.hush(); $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
-function draw() { START.hush();
+function close() { START.hush(); WORDS.shut(); $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
+function draw() { START.hush(); WORDS.shut();
   const s = P.steps[P.i], fin = s.k === "w" && !P.review && !P.photos, end = ["w","rt","cd"].includes(s.k);
   const le = $("lesson"); le.classList.toggle("fin", fin); le.classList.toggle("after", s.k === "rt" || s.k === "cd"); le.classList.toggle("vivid", !!P.viv && !fin && s.k !== "rt" && s.k !== "cd"); if (!P.i) glow(0); setXP();
   if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.c,P.u,P.l) + " " + short(P.c); $("lesson").style.cssText = cvar(P.c) }
@@ -428,7 +429,16 @@ function mix(o) { const ix = o.map((x,i) => i); if (o.length < 3 && /^true$/i.te
   return [...m, ...tail] }
 // ---------- pages (lesson.p): each one holds everything needed to answer it ----------
 // [[term]] is tappable and shows its meaning from the course's `terms`
-const terms = t => t.replace(/\[\[(.+?)\]\]/g, (_, w) => `<button class="term-h" data-term="${esc(w.toLowerCase())}">${w}</button>`);
+const terms = t => t.replace(/\[\[(.+?)\]\]/g, (_, w) => WORDS.mark(w));
+// Words defined earlier in the course get the squiggle on their own (words.js), each time the lesson screen changes.
+// Until a question is answered, a word whose meaning would give the answer away stays plain.
+function squiggle() { const s = P && P.steps[P.i]; if (!s || ["w","rt","cd"].includes(s.k)) return;
+  const pos = [P.u, P.l, (P.L.p || []).findIndex(p => p === s.nw || p === s.q || (p.st && p.st === s.st))];
+  const q = s.k === "st" ? P.sq : P.checked || $("fb").innerHTML ? null : s.q || s.nw || s.v, c = P.c;
+  const ok = w => w.at && (WORDS.after(pos, w.at) || (c.any && (w.at[0] !== P.u || w.at[1] !== P.l))) && !WORDS.tells(w, q);
+  WORDS.under($("lbody"), c, ok); WORDS.under($("fb"), c, ok) }
+{ const o = new MutationObserver(squiggle); for (const k of ["lbody","fb"]) o.observe($(k), {childList:true, subtree:true}) }
+WORDS.wire(() => P ? P.c : course(), (u,l) => num(P ? P.c : course(), u, l));
 // Pinned picture. body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
 const drawPic = p => (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
   : `<div class="hbars">${p.bars.map(([l,v,t,k]) => `<div><span>${l}</span><i><em class="${k||""}" style="width:${v / Math.max(...p.bars.map(x => x[1])) * 100}%"></em></i><b>${t}</b></div>`).join("")}</div>`);
@@ -511,7 +521,6 @@ function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
   nb.textContent = "Continue" }
 function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
 $("lbody").addEventListener("click", e => {
-  const th = e.target.closest("[data-term]"); if (th && P) { const at = th.closest("h2,p,.bt"), on = th.classList.toggle("on"); at.parentNode.querySelectorAll(".tip").forEach(x => x.remove()); document.querySelectorAll("#lbody .term-h.on").forEach(x => x !== th && x.classList.remove("on")); if (on) at.insertAdjacentHTML("afterend", `<div class="tip">${P.c.terms[th.dataset.term]}</div>`); return }
   if (P && P.steps[P.i].k === "nw") { START.tap(e); return }
   if (P && P.steps[P.i].k === "st") { ideaTap(e); return }
   if (P && P.steps[P.i].q?.k === "sort") { sortTap(e); return }
@@ -672,10 +681,10 @@ $("gclose").addEventListener("click", () => { $("gamev").classList.remove("open"
 
 // ---------- tabs ----------
 let tabNow = "daily";
-const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews","real"].includes(w);
+const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews","real","words"].includes(w);
   for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","news","cnews","path","vids","real","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
-  $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-real").setAttribute("aria-pressed", w === "real"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
+  for (const k of ["daily","home","news","cnews","path","vids","real","words","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-real").setAttribute("aria-pressed", w === "real"); $("s-words").setAttribute("aria-pressed", w === "words"); WORDS.shut(); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0);
   // deep into a course, start at the next lesson instead of the top
   if (w === "path") { const n = document.querySelector(".node.now"), r = n && n.getBoundingClientRect(); if (r && r.bottom > innerHeight - 90) window.scrollTo(0, r.top - innerHeight * .4) } headBar() };
@@ -686,6 +695,7 @@ for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click"
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
 $("s-real").addEventListener("click", () => tab("real"));
+$("s-words").addEventListener("click", () => tab("words"));
 $("s-cnews").addEventListener("click", () => tab("cnews"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
@@ -696,7 +706,7 @@ $("streakv").addEventListener("click", e => { if (e.target.closest("[data-cards]
   const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
   const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real"].includes(tabNow) ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real","words"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   if (e.target.closest("[data-snd]")) { G.snd = G.snd === 0 ? 1 : 0; save(); renderSet(); if (G.snd) RW.chime(1); return }

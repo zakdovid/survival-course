@@ -382,8 +382,15 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 #lesson .why{font-size:17px;font-weight:600;margin:12px 0 0}
 .pt{display:flex;gap:12px;background:#ffd166;color:#14231a;border-radius:18px;padding:16px;margin:16px 0}.pt svg{flex:none}.pt b{display:block;font-size:20px;line-height:1.2;font-weight:900}.pt span{display:block;font-size:17px;line-height:1.4;margin-top:4px}
 .rcl{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;margin:14px 0}.rcl b{font-size:18px}.rcl ol{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.4;display:grid;gap:5px}
-.term-h{font:inherit;color:inherit;background:none;border:0;padding:0;display:inline;border-bottom:3px dotted #ffd166;cursor:pointer}
-.tip{background:#ffd166;color:#14231a;font-weight:700;font-size:16px;border-radius:14px;padding:10px 14px;margin:8px 0 12px}
+.term-h{cursor:pointer;padding:8px 0;border-radius:5px;-webkit-text-decoration:underline wavy #d9480f 1.5px;text-decoration:underline wavy #d9480f 1.5px;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}
+.vivid .term-h{text-decoration-color:#ffd166;-webkit-text-decoration-color:#ffd166}
+.vivid .pt .term-h,#lesson #fb .term-h,#defb .term-h,.wdr .term-h{text-decoration-color:currentColor;-webkit-text-decoration-color:currentColor}.term-h.on{background:rgba(255,190,60,.35) content-box}
+#fb .term-h{display:inline;font:inherit;margin:0}
+#defb{position:fixed;z-index:30;background:#ffd166;color:#14231a;border-radius:16px;padding:12px 16px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);animation:pop .16s ease-out}
+#defb .dh{display:flex;align-items:center;gap:4px}#defb b{font-size:19px;font-weight:900;line-height:1.3}#defb p{margin:2px 0 0;font-size:17px;line-height:1.45;font-weight:600}#defb small{display:block;margin-top:6px;font-size:14px;font-weight:700}
+#defb .dh button{display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 -8px -14px;border:0;background:none;color:inherit}
+#defb>i{position:absolute;left:var(--ax);top:-7px;width:16px;height:16px;margin-left:-8px;background:inherit;transform:rotate(45deg);border-radius:3px}#defb.up>i{top:auto;bottom:-7px}
+.wdr{padding:14px 0;border-bottom:1px solid var(--line)}.wdr h3{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:18px}.wdr em{font-style:normal;font-size:14px;font-weight:600;color:var(--mute)}.wdr p{margin:2px 0 0}
 .srt{display:grid;gap:12px}.srt>div{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;line-height:1.25}.srt span{display:flex;gap:6px;flex:none}
 .srt button{font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 11px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff}.srt button.on{background:#ffd166;border-color:#ffd166;color:#14231a}
 .srt .ok button.on{background:#2f9e55;border-color:#d7f5df;color:#fff}.srt .fix button.on{background:#ff9a8b;border-color:#ff9a8b}
@@ -543,9 +550,10 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><button class="askset" id="askset"></button><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
-  <div id="chead" hidden><div class="ctabs" role="group" aria-label="Course pages"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-real" aria-pressed="false" hidden>Real life</button><button id="s-vids" aria-pressed="false">Videos</button><button id="s-cnews" aria-pressed="false" hidden>News<i class="cdot" id="cdot" hidden></i></button></div></div>
+  <div id="chead" hidden><div class="ctabs" role="group" aria-label="Course pages"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-real" aria-pressed="false" hidden>Real life</button><button id="s-words" aria-pressed="false" hidden>Words</button><button id="s-vids" aria-pressed="false">Videos</button><button id="s-cnews" aria-pressed="false" hidden>News<i class="cdot" id="cdot" hidden></i></button></div></div>
   <section id="v-cnews" hidden><div id="cnews"></div></section>
   <section id="v-real" hidden><div id="real"></div></section>
+  <section id="v-words" hidden><div id="words"></div></section>
   <section id="v-news" hidden><div id="news"></div></section>
   <section id="v-path" hidden>
     <button id="gamego" hidden></button>
@@ -627,6 +635,7 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 <script src="can.js"></script>
 <script src="scenes.js"></script>
 <script src="start.js"></script>
+<script src="words.js"></script>
 <script src="courses/ai-email-lessons.js"></script>
 <script src="courses/ai-prompting.js"></script>
 <script src="courses/ui.js"></script>
