@@ -13,7 +13,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 ## What a course file holds
 
 - `id`: unique and permanent. Progress is saved under it.
-- `title`, `blurb`, `color`: shown on the home screen and the path.
+- `title`, `blurb`, `color`, `deep`: shown on the home screen and the path. `color` is bright and fills bars and route markers. `deep` is a darker match for text and for screens with white text, so give it at least 4.5:1 contrast on white.
 - `modules`: list of `{t, g, L}`: title, one-line goal, lessons. A module with no lessons shows as "being written".
 - `counts` (optional): planned lessons per module.
 - `pics` (optional): SVG keyed by card heading.

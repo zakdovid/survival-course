@@ -342,5 +342,5 @@ const U=[
 ];
 // Every lift lesson stands alone, so none of them is locked behind another.
 U.slice(1).forEach(m=>m.L.forEach(L=>{L.open=1}));
-return {id:"gym",rev:2,short:"Gym",icon:"dumbbell",title:"Gym",blurb:"One lesson per lift: what it works, what it repeats, and if it’s worth it.",color:"#56616e",names:1,terms,modules:U};
+return {id:"gym",rev:2,short:"Gym",icon:"dumbbell",title:"Gym",blurb:"One lesson per lift: what it works, what it repeats, and if it’s worth it.",color:"#ff4b4b", deep:"#c92a2a",names:1,terms,modules:U};
 })());

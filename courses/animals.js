@@ -1,6 +1,6 @@
 // Animals and wildlife. Module 1 is the photo quiz; the lessons come after it.
 // File format is described in courses/README.md. Photos: iNaturalist, credited on each one.
-(window.COURSES=window.COURSES||[]).push({id:"animals",short:"Animals",icon:"paw-print",title:"Animals and wildlife",blurb:"Tell look-alikes apart.",color:"#a6763a",names:1,
+(window.COURSES=window.COURSES||[]).push({id:"animals",short:"Animals",icon:"paw-print",title:"Animals and wildlife",blurb:"Tell look-alikes apart.",color:"#ff9600", deep:"#c2410c",names:1,
  modules:[{t:"Name that animal",g:"Tell look-alikes apart from photos.",L:[
   {t:"Bears",s:[["National Park Service: bear identification", "https://home.nps.gov/glba/learn/nature/bear-identification.htm"], ["National Zoo: Andean bear", "https://www.nationalzoo.si.edu/animals/andean-bear"], ["National Zoo: sloth bear", "https://nationalzoo.si.edu/node/6810"]],safe:"Never walk up to a wild animal to check.",ph:[
    {n:"Black bear",a:"a black bear",p:[

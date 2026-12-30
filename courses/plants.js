@@ -1,6 +1,6 @@
 // Plants. Module 1 is the photo quiz; the lessons come after it.
 // File format is described in courses/README.md. Photos: iNaturalist, credited on each one.
-(window.COURSES=window.COURSES||[]).push({id:"plants",short:"Plants",icon:"leaf",title:"Plants",blurb:"Tell look-alikes apart.",color:"#4e8a3e",names:1,
+(window.COURSES=window.COURSES||[]).push({id:"plants",short:"Plants",icon:"leaf",title:"Plants",blurb:"Tell look-alikes apart.",color:"#35b34a", deep:"#1f7a35",names:1,
  modules:[{t:"Name that plant",g:"Tell look-alikes apart from photos.",L:[
   {t:"Leaves of three",s:[["Brandywine Conservancy: poison ivy look-alikes", "https://www.brandywine.org/node/2244"], ["Bplant: poison ivy or fragrant sumac", "https://bplant.org/compare/1409-3171"], ["Penn State Extension: poison ivy", "https://extension.psu.edu/virginia-creeper-and-poison-ivy-identification-with-control"]],safe:"If you aren’t sure, don’t touch it.",ph:[
    {n:"Poison ivy",a:"poison ivy",p:[

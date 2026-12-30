@@ -72,5 +72,5 @@ const U=[
 {t:"Multi-agent work",g:"Subagents and running agents in parallel.",L:[]},
 {t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model’s thoughts.",L:[]}
 ];
-return {pre:["0-0","0-1","0-2","0-3","0-4","0-5"],id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#4a5a8c",modules:U,counts:[33,6,3,5,5,4,4,4,2,4]};
+return {pre:["0-0","0-1","0-2","0-3","0-4","0-5"],id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#1c9cf0", deep:"#0b6bb8",modules:U,counts:[33,6,3,5,5,4,4,4,2,4]};
 })());

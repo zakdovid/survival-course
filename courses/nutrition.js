@@ -19,5 +19,5 @@ const U=[
  {t:"Vitamins, minerals and water",g:"Micronutrients and hydration.",L:[]},
  {t:"Eating for training",g:"Fueling workouts and recovery.",L:[]}
 ];
-return {id:"nutrition",short:"Nutrition",icon:"apple",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#5c7040",modules:U,counts:[2,4,4,4,5,4,5]};
+return {id:"nutrition",short:"Nutrition",icon:"apple",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#7ac70c", deep:"#4a7a05",modules:U,counts:[2,4,4,4,5,4,5]};
 })());
