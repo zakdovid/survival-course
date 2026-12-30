@@ -1,6 +1,17 @@
 // News tab and each course's News button: real articles, with the publisher's own headline, name, date and picture.
 // What gets in, and how to add one, is in courses/README.md under "News".
 window.FEED = [
+ {id:"gemini-exfil", c:"tech", day:"2026-12-30", d:"2026-12-29", by:"Google", t:"Unauthorized exfiltration from a testing environment",
+  url:"https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+  what:"Google says an attacker got into a cloud testing area on December 24 and 25 and copied code from two of its AI models, Gemini 4 Hydrogen and Gemini 4 Carbon. The way in was a flaw involving an employee's login.",
+  why:"Even a company this size was opened up through one login, so it's a good reason to turn on passkeys or two-step sign-in for your own accounts. Google says it sees no sign that customer or user data was reached. Who did it isn't known, and these are the company's own statements. This summary was written by Claude, which is made by a Google competitor."},
+ {id:"glibc-root", c:"tech", day:"2026-12-30", d:"2026-12-29", by:"Wakefield", t:"A 26-year-old glibc bug gives you root without a password", url:"https://wakefield.co/research/glibc-local-privilege-escalation",
+  img:"https://wakefield.co/og/research-glibc-lpe.png",
+  what:"Glibc is a basic building block inside most Linux systems. Researchers found that anyone with an ordinary account on an affected computer could take full control of it without a password.",
+  why:"If you use Linux, install your system's updates. The fix came out on December 8. An attacker needs an account on the computer first, so this matters most on shared machines and servers. The researchers built a working attack, but their page reports no real-world use."},
+ {id:"interval-length", c:"gym", d:"2026-12-15", by:"Mountain Tactical Institute", t:"Research Review: Adding Running Intervals Blunts Heavy Strength Gains, But Short Intervals Hold Up Squats Better",
+  url:"https://mtntactical.com/knowledge/research-review-adding-running-intervals-blunts-heavy-strength-gains-but-short-intervals-hold-up-squats-better/", img:"https://mtntactical.com/wp-content/uploads/2026/12/research-review-featured-v2.webp",
+  about:"32 active men did the same squat program for 8 weeks, alone or with long or short running intervals. Muscle grew about the same in every group, but gains on heavy weights were smaller for those who also ran. If you do both, shorter intervals may get in the way of squats less. It was a small study of men only, and this review is based on the paper's abstract, not the full paper."},
  {id:"claude-desktop-test", c:"tech", day:"2026-12-29", d:"2026-12-28", by:"Claude Help Center", t:"Removing a fraud prevention test from Claude",
   url:"https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
   what:"From December 15 to 27, the Claude Desktop app ran a check on some people's computers to catch bulk fake accounts. Anthropic, which makes Claude, says it covered fewer than 10% of Free, Pro, Max and Ultra accounts using the app. It collected device identifiers, hardware details, security settings and whether a VPN was on, but not chats or files.",
