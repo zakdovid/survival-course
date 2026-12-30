@@ -20,7 +20,7 @@ function list(c) { if (memo[c.id]) return memo[c.id]; const T = {}, F = {};
   return memo[c.id] = {T, F, re: re.length ? new RegExp("(?:" + re.join("|") + ")(?![\\w-])", "gi") : null} }
 
 // ---------- the squiggle ----------
-const mark = (key, text) => `<span class="term-h" role="button" tabindex="0" data-term="${att(key)}">${text}</span>`;
+const mark = (key, text) => `<u class="term-h" role="button" tabindex="0" data-term="${att(key)}">${text}</u>`; // not a span: many boxes style their spans
 // Underlines the first use of each word in `box` that `ok` lets through. Never inside something else you can tap.
 function under(box, c, ok) { const {T, F, re} = list(c); if (!re) return;
   const had = new Set([...box.querySelectorAll("[data-term]")].map(x => x.dataset.term)), w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), N = []; while (w.nextNode()) N.push(w.currentNode);

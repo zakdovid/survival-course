@@ -439,11 +439,11 @@ function squiggle() { const s = P && P.steps[P.i]; if (!s || ["w","rt","cd"].inc
   WORDS.under($("lbody"), c, ok); WORDS.under($("fb"), c, ok) }
 { const o = new MutationObserver(squiggle); for (const k of ["lbody","fb"]) o.observe($(k), {childList:true, subtree:true}) }
 WORDS.wire(() => P ? P.c : course(), (u,l) => num(P ? P.c : course(), u, l));
-// Pinned picture. body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
-const drawPic = p => (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
+// Pinned picture. art: a drawing from ART in scenes.js · paper: an exam question, with <mark> on the words to notice · body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
+const drawPic = p => p.art ? `<svg class="art" viewBox="0 0 340 186" role="img" aria-label="${esc(p.alt || "")}">${ART[p.art]}</svg>` : p.paper ? `<div class="paper">${p.paper}${p.o ? `<ol>${p.o.map((x,i) => `<li class="${i === p.a ? "y" : ""}">${x}</li>`).join("")}</ol>` : ""}</div>` : (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
   : `<div class="hbars">${p.bars.map(([l,v,t,k]) => `<div><span>${l}</span><i><em class="${k||""}" style="width:${v / Math.max(...p.bars.map(x => x[1])) * 100}%"></em></i><b>${t}</b></div>`).join("")}</div>`);
 const showEnd = el => el.scrollIntoView({block:"end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-// Idea page: unfolds a tap at a time. b: text · q: question (try:1 is a guess, not scored) · pt: the idea's name · rc: short list · pic: changes the picture
+// Idea page: unfolds a tap at a time. b: text · q: question (try:1 is a guess, not scored) · pt: the idea's name · rc: short list · pic: changes the picture, 0 takes it away
 function ideaOpen(s, b) { const S = s.st; P.si = 0; P.sq = null; P.bm = 0;
   b.innerHTML = `<div class="story"><div class="shead"><i class="ico">${lu(S.icon,26,2.2)}</i><b>${S.title}</b></div><div id="sbar"></div><div id="slines"></div><div class="extras">${srcBox(P.L)}</div></div>`;
   // a missed page comes back as its picture, the idea's name and the scored question
@@ -456,7 +456,7 @@ function ideaNext() { const s = P.steps[P.i], S = s.st, x = S.x[P.si], nb = $("n
   else if (x.pt) { el.className = "pt"; el.innerHTML = `${lu("lightbulb",26,2.2)}<div><b>${x.pt[0]}</b><span>${x.pt[1]}</span></div>` }
   else if (x.rc) { el.className = "rcl"; el.innerHTML = `<b>${x.rc[0]}</b><ol>${x.rc[1].map(y => `<li>${y}</li>`).join("")}</ol>` }
   else { el.className = "bt"; el.innerHTML = terms(x.b) }
-  if (x.pic) $("sbar").innerHTML = drawPic(x.pic);
+  if (x.pic !== undefined) $("sbar").innerHTML = x.pic ? drawPic(x.pic) : "";
   $("slines").appendChild(el); P.si++; $("lbar").style.width = ((P.i + P.si / S.x.length) / (P.steps.length-1) * 100) + "%"; if (P.si > 2) showEnd(el) }
 function ideaTap(e) { const o = e.target.closest("[data-s]"), x = P.sq; if (!o || !x) return; P.sq = null; const box = o.closest(".sq"), k = +o.dataset.s, ok = k === x.a;
   box.querySelectorAll(".opt").forEach(y => { y.disabled = true; if (+y.dataset.s === x.a) y.classList.add("ok") });
