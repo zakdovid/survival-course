@@ -282,11 +282,11 @@ main{--ct:light-dark(color-mix(in srgb,var(--cc) 82%,#000),color-mix(in srgb,var
 main [style*="--cc"]{--ct:light-dark(color-mix(in srgb,var(--cc) 82%,#000),color-mix(in srgb,var(--cc) 45%,#fff));--cd:light-dark(color-mix(in srgb,var(--cc) 82%,#000),color-mix(in srgb,var(--cc) 88%,#fff))}
 header{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--ink);padding:calc(8px + env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 .top{gap:2px}.top h1{font-size:24px;font-weight:750;letter-spacing:-.025em;gap:2px}
-header button.stat{background:none;color:inherit;font-size:15px;font-weight:650;padding:6px;min-height:44px;font-variant-numeric:tabular-nums}
-#b-streak svg{stroke:light-dark(#d9622b,#ffa24d)}#b-xp svg{stroke:light-dark(#b07d08,#ffd166)}#gear{color:var(--mute)!important}
+header button.stat{background:none;color:inherit;font-size:16px;font-weight:700;padding:6px 7px;gap:5px;min-height:44px;font-variant-numeric:tabular-nums}
+#b-streak svg{stroke:#ff8a3d;fill:#ff8a3d;width:20px;height:20px}#b-xp svg{stroke:light-dark(#e0a100,#ffd166);fill:light-dark(#e0a100,#ffd166);width:18px;height:18px}#gear{color:var(--mute)!important}
 .hback{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;background:none;border:0;border-radius:12px}
 .inc header{position:fixed;left:0;right:0}
-header.over{background:none;color:#fff}header.over h1 span{visibility:hidden}header.over #b-streak svg,header.over #b-xp svg{stroke:#fff}header.over #gear{color:#fff!important}
+header.over{background:none;color:#fff}header.over h1 span{visibility:hidden}header.over #b-xp svg{stroke:#ffd166;fill:#ffd166}header.over #gear{color:#fff!important}
 nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px)}
 nav button{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:12px;font-weight:500;padding:8px 4px;min-height:60px;max-width:220px;margin:0 auto}
 nav button svg{width:24px;height:24px}
@@ -360,7 +360,7 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .node small{display:block;font-size:13px;line-height:1.3;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.node b{display:block;font-size:16px;line-height:1.22;font-weight:620;letter-spacing:-.01em}
 .node.done b{font-weight:500;color:var(--mute)}.node.now b{font-size:21px;line-height:1.12;font-weight:740;letter-spacing:-.025em}.node.now small{font-size:15px;color:var(--ct)}
 .plan{margin:8px 0 12px;background:none;border:1px solid var(--line)}.plan summary{color:var(--mute);font-weight:600}.plan ol{margin:0 0 12px;padding-left:28px;display:grid;gap:4px}
-@media(max-width:360px){.top h1{font-size:20px}header button.stat{padding:6px 3px}.dbig b{font-size:26px}}
+@media(max-width:360px){.top h1{font-size:18px}header button.stat{padding:6px 3px;font-size:15px;gap:3px}.dbig b{font-size:26px}}
 .creds{margin-top:18px}.creds p{font-size:14px;margin:0 0 8px}
 /* pages: idea, sort, say it yourself */
 .vivid .pq{font-size:25px;line-height:1.2;margin:18px 0 12px}
