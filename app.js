@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v54"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v55"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -29,6 +29,10 @@ COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.r
 // `pre`: lessons already finished elsewhere (like the AI email lessons), ticked once on first load.
 COURSES.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c.pre.join()) return;
   c.pre.forEach(id => { if (!st.done.includes(id)) st.done.push(id) }); st.pre = c.pre.join() });
+// A lesson counts once a day however often it is redone. This collapses repeats saved before that rule; XP stays.
+Object.entries(G.ld || {}).forEach(([k, list]) => { const seen = new Set();
+  G.ld[k] = list.filter(x => { if (x.r || x.l === "old") return true; const id = x.c + "|" + x.l; if (!seen.has(id)) { seen.add(id); return true }
+    if (G.log[k] > 1) G.log[k]--; const h = cs(x.c).hist || [], i = h.lastIndexOf(k); if (i >= 0) h.splice(i, 1); return false }) });
 RW.on = () => G.snd !== 0;
 const course = () => COURSES.find(c => c.id === G.cur);
 
@@ -54,6 +58,7 @@ function bestStreak() { const first = activeDays()[0]; if (!first) return 0; let
   return best }
 const PER_LEVEL = 100;
 const level = () => Math.floor(G.xp / PER_LEVEL) + 1;
+const didToday = (c, id) => ((G.ld || {})[today()] || []).some(x => x.c === c.id && x.l === id);
 const todayCount = () => G.log[today()] || 0;
 
 // ---------- cadence: how often each course comes up ----------
@@ -283,7 +288,7 @@ function draw() {
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
     const replay = isReplay(), gain = (P.review || P.photos || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2)) + (P.got || 0); P.gain = gain;
-    const first = todayCount() === 0, hitGoal = !P.review && !P.photos && dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
+    const first = todayCount() === 0, hitGoal = !P.review && !P.photos && !didToday(P.c, lid(P.u,P.l)) && dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
     const ds = first ? dayStreak() + 1 : dayStreak();
     const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${Math.floor((G.xp+gain)/PER_LEVEL) + 1}!</b>` : ""].filter(Boolean).map(p => `<span>${p}</span>`).join("");
     if (fin) finish(b, gain, replay, perks);
@@ -495,7 +500,7 @@ $("next").addEventListener("click", () => {
     const card = cardStep(P.steps.filter(x => x.q && !x.again).map(x => x.q.o[x.q.a])); save(); if (!card) { close(); return } RW.wake(); P.steps.push(card); P.i++; draw(); return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
-    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id});
+    G.xp += P.gain; if (!didToday(P.c, id)) { G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}) }
     const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
   P.i++; draw();
 });
