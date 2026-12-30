@@ -12,8 +12,34 @@ roof:'<ellipse cx="80" cy="112" rx="62" ry="5" fill="#0001"/><rect x="34" y="56"
 rent:'<ellipse cx="80" cy="112" rx="52" ry="5" fill="#0001"/><rect x="34" y="20" width="92" height="88" rx="9" fill="#fff" stroke="#d5dae0" stroke-width="3"/><path d="M34 42V29q0-9 9-9h74q9 0 9 9v13z" fill="#ff6b4a"/><path d="M56 12v16m48-16v16" stroke="#1c1c1f" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="72" r="11" fill="none" stroke="#ffb02e" stroke-width="7"/><path d="M77 72h30v11M95 72v9" stroke="#ffb02e" stroke-width="7" fill="none"/>',
 kettle:'<path d="M46 44h58l8 60H38z" fill="#d94f35"/><path d="M104 54q28 0 16 34" stroke="#2b2f38" stroke-width="9" fill="none"/><path d="M46 52 28 44l4 18 12 10z" fill="#b83a24"/><rect x="60" y="32" width="30" height="12" rx="6" fill="#2b2f38"/>',
 heat:'<rect x="34" y="28" width="92" height="74" rx="10" fill="#d9dee5"/><path d="M50 42v46m15-46v46m15-46v46m15-46v46m15-46v46" stroke="#ff6b4a" stroke-width="8" stroke-linecap="round"/><path d="M44 102v10m72-10v10" stroke="#2b2f38" stroke-width="7"/>',
+mail:'<ellipse cx="80" cy="108" rx="52" ry="5" fill="#0001"/><rect x="34" y="34" width="92" height="66" rx="8" fill="#4b93dd"/><path d="m38 40 42 32 42-32" stroke="#fff" stroke-width="7" fill="none" stroke-linejoin="round"/>',
+tooth:'<ellipse cx="80" cy="112" rx="34" ry="5" fill="#0001"/><path d="M53 24c14-8 17 2 27 2s13-10 27-2c19 12 6 36 2 45-3 9-4 38-12 38s-6-24-17-24-9 24-17 24-9-29-12-38c-4-9-17-33 2-45z" fill="#63c1b5"/>',
+bus:'<ellipse cx="80" cy="104" rx="62" ry="5" fill="#0001"/><rect x="22" y="32" width="116" height="60" rx="10" fill="#ffc23d"/><path d="M32 43h27v20H32zM66 43h27v20H66zM100 43h27v20h-27z" fill="#fff"/><circle cx="50" cy="94" r="11" fill="#2b2f38"/><circle cx="110" cy="94" r="11" fill="#2b2f38"/>',
+forsale:'<ellipse cx="80" cy="113" rx="42" ry="4" fill="#0001"/><path d="M36 10v102M36 20h86" stroke="#8b95a1" stroke-width="7" stroke-linecap="round"/><rect x="50" y="32" width="74" height="52" rx="5" fill="#d9432a"/><path d="M62 47h50M62 58h34M62 70h42" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+signed:'<ellipse cx="80" cy="114" rx="42" ry="4" fill="#0001"/><rect x="42" y="8" width="76" height="102" rx="6" fill="#fff" stroke="#d5dae0" stroke-width="3"/><path d="M54 26h52M54 40h52M54 54h34" stroke="#c4cad2" stroke-width="5" stroke-linecap="round"/><path d="M54 90c8-18 13-18 12-4 6-14 12-12 11 0 7-8 14-6 28-4" stroke="#2f7fe6" stroke-width="5" fill="none" stroke-linecap="round"/>',
+coffee:'<ellipse cx="80" cy="110" rx="48" ry="5" fill="#0001"/><path d="M42 44h66v36q0 24-24 24H66q-24 0-24-24z" fill="#2f7fe6"/><path d="M108 54h9q13 0 13 13t-13 13h-9" stroke="#2f7fe6" stroke-width="8" fill="none"/><path d="M62 32q-7-8 0-16M80 32q-7-8 0-16M98 32q-7-8 0-16" stroke="#aeb7c2" stroke-width="5" fill="none" stroke-linecap="round"/>',
+agent:'<ellipse cx="80" cy="113" rx="46" ry="5" fill="#0001"/><path d="M42 112c0-34 14-48 38-48s38 14 38 48z" fill="#d9432a"/><path d="m70 65 10 14 10-14-10-3z" fill="#fff"/><circle cx="80" cy="42" r="24" fill="#f4c9a0"/><path d="M55 42C52 6 108 6 105 42 97 28 71 25 55 42z" fill="#2b2b33"/><circle cx="72" cy="46" r="2.500" fill="#1c1c1f"/><circle cx="88" cy="46" r="2.500" fill="#1c1c1f"/><path d="M73 54q7 6 14 0" stroke="#1c1c1f" stroke-width="2.500" fill="none"/>',
+sideL:'<rect x="8" y="16" width="144" height="88" rx="12" fill="#ffefc4"/><path d="M34 74h46" stroke="#ff7a3d" stroke-width="9"/><circle cx="34" cy="58" r="16" fill="#2f7fd1"/><circle cx="80" cy="58" r="16" fill="#d9432a"/><circle cx="126" cy="58" r="16" fill="#c9ced6"/>',
+sideR:'<rect x="8" y="16" width="144" height="88" rx="12" fill="#ffefc4"/><path d="M80 74h46" stroke="#ff7a3d" stroke-width="9"/><circle cx="34" cy="58" r="16" fill="#c9ced6"/><circle cx="80" cy="58" r="16" fill="#d9432a"/><circle cx="126" cy="58" r="16" fill="#15857c"/>',
+sideB:'<rect x="8" y="16" width="144" height="88" rx="12" fill="#ffefc4"/><path d="M34 74h92" stroke="#ff7a3d" stroke-width="9"/><circle cx="34" cy="58" r="16" fill="#2f7fd1"/><circle cx="80" cy="58" r="16" fill="#d9432a"/><circle cx="126" cy="58" r="16" fill="#15857c"/>',
 dry:'<circle cx="68" cy="48" r="28" fill="#2f7fe6"/><path d="M90 32h40v32H90z" fill="#2563c0"/><path d="m58 72 12 38h18L80 72z" fill="#2563c0"/><circle cx="68" cy="48" r="11" fill="#bfe0ff"/>'
 };
+// Bigger pictures for idea pages (`pic:{art:"name", alt}`), 340 by 186. People and an agent in the middle.
+window.ART = (() => {
+const man = (x, c, h, t) => `<g transform="translate(${x} 92)"><path d="M-26 62c0-26 10-38 26-38s26 12 26 38z" fill="${c}"/><path d="M8 25c11 4 18 15 18 37H12z" fill="#0002"/><circle cy="6" r="17" fill="#f4c9a0"/><path d="M-18 6C-20-20 20-20 18 6 12-4-6-6-18 6z" fill="${h}"/></g><text x="${x}" y="172">${t}</text>`;
+const bub = (x, w, t, c = "#fff") => `<rect x="${x-w/2}" y="24" width="${w}" height="26" rx="13" fill="${c}"/><text x="${x}" y="42">${t}</text>`;
+const arr = (a, b, c = "#1c1c1f") => `<path d="M${a} 104H${b}" stroke="${c}" stroke-width="5"/><path d="M${b} 95L${b + (b > a ? 13 : -13)} 104L${b} 113z" fill="${c}"/>`;
+const wall = x => `<path d="M${x} 60v84" stroke="#c62f1f" stroke-width="7"/>`, rope = (a, b) => `<path d="M${a} 138H${b}" stroke="#ff7a3d" stroke-width="9"/>`;
+const set = (ropes, x) => `<rect width="340" height="186" rx="18" fill="#ffefc4"/><path d="M0 152h340v16a18 18 0 0 1-18 18H18a18 18 0 0 1-18-18z" fill="#ffd9a0"/>${ropes}${man(52,"#2f7fd1","#3a3a44","You, buying")}${man(170,"#d9432a","#2b2b33","Rob, the agent")}${man(288,"#15857c","#c9762c","Maya, selling")}${x}`;
+const one = rope(190, 268), two = rope(72, 268);
+return {
+  "agent-seller": set(one, `<text x="229" y="56">Rob works for Maya</text>`),
+  "agent-tells": set(one, bub(54,86,"$500,000") + arr(84,130) + arr(204,248) + bub(276,108,"She knows now","#ffd166")),
+  "agent-secret": set(one, bub(272,120,"$20,000 less") + arr(256,214) + wall(110) + bub(106,72,"Private","#ffc9bf")),
+  "agent-honest": set(one, bub(150,150,"The basement floods") + arr(136,96,"#1f7a41")),
+  "dual": set(two, `<text x="170" y="56">Rob works for both of you</text>`),
+  "dual-secret": set(two, bub(54,92,"Your limit") + bub(286,92,"Her limit") + arr(84,130) + arr(256,214) + bub(170,96,"Stays here","#ffc9bf"))
+} })();
 window.SCENE = (() => {
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
 // a part of a drawing that works like a button, with a finger or a keyboard
