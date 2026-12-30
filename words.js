@@ -1,4 +1,4 @@
-// Words you can tap. A word in a course's `terms` gets a squiggle wherever the course uses it after defining it,
+// Words you can tap. A word in a course's `terms` gets dots under it wherever the course uses it after defining it,
 // and a tap shows its meaning in a bubble. app.js says where the learner is; courses/README.md says how to add a word.
 window.WORDS = (() => {
 const $ = i => document.getElementById(i), low = t => String(t).replace(/<[^>]*>/g, "").replace(/’/g, "'").toLowerCase().trim();
@@ -19,7 +19,7 @@ function list(c) { if (memo[c.id]) return memo[c.id]; const T = {}, F = {};
   const re = Object.keys(F).sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "\\s+"));
   return memo[c.id] = {T, F, re: re.length ? new RegExp("(?:" + re.join("|") + ")(?![\\w-])", "gi") : null} }
 
-// ---------- the squiggle ----------
+// ---------- the dots ----------
 const mark = (key, text) => `<u class="term-h" role="button" tabindex="0" data-term="${att(key)}">${text}</u>`; // not a span: many boxes style their spans
 // Underlines the first use of each word in `box` that `ok` lets through. Never inside something else you can tap.
 function under(box, c, ok) { const {T, F, re} = list(c); if (!re) return;
