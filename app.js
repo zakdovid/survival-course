@@ -23,7 +23,7 @@ try { const r = box().getItem(K); if (r) G = Object.assign(G, JSON.parse(r)); el
 }}} catch(e) {}
 const save = () => { try { box().setItem(K, JSON.stringify(G)) } catch(e) {} };
 // The courses this learner has. Someone new starts with none and adds them (`added`). Anyone who was here before that existed keeps every course there was.
-// A course file added later isn't in the list, so it waits under Courses > Add.
+// A course file added later isn't in the list, so it waits under Add a course.
 if (!G.added) G.added = G.fresh ? [] : ALL.map(c => c.id);
 const COURSES = ALL.filter(c => G.added.includes(c.id));
 if (!COURSES.find(c => c.id === G.cur)) G.cur = (COURSES[0] || ALL[0] || {}).id;
@@ -192,7 +192,7 @@ const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `
 const cvar = c => `--cc:${c.color || "#58cc02"};--cv:${c.deep || c.color || "#317a00"}`; // bright for fills, deep for text and for screens with white text
 const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 // ---------- adding courses: every course, with a search box and a button on each ----------
-// Shown under Courses > Add, and in place of an empty Daily or Courses page. Adding stays on the list, so several can go in at once.
+// Shown under Add a course at the end of Courses, and in place of an empty Daily or Courses page. Adding stays on the list, so several can go in at once.
 const ready = c => c.modules.some(m => m.L.length);
 const started = c => { const s = cs(c.id); return [s.done, s.vids, s.real].some(x => x && x.length) };
 const plain = t => String(t).replace(/<[^>]*>/g, "").normalize("NFD").replace(/[\u0300-\u036f’']/g, "").toLowerCase();
@@ -228,7 +228,8 @@ function toggleCourse(c, b) { const on = COURSES.includes(c), st = cs(c.id);
   G.added = [...G.added.filter(x => x !== c.id), ...(on ? [] : [c.id])]; if (!on && COURSES.length === 1) G.cur = c.id; save();
   b.outerHTML = addBtn(c); const nb = document.querySelector(`section:not([hidden]) [data-add="${c.id}"]`); if (nb) nb.focus({preventScroll:true}); addBar() }
 function addBar() { $("addbar").hidden = !justAdded; $("addbar").querySelector("span").textContent = many(justAdded, "course") + " added" }
-$("adddone").addEventListener("click", () => tab(tabNow === "daily" ? "daily" : "home"));
+// after the first ones, straight to Daily, where the first lesson is waiting
+$("adddone").addEventListener("click", () => tab(tabNow === "daily" || COURSES.length <= justAdded ? "daily" : "home"));
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const pd = photosDue(); // missed questions are still saved (G.qr) but not shown here: they wait for practice stops inside the courses
@@ -266,7 +267,7 @@ function renderHome() {
   const on = live.filter(did).sort((a, b) => last(b).localeCompare(last(a)) || did(b) - did(a)), [top, ...rest] = [...on, ...live.filter(c => !did(c))];
   const say = c => `aria-label="${esc(c.title)}, ${did(c)} of ${total(c)} lessons"`, pr = c => `<span class="pr">${did(c)}/${total(c)}${did(c) ? `<span class="bar"><i style="width:${did(c)/total(c)*100}%"></i></span>` : ""}</span>`;
   $("home").innerHTML = !COURSES.length ? firstCourse() : (top ? `<button class="pcard ctop" data-c="${top.id}" style="${cvar(top)}" ${say(top)}>${cover(top, 1)}<span class="tx"><b>${top.title}</b>${pr(top)}</span></button>` : "")
-  + `<div class="cgrid">${rest.map(c => `<button class="ctile" data-c="${c.id}" style="${cvar(c)}" ${say(c)}>${cover(c)}<b>${c.title}</b>${pr(c)}</button>`).join("")}</div>`
+  + `<div class="cgrid">${rest.map(c => `<button class="ctile" data-c="${c.id}" style="${cvar(c)}" ${say(c)}>${cover(c)}<b>${c.title}</b>${pr(c)}</button>`).join("")}<button class="ctile cplus" data-goadd><span class="ph"><i aria-hidden="true">+</i></span><b>Add a course</b></button></div>`
   + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "")
 }
 // ---------- goals: why you want this course ----------
@@ -317,7 +318,7 @@ function render() {
   const inC = ["path","vids","cnews","real","words"].includes(tabNow);
   const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", add: AD ? esc(short(AD.c)) : "", list:"Add a course", streak:"Streak", xpv:"Level"}[tabNow];
   const back = (inC || ["add","list","set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
-  $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>${tabNow === "home" && COURSES.length ? `<button class="hadd" data-goadd aria-label="Add a course">+ Add</button>` : ""}`;
+  $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>`;
   document.title = inC ? c.title : "Learn";
   renderDaily(); renderHome(); $("list").innerHTML = courseList(); renderAdd(); renderSet(); renderStreak(); renderXP(); renderNews();
   document.body.classList.toggle("inc", inC); headBar();
