@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v51"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v52"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -159,7 +159,7 @@ function renderXP() {
 }
 // Course photos (covers.js). A course without one shows its color and icon instead.
 const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
-const cvar = c => `--cc:${c.color || "#2f7a4a"}`;
+const cvar = c => `--cc:${c.color || "#58cc02"};--cv:${c.deep || c.color || "#317a00"}`; // bright for fills, deep for text and for screens with white text
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const qs = questionsDue(), pd = photosDue();
@@ -186,7 +186,7 @@ function renderSet() {
   const play = lu("play",22,2.2);
   $("set").innerHTML = `<button class="askset" data-snd aria-pressed="${G.snd !== 0}">${lu(G.snd === 0 ? "volume-x" : "volume-2",22,2)}Lesson sounds<span>${G.snd === 0 ? "Off" : "On"}</span></button><div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
-    return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
+    return `<div class="cad" style="${cvar(c)}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
     <div class="seg">${["day","week","month"].map(p => `<button data-cp="${c.id}" data-p="${p}" aria-pressed="${k.per===p}" aria-label="per ${p}">/${p}</button>`).join("")}</div></div></div>` }).join("")}</div>
   <details class="plan creds"><summary>Photo credits</summary>${Object.values(window.COVERS || {}).map(v => `<p><a href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}</a>, ${esc(v.by)}, ${v.l}</p>`).join("")}<p>Cropped and recolored.</p></details>`;
@@ -216,7 +216,7 @@ function render() {
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").hidden = !inC; $("hero").style.cssText = cvar(c); $("units").style.cssText = cvar(c);
   if (inC) $("hero").innerHTML = (T ? reveal(c, 1, n) : cover(c, 1)) + `<div class="tx"><h2>${c.title}</h2>${T ? `<span class="pr">${n}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>` : ""}</div>`;
-  $("gamego").hidden = !c.game; if (c.game) $("gamego").innerHTML = `<i class="ci sm" style="background:${c.color}">${cicon(c)}</i><span><b>${esc(c.game.t)}</b><small>${esc(c.game.s)}</small></span>`;
+  $("gamego").hidden = !c.game; if (c.game) $("gamego").innerHTML = `<i class="ci sm" style="background:${c.deep || c.color}">${cicon(c)}</i><span><b>${esc(c.game.t)}</b><small>${esc(c.game.s)}</small></span>`;
   // The route: each lesson is a row that draws its own piece of the line, so rows can be any height.
   const WX = [40,72,96,72,48,84], wx = i => WX[i % WX.length];
   $("units").innerHTML = c.modules.map((u,ui) => {
@@ -237,7 +237,7 @@ function render() {
 let P = null;
 function open(u,l) { hideUndo(); const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
   P = {c, u, l, L, viv, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
+  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.cssText = cvar(c); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) return;
   P = {...Q[0], review: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
@@ -249,7 +249,7 @@ function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = tr
 function draw() {
   const s = P.steps[P.i], fin = s.k === "w" && !P.review && !P.photos, end = ["w","rt","cd"].includes(s.k);
   const le = $("lesson"); le.classList.toggle("fin", fin); le.classList.toggle("after", s.k === "rt" || s.k === "cd"); le.classList.toggle("vivid", !!P.viv && !fin && s.k !== "rt" && s.k !== "cd"); if (!P.i) glow(0); setXP();
-  if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.u,P.l) + " " + short(P.c); $("lesson").style.setProperty("--cc", P.c.color) }
+  if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.u,P.l) + " " + short(P.c); $("lesson").style.cssText = cvar(P.c) }
   const f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
   $("lbar").style.width = (end ? 100 : P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false; nb.hidden = false;

@@ -22,5 +22,5 @@ const U=[
  {t:"The smallest particles",g:"Quarks, electrons and the four forces: the payoff.",L:[]},
  {t:"Everyday machines and finding faults",g:"Fridges, microwaves, phones and cars, and how to find what broke.",L:[]}
 ];
-return {id:"physics",short:"Physics",icon:"atom",title:"Physics: how things work",blurb:"From machines you know down to the smallest particles.",color:"#6b5785",modules:U,counts:[1,5,5,5,4,4,4,6]};
+return {id:"physics",short:"Physics",icon:"atom",title:"Physics: how things work",blurb:"From machines you know down to the smallest particles.",color:"#4d9bff", deep:"#2456c9",modules:U,counts:[1,5,5,5,4,4,4,6]};
 })());

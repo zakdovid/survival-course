@@ -151,5 +151,5 @@ const U=[
  {t:"Commodities",g:"Gold, oil, spot vs futures and what moves prices.",L:[]},
  {t:"The complex stuff",g:"Options, shorting, hedge funds and private equity.",L:[]}
 ];
-return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Know what every finance term means, with real examples.",color:"#3d6b66",modules:U,counts:[6,8,6,7,5,5,5]};
+return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Know what every finance term means, with real examples.",color:"#3fb618", deep:"#2b7d10",modules:U,counts:[6,8,6,7,5,5,5]};
 })());

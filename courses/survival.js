@@ -243,5 +243,5 @@ const HERO=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria
         <g transform="translate(300 152)"><path d="M0 44 L40 0 L80 44Z" fill="#ff6a13"/><path d="M40 0 L80 44 H58 L40 14Z" fill="#d65200"/><path d="M34 44 L40 26 L46 44Z" fill="#2c1a10"/></g>
         <g transform="translate(400 182)"><path d="M0 14 L10 0 L20 14Z" fill="#ffb347"/><path d="M5 14 L10 5 L15 14Z" fill="#fff1a8"/><rect x="-4" y="13" width="28" height="4" rx="2" fill="#5a3a22"/></g>
       </svg>`;
-return {id:"survival",short:"Survival",icon:"tent",title:"Survival skills",blurb:"Stay alive, stay found: priorities, shelter, water, fire, navigation and first aid.",color:"#2f4a38",modules:U,counts:COUNTS,videos:V,pics:PICS,hero:HERO};
+return {id:"survival",short:"Survival",icon:"tent",title:"Survival skills",blurb:"Stay alive, stay found: priorities, shelter, water, fire, navigation and first aid.",color:"#58cc02", deep:"#317a00",modules:U,counts:COUNTS,videos:V,pics:PICS,hero:HERO};
 })());

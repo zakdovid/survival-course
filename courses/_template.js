@@ -24,7 +24,7 @@ const U=[
 // Optional pictures: an SVG string keyed by the exact card heading.
 const PICS={"Card heading":`<svg viewBox="0 0 360 180"><rect width="360" height="180" fill="#eee"/></svg>`};
 return {id:"my-course",          // unique, never change it once you've started (progress is saved under it)
-        title:"My course", blurb:"One line for the home screen.", color:"#1f3d2b",
+        title:"My course", blurb:"One line for the home screen.", color:"#58cc02", deep:"#317a00",
         modules:U, counts:[2,5],   // optional: planned lessons per module, to show "N more being written"
         pics:PICS,                 // optional
         videos:[{id:"v1",t:"Video title",s:"Channel · YouTube",u:"https://youtube.com/..."}]}; // optional
