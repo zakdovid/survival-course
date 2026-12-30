@@ -392,10 +392,12 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 #lesson .why{font-size:17px;font-weight:600;margin:12px 0 0}
 .pt{display:flex;gap:12px;background:#ffd166;color:#14231a;border-radius:18px;padding:16px;margin:16px 0}.pt svg{flex:none}.pt b{display:block;font-size:20px;line-height:1.2;font-weight:900}.pt span{display:block;font-size:17px;line-height:1.4;margin-top:4px}
 .rcl{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;margin:14px 0}.rcl b{font-size:18px}.rcl ol{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.4;display:grid;gap:5px}
-/* a word you can tap: a faint red squiggle, pale on the colored pages where red wouldn't show */
-.term-h{--sq:rgba(217,45,32,.5);cursor:pointer;padding:8px 0;border-radius:4px;-webkit-text-decoration:underline wavy var(--sq) 1px;text-decoration:underline wavy var(--sq) 1px;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}
-.vivid .term-h{--sq:rgba(255,205,195,.7)}.vivid .pt .term-h,.vivid .rule .term-h,#defb .term-h{--sq:rgba(217,45,32,.6)}
-.term-h.on{background:rgba(255,190,60,.3) content-box}
+/* a word you can tap: a row of round dots just under it, as Duolingo does */
+.term-h{--dot:#d9480f;cursor:pointer;text-decoration:none;padding:6px 0 7px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:radial-gradient(circle,var(--dot) 1.9px,transparent 2.3px) left bottom/8px 5px round no-repeat;-webkit-tap-highlight-color:transparent}
+.vivid .term-h{--dot:#ffd166}.vivid .pt .term-h,.vivid .rule .term-h,#lesson #fb .term-h{--dot:currentColor}#lesson #defb .term-h,#defb .term-h{--dot:#d9480f}
+h2 .term-h{padding-bottom:2px;background-size:9px 5px}
+.term-h.on{background-color:rgba(255,190,60,.35)}
+:is(h2,p,.bt,.pt span,.rule,#fb span):has(>.term-h){line-height:1.6}
 #defb{position:fixed;z-index:30;background:#fff;color:#14231a;border-radius:16px;padding:12px 16px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);animation:pop .16s ease-out}
 #defb .dh{display:flex;align-items:center;gap:4px}#defb b{font-size:19px;font-weight:900;line-height:1.3}#defb p{margin:2px 0 0;font-size:17px;line-height:1.45;font-weight:600}#defb small{display:block;margin-top:6px;font-size:14px;font-weight:700}
 #defb .dh button{display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 -8px -14px;border:0;background:none;color:inherit}

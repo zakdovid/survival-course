@@ -453,14 +453,14 @@ function mix(o) { const ix = o.map((x,i) => i); if (o.length < 3 && /^true$/i.te
 // ---------- pages (lesson.p): each one holds everything needed to answer it ----------
 // [[term]] is tappable and shows its meaning from the course's `terms`
 const terms = t => t.replace(/\[\[(.+?)\]\]/g, (_, w) => WORDS.mark(w));
-// Words defined earlier in the course get the squiggle on their own (words.js), each time the lesson screen changes.
+// Words defined earlier in the course get their dots on their own (words.js), each time the lesson screen changes.
 // Until a question is answered, a word whose meaning would give the answer away stays plain.
-function squiggle() { const s = P && P.steps[P.i]; if (!s || ["w","rt","cd"].includes(s.k)) return;
+function dotWords() { const s = P && P.steps[P.i]; if (!s || ["w","rt","cd"].includes(s.k)) return;
   const pos = [P.u, P.l, (P.L.p || []).findIndex(p => p === s.nw || p === s.q || (p.st && p.st === s.st))];
   const q = s.k === "st" ? P.sq : P.checked || $("fb").innerHTML ? null : s.q || s.nw || s.v, c = P.c;
   const ok = w => w.at && (WORDS.after(pos, w.at) || (c.any && (w.at[0] !== P.u || w.at[1] !== P.l))) && !WORDS.tells(w, q);
   WORDS.under($("lbody"), c, ok); WORDS.under($("fb"), c, ok) }
-{ const o = new MutationObserver(squiggle); for (const k of ["lbody","fb"]) o.observe($(k), {childList:true, subtree:true}) }
+{ const o = new MutationObserver(dotWords); for (const k of ["lbody","fb"]) o.observe($(k), {childList:true, subtree:true}) }
 WORDS.wire(() => P ? P.c : course(), (u,l) => num(P ? P.c : course(), u, l));
 // Pinned picture. art: a drawing from SKETCH in scenes.js · paper: an exam question, with <mark> on the words to notice · body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
 const drawPic = p => p.art ? `<svg class="art" viewBox="0 0 340 186" role="img" aria-label="${esc(p.alt || "")}">${SKETCH[p.art]}</svg>` : p.paper ? `<div class="paper">${p.paper}${p.o ? `<ol>${p.o.map((x,i) => `<li class="${i === p.a ? "y" : ""}">${x}</li>`).join("")}</ol>` : ""}</div>` : (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
