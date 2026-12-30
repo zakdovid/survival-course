@@ -119,4 +119,4 @@ The engine plays these for every course (`rewards.js` holds the sounds, buzz, mo
 
 ## Progress
 
-Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal), finished lessons and videos per course, and missed questions waiting for review (`qr`).
+Saved on the phone under `learn-v1`: XP, a log of lessons per day (used for day streak, week streak, best streak and the daily goal; a Saturday with no lesson neither adds to nor ends a streak), finished lessons and videos per course, and missed questions waiting for review (`qr`).

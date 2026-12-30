@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v44"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v45"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -34,16 +34,24 @@ const course = () => COURSES.find(c => c.id === G.cur);
 
 // ---------- streaks, weeks, levels ----------
 const activeDays = () => Object.keys(G.log).filter(k => G.log[k] > 0).sort();
-function dayStreak() { let n = 0; const d = new Date(); const first = activeDays()[0]; if (!first) return 0;
-  const ok = x => G.log[ymd(x)] > 0 || (ymd(x) >= first && caughtUp(x));
-  if (!ok(d)) d.setDate(d.getDate()-1); while (ok(d) && n < 3650) { n++; d.setDate(d.getDate()-1) } return n }
+// Shabbat is a day off: a Saturday with no lesson doesn't add to a streak, and doesn't end it either.
+const REST_DAY = 6;
+const plus = (d, n) => { const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() + n); return x };
+const kept = d => G.log[ymd(d)] > 0 || (ymd(d) >= (activeDays()[0] || "9") && ymd(d) <= today() && caughtUp(d)); // a day that counts
+const off = d => d.getDay() === REST_DAY && !kept(d);
+function dayStreak() { const first = activeDays()[0]; if (!first) return 0;
+  let n = 0, d = plus(new Date(), 0); if (!kept(d)) d = plus(d, -1);
+  for (; ymd(d) >= first; d = plus(d, -1)) if (kept(d)) n++; else if (!off(d)) break;
+  return n }
+// part of a streak on the calendar: a day that counts, or a Shabbat with the streak alive on both sides (or still open after it)
+const inRun = d => kept(d) || (off(d) && ymd(d) <= today() && kept(plus(d,-1)) && (kept(plus(d,1)) || ymd(plus(d,1)) >= today()));
 const monday = d => { const x = new Date(d); x.setHours(12); x.setDate(x.getDate() - (x.getDay()+6)%7); return x };
 function weekStreak() { const wk = new Set(activeDays().map(s => ymd(monday(new Date(s+"T12:00")))));
   let n = 0; const d = monday(new Date()); if (!wk.has(ymd(d))) d.setDate(d.getDate()-7);
   while (wk.has(ymd(d))) { n++; d.setDate(d.getDate()-7) } return n }
-function bestStreak() { let best = 0, run = 0, prev = null;
-  for (const s of activeDays()) { const d = new Date(s+"T12:00");
-    run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d } return best }
+function bestStreak() { const first = activeDays()[0]; if (!first) return 0; let best = 0, run = 0;
+  for (let d = new Date(first+"T12:00"); ymd(d) <= today(); d = plus(d, 1)) { if (kept(d)) best = Math.max(best, ++run); else if (!off(d)) run = 0 }
+  return best }
 const PER_LEVEL = 100;
 const level = () => Math.floor(G.xp / PER_LEVEL) + 1;
 const todayCount = () => G.log[today()] || 0;
@@ -118,22 +126,31 @@ function nextLesson(c) { const d = cs(c.id).done;
   return null }
 
 // ---------- home ----------
-let selDay = today();
+let selDay = today(), calM = today().slice(0,7); // the day and the month shown on the streak page
 // what you did on a day: exact lessons from now on; for earlier days, which course (or just how many)
 function dayList(k) {
-  const exact = (G.ld || {})[k] || [];
-  let rows = exact.map(x => { if (x.r) return `<div class="dl"><i class="ci sm" style="background:var(--moss)">${lu("rotate-ccw",18,2.2)}</i><b>Reviewed ${x.r} question${x.r>1?"s":""}</b></div>`; const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l];
-    return `<div class="dl" style="--cc:${c.color}"><i class="ci sm" style="background:var(--cc)">${cicon(c)}</i><b>${L ? L.t : c.title}</b></div>` });
-  if (!exact.length) { COURSES.forEach(c => { const n = (cs(c.id).hist || []).filter(d => d === k).length; for (let i = 0; i < n; i++) rows.push(`<div class="dl" style="--cc:${c.color}"><i class="ci sm" style="background:var(--cc)">${cicon(c)}</i><b>${c.title}</b></div>`) });
-    const extra = (G.log[k] || 0) - rows.length; if (extra > 0) rows.push(`<div class="dl"><i class="ci sm" style="background:var(--lock)">${ICON.check}</i><b>${extra} lesson${extra>1?"s":""}</b></div>`) }
-  return `<div class="daylist">${rows.join("") || `<p class="note" style="text-align:center">–</p>`}</div>`;
+  const row = (c, small, t, at) => `<${at ? "button" : "div"} class="drow" ${at || ""} style="${c ? cvar(c) : ""}">${c ? cover(c) : `<span class="ph none">${lu("rotate-ccw",26,2)}</span>`}<span class="tx">${small ? `<small>${small}</small>` : ""}<b>${t}</b></span>${lu("check",20,3)}</${at ? "button" : "div"}>`;
+  const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`, exact = (G.ld || {})[k] || [];
+  const rows = exact.map(x => { if (x.r) return row(null, "Review", many(x.r, "question")); const c = COURSES.find(y => y.id === x.c); if (!c) return "";
+    const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l];
+    return L ? row(c, `${esc(short(c))} ${num(u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`) : row(c, "", c.title) });
+  if (!exact.length) { COURSES.forEach(c => { const n = (cs(c.id).hist || []).filter(d => d === k).length; for (let i = 0; i < n; i++) rows.push(row(c, "", c.title)) });
+    const extra = (G.log[k] || 0) - rows.length; if (extra > 0) rows.push(row(null, "", many(extra, "lesson"))) }
+  return rows.join("");
 }
 function renderStreak() {
-  const m = monday(new Date()); const names = ["M","T","W","T","F","S","S"];
-  const week = names.map((n,i) => { const d = new Date(m); d.setDate(m.getDate()+i); const k = ymd(d), on = G.log[k] > 0, t = k === today();
-    return `<button class="wd ${on?"on":""} ${t?"today":""} ${k===selDay?"sel":""}" data-day="${k}" aria-label="${k}${on?", "+G.log[k]+" lessons":""}"><span>${n}</span><i>${on?ICON.flame:""}</i></button>` }).join("");
-  $("streakv").innerHTML = `<div class="stats"><div class="st"><b>${ICON.flame}${dayStreak()}</b><span>days</span></div><div class="st"><b>${weekStreak()}</b><span>weeks</span></div><div class="st"><b>${bestStreak()}</b><span>best</span></div></div>
-  <div class="panel"><div class="week" style="margin:0">${week}</div>${dayList(selDay)}</div>`;
+  const T = today(), first = (activeDays()[0] || T).slice(0,7), m = new Date(calM+"-01T12:00"), lead = (m.getDay()+6)%7, days = new Date(m.getFullYear(), m.getMonth()+1, 0).getDate();
+  const cells = Array.from({length: days}, (_, i) => { const d = plus(m, i), k = ymd(d), on = inRun(d), rest = off(d), col = (lead+i)%7;
+    const L = !col || !i || !inRun(plus(d,-1)), R = col === 6 || i === days-1 || !inRun(plus(d,1)), n = G.log[k] || 0;
+    const say = d.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}) + (n ? `, ${n} lesson${n>1?"s":""}` : rest ? ", Shabbat" : "");
+    return `<button class="cd${on?" on":""}${L?" l":""}${R?" r":""}${k===T?" today":""}${kept(d)?" cdone":""}" ${i?"":`style="grid-column:${lead+1}"`} data-day="${k}" aria-pressed="${k===selDay}" aria-label="${say}" ${k>T?"disabled":""}><i>${rest && on ? lu("moon",18,2.2) : i+1}</i></button>` }).join("");
+  const wk = weekStreak(), ds = dayStreak(), sd = new Date(selDay+"T12:00"), list = dayList(selDay);
+  const label = selDay === T ? "Today" : sd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
+  const name = m.toLocaleDateString("en-US", {month:"long", ...(calM.slice(0,4) === T.slice(0,4) ? {} : {year:"numeric"})});
+  $("streakv").innerHTML = `<div class="shero">${lu("flame",52,1.8)}<b>${ds}</b><span>${ds===1?"day":"days"}</span><small>${wk} ${wk===1?"week":"weeks"}<br>Best ${bestStreak()}</small></div>
+  <section class="cal"><div class="calh"><h2>${name}</h2><button data-mon="-1" aria-label="Previous month" ${calM<=first?"disabled":""}>${lu("chevron-left",22,2.4)}</button><button data-mon="1" aria-label="Next month" ${calM>=T.slice(0,7)?"disabled":""}>${lu("chevron-left",22,2.4)}</button></div>
+  <div class="calg dow" aria-hidden="true">${["M","T","W","T","F","S","S"].map(x => `<span>${x}</span>`).join("")}</div><div class="calg">${cells}</div></section>
+  <h2 class="dayh">${label}</h2>${list || `<p class="note">${off(sd) ? "Shabbat" : selDay === T ? "No lessons yet" : "No lessons"}</p>`}`;
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
@@ -555,8 +572,11 @@ $("s-cnews").addEventListener("click", () => tab("cnews"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
-$("b-streak").addEventListener("click", () => { selDay = today(); sheet("streak") });
-$("streakv").addEventListener("click", e => { const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; renderStreak() } });
+$("b-streak").addEventListener("click", () => { selDay = today(); calM = selDay.slice(0,7); sheet("streak") });
+$("streakv").addEventListener("click", e => { const again = q => { renderStreak(); const b = $("streakv").querySelector(q); if (b) b.focus({preventScroll:true}) };
+  const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; again(`[data-day="${selDay}"]`); return }
+  const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
+  const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
