@@ -25,7 +25,7 @@ sideB:'<rect x="8" y="16" width="144" height="88" rx="12" fill="#ffefc4"/><path 
 dry:'<circle cx="68" cy="48" r="28" fill="#2f7fe6"/><path d="M90 32h40v32H90z" fill="#2563c0"/><path d="m58 72 12 38h18L80 72z" fill="#2563c0"/><circle cx="68" cy="48" r="11" fill="#bfe0ff"/>'
 };
 // Bigger pictures for idea pages (`pic:{art:"name", alt}`), 340 by 186. People and an agent in the middle.
-window.ART = (() => {
+window.SKETCH = (() => {
 const man = (x, c, h, t) => `<g transform="translate(${x} 92)"><path d="M-26 62c0-26 10-38 26-38s26 12 26 38z" fill="${c}"/><path d="M8 25c11 4 18 15 18 37H12z" fill="#0002"/><circle cy="6" r="17" fill="#f4c9a0"/><path d="M-18 6C-20-20 20-20 18 6 12-4-6-6-18 6z" fill="${h}"/></g><text x="${x}" y="172">${t}</text>`;
 const bub = (x, w, t, c = "#fff") => `<rect x="${x-w/2}" y="24" width="${w}" height="26" rx="13" fill="${c}"/><text x="${x}" y="42">${t}</text>`;
 const arr = (a, b, c = "#1c1c1f") => `<path d="M${a} 104H${b}" stroke="${c}" stroke-width="5"/><path d="M${b} 95L${b + (b > a ? 13 : -13)} 104L${b} 113z" fill="${c}"/>`;

@@ -2,7 +2,7 @@
 // Nothing in here is specific to one subject.
 {
 const APP_V = "learn-v64"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
-const COURSES = window.COURSES || [];
+const ALL = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -10,30 +10,36 @@ const today = () => ymd(new Date());
 
 // ---------- saved progress (one record for every course) ----------
 const K = "learn-v1";
+// "See the app as new" (Settings): a pretend first day. It is kept in sessionStorage, so the real record in localStorage is never opened or changed,
+// and closing the app ends it. Only courses with a `why` can be added there for now.
+const TRY = (() => { try { return !!(window.TRY || sessionStorage.getItem("try")) } catch(e) { return !!window.TRY } })();
+const box = () => TRY ? sessionStorage : localStorage;
 let G = {xp:0, log:{}, goal:1, cur:null, c:{}, fb:[], mail:""};
-try { const r = localStorage.getItem(K); if (r) G = Object.assign(G, JSON.parse(r)); else {
+try { const r = box().getItem(K); if (r) G = Object.assign(G, JSON.parse(r)); else if (!TRY) {
   const old = JSON.parse(localStorage.getItem("survival-v1") || "null"); // progress from the first survival-only version
   if (old) { G.xp = old.xp||0; (old.days||[]).forEach(d => G.log[d] = Math.max(1, G.log[d]||0));
     G.c.survival = {done: old.done||[], vids: old.vids||[]}; G.fb = old.fb||[]; G.mail = old.mail||""; G.cur = "survival"; }
 }} catch(e) {}
-const save = () => { try { localStorage.setItem(K, JSON.stringify(G)) } catch(e) {} };
-if (!COURSES.find(c => c.id === G.cur)) G.cur = COURSES[0] && COURSES[0].id;
+const save = () => { try { box().setItem(K, JSON.stringify(G)) } catch(e) {} };
+const COURSES = TRY ? ALL.filter(c => (G.added || []).includes(c.id)) : [...ALL];
+const NEW = () => ALL.filter(c => c.why && !COURSES.includes(c)); // courses that can still be added
+if (!COURSES.find(c => c.id === G.cur)) G.cur = (COURSES[0] || NEW()[0] || {}).id;
 const cs = id => G.c[id] || (G.c[id] = {done:[], vids:[]});
 // A course rebuilt from scratch raises `rev`: finished lessons are saved by position, so the old ones would tick the wrong new lessons.
 // XP and streaks stay. The old list is kept under `old`.
-COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.rev)) return;
+ALL.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.rev)) return;
   if (st && st.done.length) { st.old = st.done; st.done = []; delete st.ord;
     Object.values(G.ld || {}).flat().forEach(x => { if (x.c === c.id) x.l = "old" }) }
   cs(c.id).rev = c.rev });
 // `pre`: lessons already finished elsewhere (like the AI email lessons), ticked once on first load.
-COURSES.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c.pre.join()) return;
+ALL.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c.pre.join()) return;
   c.pre.forEach(id => { if (!st.done.includes(id)) st.done.push(id) }); st.pre = c.pre.join() });
 // A lesson counts once a day however often it is redone. This collapses repeats saved before that rule; XP stays.
 Object.entries(G.ld || {}).forEach(([k, list]) => { const seen = new Set();
   G.ld[k] = list.filter(x => { if (x.r || x.l === "old") return true; const id = x.c + "|" + x.l; if (!seen.has(id)) { seen.add(id); return true }
     if (G.log[k] > 1) G.log[k]--; const h = cs(x.c).hist || [], i = h.lastIndexOf(k); if (i >= 0) h.splice(i, 1); return false }) });
 // Lessons that changed places (`moved`: {"old place": "new place"}) and tasks that used to be lessons (`was`), carried over once per phone.
-COURSES.forEach(c => { const all = {...(c.moved || {})}; (c.real || []).forEach(t => { if (t.was) all[t.was] = null });
+ALL.forEach(c => { const all = {...(c.moved || {})}; (c.real || []).forEach(t => { if (t.was) all[t.was] = null });
   if (!Object.keys(all).length) return; const st = cs(c.id), old = st.mv || [], map = Object.fromEntries(Object.entries(all).filter(([k, v]) => !old.includes(k + ">" + v)));
   const did = (c.real || []).filter(t => t.was && t.was in map && st.done.includes(t.was)).map(t => t.id); if (did.length) st.real = [...new Set([...(st.real || []), ...did])];
   st.done = st.done.map(id => id in map ? map[id] : id).filter(Boolean);
@@ -41,7 +47,9 @@ COURSES.forEach(c => { const all = {...(c.moved || {})}; (c.real || []).forEach(
   st.mv = Object.entries(all).map(([k, v]) => k + ">" + v) });
 delete G.rev;
 RW.on = () => G.snd !== 0;
-const course = () => COURSES.find(c => c.id === G.cur);
+const course = () => ALL.find(c => c.id === G.cur);
+// Someone who added a course without picking its exam doesn't see the units and pages marked `exam:1`. No answer saved means everything shows.
+const noExam = c => { const w = cs(c.id).why; return !!(w && c.why && !w.includes("exam")) };
 
 // ---------- streaks, weeks, levels ----------
 const activeDays = () => Object.keys(G.log).filter(k => G.log[k] > 0).sort();
@@ -126,7 +134,7 @@ const questionsDue = () => Object.entries(G.qr || {}).filter(([, r]) => r.due <=
 // ---------- the order of the units ----------
 // In a course with `any:1` the learner can drag units. `ord` in the saved course is a list of unit places as the file has them,
 // so finished lessons, tasks and cards keep their ids and only what's shown, and what comes next, follows the order.
-const unitOrder = c => { const all = c.modules.map((m,i) => i), o = c.any && cs(c.id).ord; if (!o) return all;
+const unitOrder = c => { const all = c.modules.map((m,i) => i).filter(i => !(c.modules[i].exam && noExam(c))), o = c.any && cs(c.id).ord; if (!o) return all;
   const k = o.filter((x,i) => all.includes(x) && o.indexOf(x) === i); return [...k, ...all.filter(i => !k.includes(i))] };
 const unitNo = (c,u) => unitOrder(c).indexOf(u) + 1;
 const num = (c,u,l) => unitNo(c,u)+"."+(l+1);
@@ -134,7 +142,7 @@ const num = (c,u,l) => unitNo(c,u)+"."+(l+1);
 const lic = (c, kind, t, size, w) => { const n = (((window.LICON || {})[c.id] || {})[kind] || {})[t]; return lu(n && LU[n] ? n : c.icon || "star", size, w) };
 const short = c => c.short || c.title;
 // ---------- course stats ----------
-const total = c => (c.counts || c.modules.map(m => m.L.length + (m.plan || []).length)).reduce((a,b) => a+b, 0);
+const total = c => (c.counts || unitOrder(c).map(i => c.modules[i].L.length + (c.modules[i].plan || []).length)).reduce((a,b) => a+b, 0);
 const lid = (u,l) => u+"-"+l;
 function nextLesson(c) { const d = cs(c.id).done;
   for (const u of unitOrder(c)) for (let l = 0; l < c.modules[u].L.length; l++) if (!d.includes(lid(u,l))) return [u,l];
@@ -192,15 +200,15 @@ function renderDaily() {
     const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l]; if (!L) return "";
     return drow(c, `${esc(short(c))} ${num(c,u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`, L.t) }).join("");
   $("daily").innerHTML = `
-  <div class="dprog" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
+  <div class="dprog" ${COURSES.length ? "" : "hidden"} aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
+  ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : !COURSES.length ? `<div class="none1"><h2>Nothing to learn yet</h2><button class="btn" data-goadd>Add a course</button></div>` : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
   ${did ? `<div class="dlist">${did}</div>` : ""}
   ${later.length ? `<details class="more"><summary aria-label="${later.length} courses not due yet">+${later.length}${lu("chevron-left",20,2.2)}</summary><div class="dlist">${later.map(c => row(lesson(c, 0))).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
   const pause = lu("pause",22,2.2);
   const play = lu("play",22,2.2);
-  $("set").innerHTML = `<button class="askset" data-snd aria-pressed="${G.snd !== 0}">${lu(G.snd === 0 ? "volume-x" : "volume-2",22,2)}Lesson sounds<span>${G.snd === 0 ? "Off" : "On"}</span></button><div class="panel" style="margin-top:18px">
+  $("set").innerHTML = `<button class="askset" data-try>${lu("eye",22,2)}${TRY ? "Back to my app" : "See the app as new"}<span>${TRY ? "" : "Your progress stays"}</span></button><button class="askset" data-snd aria-pressed="${G.snd !== 0}">${lu(G.snd === 0 ? "volume-x" : "volume-2",22,2)}Lesson sounds<span>${G.snd === 0 ? "Off" : "On"}</span></button><div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
     return `<div class="cad" style="${cvar(c)}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
@@ -208,6 +216,7 @@ function renderSet() {
   <details class="plan creds"><summary>Photo credits</summary>${Object.values(window.COVERS || {}).map(v => `<p><a href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}</a>, ${esc(v.by)}, ${v.l}</p>`).join("")}<p>Cropped and recolored.</p></details>`;
 }
 function renderHome() {
+  const add = NEW().map(c => `<button class="pcard ctop cadd" data-add="${c.id}" style="${cvar(c)}" aria-label="Add ${esc(c.title)}">${cover(c, 1)}<span class="tx"><span><b>${c.title}</b><small>${c.blurb}</small></span><i aria-hidden="true">+</i></span></button>`).join("");
   const did = c => cs(c.id).done.length, last = c => (cs(c.id).hist || []).at(-1) || "";
   const soon = COURSES.filter(c => !hasLessons(c) && !did(c)), live = COURSES.filter(c => !soon.includes(c));
   // the one you studied last comes first and large, then the others you've started, then the rest
@@ -215,8 +224,22 @@ function renderHome() {
   const say = c => `aria-label="${esc(c.title)}, ${did(c)} of ${total(c)} lessons"`, pr = c => `<span class="pr">${did(c)}/${total(c)}${did(c) ? `<span class="bar"><i style="width:${did(c)/total(c)*100}%"></i></span>` : ""}</span>`;
   $("home").innerHTML = (top ? `<button class="pcard ctop" data-c="${top.id}" style="${cvar(top)}" ${say(top)}>${cover(top, 1)}<span class="tx"><b>${top.title}</b>${pr(top)}</span></button>` : "")
   + `<div class="cgrid">${rest.map(c => `<button class="ctile" data-c="${c.id}" style="${cvar(c)}" ${say(c)}>${cover(c)}<b>${c.title}</b>${pr(c)}</button>`).join("")}</div>`
-  + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "");
+  + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "")
+  + (add ? `<h2 class="newh">New courses</h2>${add}` : "");
 }
+// ---------- adding a course: why you want it (`why` in the course file), then its route ----------
+let AD = null; // {c, on: the reasons picked}
+function renderAdd() { if (!AD) return; const {c, on} = AD;
+  $("add").innerHTML = `<div class="addc" style="${cvar(c)}">${cover(c, 1)}</div><h2>${c.why.q}</h2><p class="note">Pick one or both.</p>
+  ${c.why.o.map(o => `<button class="tk wy" data-why="${o.id}" aria-pressed="${on.includes(o.id)}"><i>${lu(o.icon,26,2)}</i><span><b>${o.t}</b><small>${o.s}</small></span><em>${lu("check",18,3.4)}</em></button>`).join("")}
+  <button class="btn" data-addgo ${on.length ? "" : "disabled"}>Add course</button>` }
+$("add").addEventListener("click", e => { const w = e.target.closest("[data-why]");
+  if (w) { const id = w.dataset.why; AD.on = AD.on.includes(id) ? AD.on.filter(x => x !== id) : [...AD.on, id]; renderAdd(); $("add").querySelector(`[data-why="${id}"]`).focus({preventScroll:true}); return }
+  if (e.target.closest("[data-addgo]")) { const {c, on} = AD; AD = null; cs(c.id).why = on; G.added = [...(G.added || []), c.id]; COURSES.push(c); G.cur = c.id; save(); tab("path") } });
+// Settings, and the bar shown while looking at the app as new
+document.addEventListener("click", e => { if (e.target.closest("[data-goadd]")) { tab("home"); return } if (!e.target.closest("[data-try]")) return;
+  try { sessionStorage.removeItem(K); if (TRY) sessionStorage.removeItem("try"); else sessionStorage.setItem("try", "1"); location.reload() } catch(x) {} });
+$("tryb").hidden = !TRY; document.body.classList.toggle("try", TRY);
 
 // ---------- Real life: optional tasks for outside the app (`real` in a course file) ----------
 // Finishing a unit opens its tasks: a side trip on the route, and a line in the Real life tab. Nothing waits for them, and they give no XP.
@@ -244,11 +267,11 @@ function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
   const inC = ["path","vids","cnews","real"].includes(tabNow);
-  const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", streak:"Streak", xpv:"Level"}[tabNow];
-  const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
+  const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", add:"New course", streak:"Streak", xpv:"Level"}[tabNow];
+  const back = (inC || ["add","set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
   $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>`;
   document.title = inC ? c.title : "Learn";
-  renderDaily(); renderHome(); renderSet(); renderStreak(); renderXP(); renderNews();
+  renderDaily(); renderHome(); renderAdd(); renderSet(); renderStreak(); renderXP(); renderNews();
   document.body.classList.toggle("inc", inC); headBar();
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").hidden = !inC; $("hero").style.cssText = cvar(c); $("units").style.cssText = cvar(c);
@@ -277,7 +300,7 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { hideUndo(); const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
-  P = {c, u, l, L, viv, steps: L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.nw ? {k:"nw", nw:p} : p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  P = {c, u, l, L, viv, steps: L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.filter(p => !(p.exam && noExam(c))).map(p => p.nw ? {k:"nw", nw:p} : p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lnum").textContent = num(c,u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.cssText = cvar(c); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) return;
@@ -429,8 +452,8 @@ function mix(o) { const ix = o.map((x,i) => i); if (o.length < 3 && /^true$/i.te
 // ---------- pages (lesson.p): each one holds everything needed to answer it ----------
 // [[term]] is tappable and shows its meaning from the course's `terms`
 const terms = t => t.replace(/\[\[(.+?)\]\]/g, (_, w) => `<button class="term-h" data-term="${esc(w.toLowerCase())}">${w}</button>`);
-// Pinned picture. art: a drawing from ART in scenes.js · paper: an exam question, with <mark> on the words to notice · body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
-const drawPic = p => p.art ? `<svg class="art" viewBox="0 0 340 186" role="img" aria-label="${esc(p.alt || "")}">${ART[p.art]}</svg>` : p.paper ? `<div class="paper">${p.paper}${p.o ? `<ol>${p.o.map((x,i) => `<li class="${i === p.a ? "y" : ""}">${x}</li>`).join("")}</ol>` : ""}</div>` : (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
+// Pinned picture. art: a drawing from SKETCH in scenes.js · paper: an exam question, with <mark> on the words to notice · body: muscles, 1 main 2 helper · bars: amounts side by side [label, size, text, class]
+const drawPic = p => p.art ? `<svg class="art" viewBox="0 0 340 186" role="img" aria-label="${esc(p.alt || "")}">${SKETCH[p.art]}</svg>` : p.paper ? `<div class="paper">${p.paper}${p.o ? `<ol>${p.o.map((x,i) => `<li class="${i === p.a ? "y" : ""}">${x}</li>`).join("")}</ol>` : ""}</div>` : (p.t ? `<b class="pich">${p.t}</b>` : "") + (p.body ? `${bodyPic(p.body)}<div class="keyl">${p.main ? `<span class="m1">${p.main}</span>` : ""}${p.help ? `<span class="m2">${p.help}</span>` : ""}</div>`
   : `<div class="hbars">${p.bars.map(([l,v,t,k]) => `<div><span>${l}</span><i><em class="${k||""}" style="width:${v / Math.max(...p.bars.map(x => x[1])) * 100}%"></em></i><b>${t}</b></div>`).join("")}</div>`);
 const showEnd = el => el.scrollIntoView({block:"end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 // Idea page: unfolds a tap at a time. b: text · q: question (try:1 is a guess, not scored) · pt: the idea's name · rc: short list · pic: changes the picture, 0 takes it away
@@ -617,11 +640,12 @@ $("undo").addEventListener("click", () => { if (!undo) return; Object.assign(und
 $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if (!t) return; const st = cs(G.cur), id = t.dataset.v;
   st.vids = st.vids.includes(id) ? st.vids.filter(x => x !== id) : [...st.vids, id]; save(); render() });
 $("home").addEventListener("click", e => {
+  const a = e.target.closest("[data-add]"); if (a) { AD = {c: ALL.find(c => c.id === a.dataset.add), on: []}; tab("add"); return }
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
 // ---------- news feed (articles in feed.js) ----------
 // Subjects with news: every course, plus Tech, which has no course.
-const subj = id => id === "tech" ? "Tech" : (c => c && short(c))(COURSES.find(c => c.id === id));
+const subj = id => id === "tech" ? "Tech" : (c => c && short(c))(ALL.find(c => c.id === id));
 const FEED = (window.FEED || []).filter(s => subj(s.c)).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 const seen = id => !!(G.news && G.news[id]);
 let newsC = "";
@@ -673,8 +697,8 @@ $("gclose").addEventListener("click", () => { $("gamev").classList.remove("open"
 // ---------- tabs ----------
 let tabNow = "daily";
 const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews","real"].includes(w);
-  for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","news","cnews","path","vids","real","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && (inC || w === "add")));
+  for (const k of ["daily","home","news","cnews","path","vids","real","fb","set","streak","xpv","add"]) $("v-"+k).hidden = w !== k;
   $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-real").setAttribute("aria-pressed", w === "real"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0);
   // deep into a course, start at the next lesson instead of the top
@@ -696,7 +720,7 @@ $("streakv").addEventListener("click", e => { if (e.target.closest("[data-cards]
   const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
   const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real"].includes(tabNow) ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real","add"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   if (e.target.closest("[data-snd]")) { G.snd = G.snd === 0 ? 1 : 0; save(); renderSet(); if (G.snd) RW.chime(1); return }
@@ -709,7 +733,10 @@ $("daily").addEventListener("click", e => {
 
 // ---------- feedback, saved offline and sent by email ----------
 const stamp = () => { const d = new Date(); return today()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0") };
-const addFb = (text, where) => { text = text.trim(); if (!text) return false; G.fb.push({t:text, w:where, d:stamp(), sent:false}); save(); drawFb(); return true };
+const addFb = (text, where) => { text = text.trim(); if (!text) return false; const n = {t:text, w:where, d:stamp(), sent:false}; G.fb.push(n); save();
+  // a note written while looking at the app as new is worth keeping, so it is the one thing that also goes into the real record
+  if (TRY) try { const r = JSON.parse(localStorage.getItem(K)); if (r) { (r.fb = r.fb || []).push({...n, w: n.w + " (as new)"}); localStorage.setItem(K, JSON.stringify(r)) } } catch(e) {}
+  drawFb(); return true };
 const pending = () => G.fb.filter(f => !f.sent);
 const body = () => pending().map(f => "- ["+f.w+", "+f.d+"] "+f.t).join("\n");
 function drawFb() { const n = pending().length; $("fbn").textContent = n || "";
@@ -727,7 +754,7 @@ $("lfbsave").addEventListener("click", () => { if (P && addFb($("lfbtxt").value,
 
 window.SURV = {open:(u,l) => open(u,l), get P() { return P }, FEED, get R() { return R }, get G() { return G }, tab};
 document.addEventListener("keydown", e => { if (e.key === "Escape" && R) { closeReader(); return } if (e.key === "Escape" && P && e.target.tagName !== "TEXTAREA") close() });
-drawFb(); tab("daily"); save();
+drawFb(); tab(TRY && !COURSES.length ? "home" : "daily"); save();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   // When a new version installs, reload once so it shows right away. Progress is in localStorage, so nothing is lost.
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
