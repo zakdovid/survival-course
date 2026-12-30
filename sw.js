@@ -1,6 +1,6 @@
 // Offline support. The app's own files are fetched fresh whenever the phone is online
 // (so new courses and fixes show up on the next open) and served from the saved copy when offline.
-const CACHE = "learn-v59";
+const CACHE = "learn-v60";
 // Photos never change, so they are kept across versions. Each one is saved the first time it is seen.
 const PHOTOS = "photos-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app.js", "./ask.js", "./icons.js", "./body.js", "./covers.js", "./rewards.js", "./can.js", "./feed.js", "./version.json",
