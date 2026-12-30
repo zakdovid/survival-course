@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v61"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v62"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -23,7 +23,6 @@ const cs = id => G.c[id] || (G.c[id] = {done:[], vids:[]});
 // XP and streaks stay. The old list is kept under `old`.
 COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.rev)) return;
   if (st && st.done.length) { st.old = st.done; st.done = [];
-    Object.keys(G.rev || {}).filter(k => k.startsWith(c.id + "|")).forEach(k => delete G.rev[k]);
     Object.values(G.ld || {}).flat().forEach(x => { if (x.c === c.id) x.l = "old" }) }
   cs(c.id).rev = c.rev });
 // `pre`: lessons already finished elsewhere (like the AI email lessons), ticked once on first load.
@@ -33,6 +32,14 @@ COURSES.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c
 Object.entries(G.ld || {}).forEach(([k, list]) => { const seen = new Set();
   G.ld[k] = list.filter(x => { if (x.r || x.l === "old") return true; const id = x.c + "|" + x.l; if (!seen.has(id)) { seen.add(id); return true }
     if (G.log[k] > 1) G.log[k]--; const h = cs(x.c).hist || [], i = h.lastIndexOf(k); if (i >= 0) h.splice(i, 1); return false }) });
+// Lessons that changed places (`moved`: {"old place": "new place"}) and tasks that used to be lessons (`was`), carried over once per phone.
+COURSES.forEach(c => { const all = {...(c.moved || {})}; (c.real || []).forEach(t => { if (t.was) all[t.was] = null });
+  if (!Object.keys(all).length) return; const st = cs(c.id), old = st.mv || [], map = Object.fromEntries(Object.entries(all).filter(([k, v]) => !old.includes(k + ">" + v)));
+  const did = (c.real || []).filter(t => t.was && t.was in map && st.done.includes(t.was)).map(t => t.id); if (did.length) st.real = [...new Set([...(st.real || []), ...did])];
+  st.done = st.done.map(id => id in map ? map[id] : id).filter(Boolean);
+  Object.values(G.ld || {}).flat().forEach(x => { if (x.c === c.id && x.l in map) x.l = map[x.l] || "old" });
+  st.mv = Object.entries(all).map(([k, v]) => k + ">" + v) });
+delete G.rev;
 RW.on = () => G.snd !== 0;
 const course = () => COURSES.find(c => c.id === G.cur);
 
@@ -83,13 +90,8 @@ const srcLinks = L => (L.s||[]).map(([n,u]) => `<a class="srcl" href="${u}" targ
 const srcBox = (L) => L.s && L.s.length ? `<details class="srcbox"><summary aria-label="Sources">${ICON.ext} ${L.s.length}</summary>${srcLinks(L)}</details>` : "";
 
 const cicon = c => lu(c.icon || "star", 22, 2);
-// ---------- "Do it" tasks come back after 2, 7 and 30 days ----------
 const GAPS = [2, 7, 30];
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d) };
-function schedule(cid, id, pass) { G.rev = G.rev || {}; const k = cid + "|" + id, r = G.rev[k] || {stage: 0};
-  if (pass) r.stage++; if (pass && r.stage > GAPS.length) { delete G.rev[k]; save(); return 0 }
-  const gap = pass ? GAPS[r.stage - 1] : 2; r.due = addDays(gap); G.rev[k] = r; save(); return gap }
-const reviewsDue = () => Object.entries(G.rev || {}).filter(([k, r]) => r.due <= today()).map(([k]) => { const [cid, id] = k.split("|"), c = COURSES.find(x => x.id === cid); if (!c) return null; const [u, l] = id.split("-").map(Number); return c.modules[u] && c.modules[u].L[l] ? {c, u, l, L: c.modules[u].L[l]} : null }).filter(Boolean);
 // ---------- missed questions come back: tomorrow, then after 2, 7 and 30 days ----------
 // G.qr["course|question text"] = {stage, due}. A miss at any point starts over. Oldest first, a few a day.
 const REVIEW_MAX = 5;
@@ -104,7 +106,7 @@ function findQ(k) { const i = k.indexOf("|"), c = COURSES.find(x => x.id === k.s
   for (let u = 0; u < c.modules.length; u++) for (let l = 0; l < c.modules[u].L.length; l++) { const L = c.modules[u].L[l], q = (L.Q || (L.ph ? photoQs(L) : (L.p || []).flatMap(scored))).find(x => x.q === t); if (q) return {c, u, l, L, q} }
   return null }
 // the questions on a page that count: the page itself, or the ones inside an idea page that aren't guesses
-const scored = p => p.st ? p.st.x.filter(x => x.q && !x.try) : p.k === "say" ? [] : [p];
+const scored = p => p.nw ? [] : p.st ? p.st.x.filter(x => x.q && !x.try) : p.k === "say" ? [] : [p];
 // ---------- photo lessons (lesson.ph): name the species from four look-alikes ----------
 // One question per species, under a permanent key, so a miss comes back like any other question.
 // G.ph[key] counts how often a species was shown, so each showing is a new photo until all have been seen.
@@ -173,10 +175,9 @@ function renderDaily() {
   const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (pd.length ? 1 : 0), tot = tc + left;
   const lesson = (c, n) => { const [u,l] = nextLesson(c), L = c.modules[u].L[l]; return {c, at:`data-d="${c.id}" data-u="${u}" data-l="${l}"`, k:`${esc(short(c))} ${num(u,l)}`, t:L.t, n: n > 1 ? n : 0, say:`${c.title}: ${L.t}`} };
   const list = [...(pd.length ? [{c:pd[0].c, at:"data-photos", k:"Photos", t:"Name that species", n:0, say:`Name ${pd.length} animals or plants from photos`}] : []),
-    ...reviewsDue().map(r => ({c:r.c, at:`data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}"`, k:`${esc(short(r.c))} ${num(r.u,r.l)}`, t:r.L.t, n:0, again:1, say:`Redo: ${r.L.t}`})),
     ...due.map(c => lesson(c, dueLeft(c)))];
-  const row = x => `<button class="drow" ${x.at} style="${cvar(x.c)}" aria-label="${esc(x.say)}">${cover(x.c)}<span class="tx"><small>${x.again ? lu("repeat",14,2.4) : ""}${x.k}</small><b>${x.t}</b></span>${x.n ? `<span class="n">${x.n}</span>` : ""}</button>`;
-  const big = x => `<button class="pcard dbig" ${x.at} style="${cvar(x.c)}" aria-label="Start ${esc(x.say)}">${cover(x.c, 1)}<span class="tx"><small>${x.again ? lu("repeat",15,2.4) : ""}${x.k}${x.n ? `<span class="n">${x.n}</span>` : ""}</small><b>${x.t}</b><span class="pbtn">${lu("play",18,2.4)}Start</span></span></button>`;
+  const row = x => `<button class="drow" ${x.at} style="${cvar(x.c)}" aria-label="${esc(x.say)}">${cover(x.c)}<span class="tx"><small>${x.k}</small><b>${x.t}</b></span>${x.n ? `<span class="n">${x.n}</span>` : ""}</button>`;
+  const big = x => `<button class="pcard dbig" ${x.at} style="${cvar(x.c)}" aria-label="Start ${esc(x.say)}">${cover(x.c, 1)}<span class="tx"><small>${x.k}${x.n ? `<span class="n">${x.n}</span>` : ""}</small><b>${x.t}</b><span class="pbtn">${lu("play",18,2.4)}Start</span></span></button>`;
   // finished today: the same rows in green, under what's left, newest last
   const drow = (c, small, t, at, say) => `<${at ? "button" : "div"} class="drow dn" ${at || ""} style="${cvar(c)}" aria-label="Done: ${esc(say)}">${cover(c)}<span class="tx"><small>${small}</small><b>${t}</b></span><i class="ok">${lu("check",18,3.4)}</i></${at ? "button" : "div"}>`;
   const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) { const c = COURSES.find(y => y.id === x.p); return c ? drow(c, "Photos", "Name that species", "", "Name that species") : "" }
@@ -209,11 +210,32 @@ function renderHome() {
   + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "");
 }
 
+// ---------- Real life: optional tasks for outside the app (`real` in a course file) ----------
+// Finishing a unit opens its tasks: a side trip on the route, and a line in the Real life tab. Nothing waits for them, and they give no XP.
+// Saved per course: `real` holds the ids done, `fold` the ones put off with "Not now".
+const has = (c, k, t) => (cs(c.id)[k] || []).includes(t.id);
+const realOpen = (c, t) => { const m = c.modules[t.after-1]; return has(c, "real", t) || unitDone(c, t.after-1) || (!m.L.length && !(m.plan || []).length && !(c.counts || [])[t.after-1]) };
+const realLeft = c => (c.real || []).filter(t => realOpen(c, t) && !has(c, "real", t));
+const realRow = (c, t, side) => { const ok = has(c, "real", t), on = realOpen(c, t);
+  return `<button class="tk ${ok ? "ok" : on ? "" : "lk"}" data-real="${t.id}" ${on ? "" : "disabled"}><i>${lu(t.icon,26,2)}</i><span><b>${t.t}</b><small>${ok ? "Done" : !on ? "Opens after unit " + t.after : side ? "Side trip, optional" : t.m}</small></span>${lu(ok ? "check" : on ? "chevron-left" : "lock",20,2.4)}</button>` };
+const sideTrips = (c, ui) => (c.real || []).filter(t => t.after === ui+1 && realOpen(c, t)).map(t => has(c, "real", t) || has(c, "fold", t)
+  ? `<button class="fold" data-real="${t.id}"><i>${lu(has(c, "real", t) ? "check" : t.icon,14,2.6)}</i>${has(c, "real", t) ? "Done: " : "Side trip: "}${t.t}</button>` : `<div class="side">${realRow(c, t, 1)}</div>`).join("");
+let RT = null;
+function taskSheet(c, id) { const t = c.real.find(x => x.id === id), ok = has(c, "real", t); RT = {c, t};
+  $("taskb").innerHTML = `<h2 id="taskt"><small>${t.m}, optional</small>${t.t}</h2><ol>${t.x.map(x => `<li>${x}</li>`).join("")}</ol><p class="ps"><b>You’ve got it when</b> ${t.ok}</p>${t.safe ? `<p class="safe">${lu("triangle-alert",18,2.4)} <span>${t.safe}</span></p>` : ""}${srcBox(t)}
+    <button class="btn" data-did autofocus>${ok ? "Close" : "I did it"}</button><button class="lnk" data-not>${ok ? "I haven’t done this" : "Not now"}</button>`;
+  $("taskd").showModal() }
+$("taskd").addEventListener("click", e => { const d = e.target.closest("[data-did]"), n = e.target.closest("[data-not]"); if (e.target === $("taskd")) { $("taskd").close(); return } if (!d && !n) return;
+  const {c, t} = RT, st = cs(c.id), ok = has(c, "real", t), put = (k, on) => st[k] = [...(st[k] || []).filter(x => x !== t.id), ...(on ? [t.id] : [])];
+  if (d && !ok) { put("real", 1); RW.chime(3); RW.vib() } else if (n) { put("real", 0); put("fold", 1) }
+  save(); $("taskd").close(); render() });
+document.addEventListener("click", e => { const t = e.target.closest("[data-real]"); if (t) taskSheet(course(), t.dataset.real) });
+
 // ---------- path for the current course ----------
 function render() {
   const c = course(), st = cs(c.id);
   $("xp").textContent = G.xp; $("streak").textContent = dayStreak();
-  const inC = ["path","vids","cnews"].includes(tabNow);
+  const inC = ["path","vids","cnews","real"].includes(tabNow);
   const PAGE = {daily:"Daily lessons", home:"Courses", news:"News", fb:"Feedback", set:"Settings", streak:"Streak", xpv:"Level"}[tabNow];
   const back = (inC || ["set","streak","xpv"].includes(tabNow)) ? `<button class="hback" data-back aria-label="${inC?"All courses":"Back"}">${lu("chevron-left",26,2.4)}</button>` : "";
   $("title").innerHTML = back + `<span>${inC ? esc(short(c)) : PAGE}</span>`;
@@ -229,13 +251,16 @@ function render() {
   $("units").innerHTML = c.modules.map((u,ui) => {
     const plan = u.plan ? `<details class="plan"><summary>${u.plan.length} ${u.L.length ? "more " : ""}coming</summary><ol start="${u.L.length+1}">${u.plan.map(x => `<li>${x}</li>`).join("")}</ol></details>` : "";
     const cnt = c.counts ? c.counts[ui] : u.L.length + (u.plan || []).length, dn = u.L.filter((l,li) => st.done.includes(lid(ui,li))).length;
-    const head = `<h2 class="unit ${u.L.length ? "" : "off"}"><span>${ui+1}</span>${u.t}${cnt ? `<em>${dn}/${cnt}</em>` : ""}</h2>`;
+    const head = `<h2 class="unit ${u.L.length || sideTrips(c, ui) ? "" : "off"}"><span>${ui+1}</span>${u.t}${cnt ? `<em>${dn}/${cnt}</em>` : ""}</h2>`;
     const state = u.L.map((l,li) => st.done.includes(lid(ui,li)) ? "done" : next && next[0] === ui && next[1] === li ? "now" : l.open ? "free" : "");
     return head + (u.L.length ? `<div class="route">${u.L.map((l,li) => { const s = state[li], x = wx(li), p = li ? wx(li-1) : 0, q = wx(li+1), reach = k => ["done","now"].includes(state[k]) ? "on" : "";
       const line = (li ? `<path class="${reach(li)}" d="M${(p+x)/2} -1V0C${(p+3*x)/4} 12.5 ${x} 25 ${x} 50"/>` : "") + (li < u.L.length-1 ? `<path class="${reach(li+1)}" d="M${x} 50C${x} 75 ${(3*x+q)/4} 87.5 ${(x+q)/2} 100V101"/>` : "");
-      return `<button class="node ${s}" data-u="${ui}" data-l="${li}" ${s ? "" : "disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${{done:", done", now:", start", free:", open"}[s] || ", locked"}"><svg class="ln" viewBox="0 0 136 100" preserveAspectRatio="none" aria-hidden="true">${line}</svg><i style="left:${x}px">${s === "done" ? lu("check",20,3) : s === "now" ? lu("play",30,2.2) : s === "free" ? lu("play",15,2.6) : lu("lock",15,2.4)}</i><span class="tx"><small>${num(ui,li)}</small><b>${l.t}</b></span></button>` }).join("")}</div>` : "") + plan }).join("");
+      return `<button class="node ${s}" data-u="${ui}" data-l="${li}" ${s ? "" : "disabled"} aria-label="Lesson ${num(ui,li)}: ${esc(l.t)}${{done:", done", now:", start", free:", open"}[s] || ", locked"}"><svg class="ln" viewBox="0 0 136 100" preserveAspectRatio="none" aria-hidden="true">${line}</svg><i style="left:${x}px">${s === "done" ? lu("check",20,3) : s === "now" ? lu("play",30,2.2) : s === "free" ? lu("play",15,2.6) : lu("lock",15,2.4)}</i><span class="tx"><small>${num(ui,li)}</small><b>${l.t}</b></span></button>` }).join("")}</div>` : "") + sideTrips(c, ui) + plan }).join("");
+  const T1 = c.real || [], left = realLeft(c).length;
+  $("s-real").hidden = !T1.length; $("s-real").innerHTML = `Real life${left ? `<em>${left}</em>` : ""}`;
+  $("real").innerHTML = T1.length ? `<p class="note">Optional. Try these whenever you like.</p>${T1.map(t => realRow(c, t)).join("")}` : "";
   const V = c.videos || [];
-  $("s-vids").hidden = !V.length; $("chead").hidden = !inC || ($("s-vids").hidden && $("s-cnews").hidden);
+  $("s-vids").hidden = !V.length; $("chead").hidden = !inC || ["s-vids","s-cnews","s-real"].every(k => $(k).hidden);
   $("vq").innerHTML = V.length ? V.map(v => { const on = st.vids.includes(v.id); return `<div class="item"><h3>${v.t}</h3><small>${v.s}</small><a class="go" href="${v.u}" target="_blank" rel="noopener" aria-label="Watch ${esc(v.t)}">▶</a><button class="tick ${on?"on":""}" data-v="${v.id}" aria-label="${on?"Watched":"Mark watched"}: ${esc(v.t)}" aria-pressed="${on}">${on?ICON.check:""}</button></div>` }).join("")
     : '';
 }
@@ -243,7 +268,7 @@ function render() {
 // ---------- lesson player ----------
 let P = null;
 function open(u,l) { hideUndo(); const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
-  P = {c, u, l, L, viv, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  P = {c, u, l, L, viv, steps: L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.nw ? {k:"nw", nw:p} : p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.cssText = cvar(c); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) return;
@@ -252,21 +277,17 @@ function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) ret
 function openPhotos() { hideUndo(); const Q = photosDue(); if (!Q.length) return;
   P = {...Q[0], photos: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("open"); draw() }
-function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
-function draw() {
+function close() { START.hush(); $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
+function draw() { START.hush();
   const s = P.steps[P.i], fin = s.k === "w" && !P.review && !P.photos, end = ["w","rt","cd"].includes(s.k);
   const le = $("lesson"); le.classList.toggle("fin", fin); le.classList.toggle("after", s.k === "rt" || s.k === "cd"); le.classList.toggle("vivid", !!P.viv && !fin && s.k !== "rt" && s.k !== "cd"); if (!P.i) glow(0); setXP();
   if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.u,P.l) + " " + short(P.c); $("lesson").style.cssText = cvar(P.c) }
   const f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
   $("lbar").style.width = (end ? 100 : P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false; nb.hidden = false;
-  if (s.k === "d") {
-    const D = P.L.do;
-    b.innerHTML = `<p class="kick">${lu("hand",16,2.4)} Do it</p>${pics[P.L.t]?`<figure class="pic">${pics[P.L.t]}</figure>`:""}<h2>${P.L.t}</h2><ol class="dosteps">${D.x.map(x => `<li>${x}</li>`).join("")}</ol>${D.safe?`<p class="safe">${lu("triangle-alert",18,2.4)} ${D.safe}</p>`:""}
-      <div class="opts"><button class="opt" data-i="0">${lu("check",18,3)} ${D.ok}</button><button class="opt" data-i="1">${lu("rotate-ccw",18,2.6)} Not yet</button></div><div class="extras">${srcBox(P.L)}</div>`;
-    nb.textContent = "Log it"; nb.disabled = true; P.sel = null; P.checked = false;
-  } else if (s.k === "r") { b.innerHTML = `<div class="rd">${P.L.rd}</div>`; nb.textContent = "I've finished it";
+  if (s.k === "r") { b.innerHTML = `<div class="rd">${P.L.rd}</div>`; nb.textContent = "I've finished it";
   } else if (s.k === "v") { drawV(s, b, nb);
+  } else if (s.k === "nw") { START.open(s.nw, b, pageKit); return;
   } else if (s.k === "st") { ideaOpen(s, b); return;
   } else if (s.k === "q" && s.q.k === "sort") { sortOpen(s, b, nb);
   } else if (s.k === "q" && s.q.k === "say") { sayOpen(s, b, nb);
@@ -286,7 +307,7 @@ function draw() {
     drawOrder(); nb.textContent = "Check"; nb.disabled = true;
   } else if (s.k === "q" && s.q.k === "photo") { photoOpen(s, b, nb);
   } else if (s.k === "q") {
-    b.innerHTML = `<h2>${terms(s.q.q)}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
+    b.innerHTML = `${START.top(s.q)}<h2 class="${s.q.sit ? "pq" : ""}">${terms(s.q.q)}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
     const replay = isReplay(), gain = (P.review || P.photos || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2)) + (P.got || 0); P.gain = gain;
@@ -300,6 +321,11 @@ function draw() {
   b.scrollTop = 0; $("nbz").hidden = true;
   if (s.k === "q" && s.q.k === "photo") RW.arm(optAt(s.q.a)); else if (s.k === "v" && s.v.k === "guess") RW.arm(optAt(s.v.a, "g"));
 }
+// What a start page (start.js) can use: the foot of the lesson, the rewards and the next page.
+const pageKit = {
+  foot(cls, text, label, on = true) { $("lfoot").className = "lfoot " + cls; $("fb").innerHTML = text || ""; $("next").textContent = label || "Continue"; $("next").disabled = !on; $("next").hidden = label === null },
+  part(k) { $("lbar").style.width = (P.i + k) / (P.steps.length-1) * 100 + "%" },
+  mix: o => mix(o), good: el => good(el), missed: () => missed(), arm: el => RW.arm(el), disarm: () => setTimeout(() => RW.disarm($("lbody")), 0), credit: p => credit(p), next() { P.i++; draw() } };
 // ---------- rewards (sounds, buzz and movement are in rewards.js, the "You can now" lines in can.js) ----------
 const isReplay = () => cs(P.c.id).done.includes(lid(P.u,P.l));
 const PER_ANSWER = 2; // XP for a scored question right the first time
@@ -319,13 +345,13 @@ function armCheck() { const s = P && P.steps[P.i]; let ok = false;
     else if (s.k === "q" && s.q.k === "order") ok = P.pick.every((x,i) => x === i);
     else if (s.k === "q" && s.q.k !== "say" && s.q.k !== "photo") ok = P.sel === s.q.a;
     else if (s.k === "s" && !P.L.sc.N[s.n].end) ok = P.sel != null && P.L.sc.N[s.n].c[P.sel].ok > 0;
-    else if (s.k === "d") ok = P.sel === 0 }
+    else if (s.k === "nw") ok = START.ready() }
   $("nbz").hidden = !(ok && RW.sw) }
 // The finish screen: the course photo, in color as far as you've come, and what you can do now.
 const inColor = (n, T) => !n ? "0%" : n >= T ? "114%" : Math.max(12, n / T * 100) + "%";
 const reveal = (c, wide, n) => { const v = (window.COVERS || {})[c.id]; if (!v) return cover(c, wide);
   const im = k => `<img class="${k}" src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}${k === "col" ? ";--p:" + inColor(n, total(c)) : ""}">`; return `<span class="ph">${im("gry")}${im("col")}</span>` };
-function finish(b, gain, replay, perks) { const c = P.c, n = cs(c.id).done.length, m = replay ? n : n + 1, T = total(c), can = !(P.L.do && P.sel !== 0) && ((window.CAN || {})[c.id] || {})[P.L.t];
+function finish(b, gain, replay, perks) { const c = P.c, n = cs(c.id).done.length, m = replay ? n : n + 1, T = total(c), can = ((window.CAN || {})[c.id] || {})[P.L.t];
   b.innerHTML = `<div class="finp" style="${cvar(c)}">${reveal(c, 0, n)}</div><div class="fint"><div class="gain"><i>${lu("check",22,3)}</i>+${gain} XP</div>${perks ? `<div class="perks">${perks}</div>` : ""}
     ${can ? `<small>You can now</small><h2>${can.split(" ").map(w => `<span>${esc(w)}</span>`).join(" ")}</h2>` : `<h2>${P.L.t}</h2>`}<span class="pr">${m}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>
     ${P.L.safe ? `<p class="safe">${lu("triangle-alert",18,2.4)} ${P.L.safe}</p>` : ""}<div class="extras">${srcBox(P.L)}</div></div>`;
@@ -353,7 +379,7 @@ G.cv = 1;
 function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from, s.i + 3), a = s.i - from, H = 92, WX = [40,72,96,72,48,84], M = P.c.modules[P.u], dn = M.L.filter((x,l) => cs(P.c.id).done.includes(lid(P.u,l))).length;
   const pt = k => [WX[R[k].l % WX.length], H * k + (k > a ? 56 : 42)], seg = k => { const [x,y] = pt(k), [X,Y] = pt(k+1), m = (y+Y)/2; return `M${x} ${y}C${x} ${m} ${X} ${m} ${X} ${Y}` };
   b.innerHTML = `<div class="rtv" style="${cvar(P.c)}"><h2 class="unit"><span>${P.u+1}</span>${M.t}<em>${dn}/${M.L.length + (M.plan || []).length}</em></h2><div class="rtr" style="height:${H*R.length}px"><svg aria-hidden="true">${R.slice(1).map((x,k) => k === a ? `<path d="${seg(k)}"/><path class="on" id="rgo" d="${seg(k)}"/>` : `<path class="${k < a ? "on" : ""}" d="${seg(k)}"/>`).join("")}</svg>
-    ${R.map((x,k) => { const [X,Y] = pt(k); return `<i class="nd ${k <= a ? "dn" : ""}" style="left:${X}px;top:${Y}px">${lu(k <= a ? "check" : "lock", k <= a ? 20 : 15, k <= a ? 3 : 2.4)}</i><div class="rr ${k < a ? "dn" : k === a ? "nw" : ""}" style="top:${Y}px"><small>${num(x.u,x.l)}</small><b>${x.L.t}</b></div>` }).join("")}<i class="ring" style="left:${pt(a+1)[0]}px;top:${pt(a+1)[1]}px"></i><i class="mk">${lu("play",28,2.2)}</i></div></div>`;
+    ${R.map((x,k) => { const [X,Y] = pt(k); return `<i class="nd ${k <= a ? "dn" : ""}" style="left:${X}px;top:${Y}px">${lu(k <= a ? "check" : "lock", k <= a ? 20 : 15, k <= a ? 3 : 2.4)}</i><div class="rr ${k < a ? "dn" : k === a ? "nw" : ""}" style="top:${Y}px"><small>${num(x.u,x.l)}</small><b>${x.L.t}</b></div>` }).join("")}<i class="ring" style="left:${pt(a+1)[0]}px;top:${pt(a+1)[1]}px"></i><i class="mk">${lu("play",28,2.2)}</i></div>${unitDone(P.c, P.u) ? realLeft(P.c).filter(t => t.after === P.u+1 && !has(P.c, "fold", t)).slice(0, 1).map(t => `<p class="rtt"><i>${lu(t.icon,20,2.2)}</i><span>Side trip opened, if you feel like it: <b>${t.t}</b></span></p>`).join("") : ""}</div>`;
   const go = $("rgo"), len = go.getTotalLength(), mk = b.querySelector(".mk"), rows = b.querySelectorAll(".rr");
   const at = k => { const p = go.getPointAtLength(len*k); mk.style.transform = `translate(${p.x}px,${p.y}px)`; go.style.strokeDasharray = `${len*k} ${len+9}`; go.style.opacity = k ? 1 : 0 }; at(0);
   setTimeout(() => { if (!mk.isConnected) return; RW.tune(); rows[a].className = "rr dn"; const t0 = performance.now(), T = RW.calm ? 1 : 850;
@@ -477,6 +503,7 @@ function drawV(s, b, nb) { const v = s.v, last = P.steps[P.i+1]?.k !== "v";
 function drawOrder() { const q = P.steps[P.i].q; $("ans").innerHTML = P.pick.map((x,j) => `<button class="chip" data-p="${j}"><b>${j+1}</b>${q.o[x]}</button>`).join("") || '<span class="note">1, 2, 3…</span>'; $("bank").innerHTML = P.bank.filter(x => !P.pick.includes(x)).map(x => `<button class="opt" data-b="${x}">${q.o[x]}</button>`).join(""); $("next").disabled = P.pick.length !== q.o.length }
 $("lbody").addEventListener("click", e => {
   const th = e.target.closest("[data-term]"); if (th && P) { const at = th.closest("h2,p,.bt"), on = th.classList.toggle("on"); at.parentNode.querySelectorAll(".tip").forEach(x => x.remove()); document.querySelectorAll("#lbody .term-h.on").forEach(x => x !== th && x.classList.remove("on")); if (on) at.insertAdjacentHTML("afterend", `<div class="tip">${P.c.terms[th.dataset.term]}</div>`); return }
+  if (P && P.steps[P.i].k === "nw") { START.tap(e); return }
   if (P && P.steps[P.i].k === "st") { ideaTap(e); return }
   if (P && P.steps[P.i].q?.k === "sort") { sortTap(e); return }
   if (P && P.steps[P.i].q?.k === "say") { const l = e.target.closest(".mp"); if (l) l.setAttribute("aria-pressed", l.classList.toggle("on")); return }
@@ -488,17 +515,13 @@ $("lbody").addEventListener("click", e => {
   if (P && !P.checked && P.steps[P.i].q?.k === "order") { const c = e.target.closest("[data-b],[data-p]"); if (!c) return; if (c.dataset.b != null) P.pick.push(+c.dataset.b); else P.pick.splice(+c.dataset.p,1); drawOrder(); return }
   const o = e.target.closest(".opt"); if (!o || !P || P.checked) return;
   document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false;
+  if (P.steps[P.i].q?.tag) START.say(o.textContent);
   if (P.steps[P.i].q?.k === "photo") { $("next").hidden = false; $("next").click() } });
 $("lbody").addEventListener("click", armCheck);
 $("next").addEventListener("click", () => {
   const s = P.steps[P.i], f = $("lfoot"); $("nbz").hidden = true;
   if (s.k === "rt" || s.k === "cd") { if (P.i === P.steps.length-1) close(); else { P.i++; draw() } return }
   if (s.k === "v" && s.v.k === "steps" && P.rev < s.v.x.length) { document.querySelectorAll(".beat")[P.rev++].hidden = false; if (P.rev === s.v.x.length) $("next").textContent = "Continue"; return }
-  if (s.k === "d" && !P.checked) { P.checked = true; const pass = P.sel === 0; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
-    document.querySelectorAll(".opt")[P.sel].classList.add(pass ? "ok" : "meh"); f.classList.add(pass ? "ok" : "meh"); if (pass) good(document.querySelectorAll(".opt")[0]);
-    const once = P.L.do.once && pass, days = once ? 0 : schedule(P.c.id, lid(P.u,P.l), pass);
-    $("fb").innerHTML = (pass ? "Logged." : "No problem.") + `<span>${days ? "It comes back in " + days + " days." : once ? "Done for good." : "That was the last repeat. It's yours."}</span>`;
-    $("next").textContent = "Continue"; return }
   if (s.k === "s") { const n = P.L.sc.N[s.n];
     if (n.end) { P.i++; draw(); return }
     if (!P.checked) { const ch = n.c[P.sel]; P.checked = true; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
@@ -507,13 +530,14 @@ $("next").addEventListener("click", () => {
       f.classList.add(cls); $("fb").innerHTML = `${ch.ok>0?"Good call.":ch.ok<0?"That went badly.":"Okay, but not the best move."}<span>${ch.w}</span>`;
       $("next").textContent = "Continue"; P.steps.splice(P.i+1, 0, {k:"s", n:ch.to}); return }
     P.i++; draw(); return }
+  if (s.k === "nw") { START.next(); return }
   if (s.k === "st") { ideaNext(); return }
   if (s.k === "q" && s.q.k === "say" && !P.checked) { P.checked = true; $("say").readOnly = true; $("mpw").hidden = false; showEnd($("mpw")); $("next").textContent = "Continue"; return }
   if (s.k === "q" && !P.checked) { P.checked = true;
     let right;
     if (s.q.k === "sort") right = sortCheck(s.q);
     else if (s.q.k === "order") { right = P.pick.every((x,i) => x === i); document.querySelectorAll(".chip").forEach((c,i) => c.classList.add(P.pick[i] === i ? "ok" : "no")) }
-    else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no"); if (s.ph) photoShow(s, right) }
+    else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no"); if (s.ph) photoShow(s, right); START.shown(s.q) }
     f.classList.add(right ? "ok" : "no"); setTimeout(() => RW.disarm($("lbody")), 0);
     if (right) good(s.q.k === "sort" ? document.querySelector(".srt") : s.q.k === "order" ? $("ans") : optAt(s.q.a), !s.again); else missed();
     $("fb").innerHTML = (right ? "Nice." : s.q.k === "sort" ? "Not quite. The orange ones are fixed for you." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : s.ph ? "It’s " + s.q.L.ph[s.q.a].a + "." : "Answer: " + s.q.o[s.q.a]) + `<span>${!right && s.q.f && s.q.f[P.sel] ? s.q.f[P.sel] + " " : ""}${s.ph ? s.ph[1] : s.q.w}</span>`;
@@ -542,15 +566,14 @@ function doneSheet(u,l) { const c = course(), D = doneFrom(c,u,l), first = !u &&
   $("dsback").querySelector("b").textContent = first ? "Restart the course" : "Go back to here";
   $("dsback").querySelector("small").textContent = (D.length === 1 ? num(u,l) + " becomes unfinished." : run ? `${num(u,l)} to ${num(z.u,z.l)} become unfinished.` : D.length + " lessons become unfinished.") + " Your streak and XP stay.";
   $("doned").showModal() }
-function goBack() { const {c, u, l, first} = DS, st = cs(c.id), ids = doneFrom(c,u,l).map(x => lid(x.u,x.l)), rev = {};
-  ids.forEach(id => { const k = c.id + "|" + id; if (G.rev && G.rev[k]) { rev[k] = G.rev[k]; delete G.rev[k] } }); // "Do it" repeats wait until the lesson is done again
-  undo = {st, done: st.done, rev}; st.done = st.done.filter(id => !ids.includes(id)); save(); tab("path");
+function goBack() { const {c, u, l, first} = DS, st = cs(c.id), ids = doneFrom(c,u,l).map(x => lid(x.u,x.l));
+  undo = {st, done: st.done}; st.done = st.done.filter(id => !ids.includes(id)); save(); tab("path");
   $("undot").textContent = first ? short(c) + " restarted" : "Back to " + num(u,l); $("undob").hidden = false; clearTimeout(undoT); undoT = setTimeout(hideUndo, 10000) }
 function hideUndo() { clearTimeout(undoT); undo = null; $("undob").hidden = true }
 $("dsagain").addEventListener("click", () => { $("doned").close(); open(DS.u, DS.l) });
 $("dsback").addEventListener("click", () => { $("doned").close(); goBack() });
 $("doned").addEventListener("click", e => { if (e.target === $("doned")) $("doned").close() });
-$("undo").addEventListener("click", () => { if (!undo) return; undo.st.done = undo.done; G.rev = Object.assign(G.rev || {}, undo.rev); save(); hideUndo(); render() });
+$("undo").addEventListener("click", () => { if (!undo) return; undo.st.done = undo.done; save(); hideUndo(); render() });
 $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if (!t) return; const st = cs(G.cur), id = t.dataset.v;
   st.vids = st.vids.includes(id) ? st.vids.filter(x => x !== id) : [...st.vids, id]; save(); render() });
 $("home").addEventListener("click", e => {
@@ -609,10 +632,10 @@ $("gclose").addEventListener("click", () => { $("gamev").classList.remove("open"
 
 // ---------- tabs ----------
 let tabNow = "daily";
-const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews"].includes(w);
+const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews","real"].includes(w);
   for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
-  for (const k of ["daily","home","news","cnews","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
-  $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
+  for (const k of ["daily","home","news","cnews","path","vids","real","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
+  $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-real").setAttribute("aria-pressed", w === "real"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");
   if (w === "fb") drawFb(); render(); window.scrollTo(0,0);
   // deep into a course, start at the next lesson instead of the top
   if (w === "path") { const n = document.querySelector(".node.now"), r = n && n.getBoundingClientRect(); if (r && r.bottom > innerHeight - 90) window.scrollTo(0, r.top - innerHeight * .4) } headBar() };
@@ -622,6 +645,7 @@ window.addEventListener("scroll", headBar, {passive:true});
 for (const k of ["daily","home","news","fb"]) $("t-"+k).addEventListener("click", () => tab(k));
 $("s-path").addEventListener("click", () => tab("path"));
 $("s-vids").addEventListener("click", () => tab("vids"));
+$("s-real").addEventListener("click", () => tab("real"));
 $("s-cnews").addEventListener("click", () => tab("cnews"));
 $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
@@ -632,7 +656,7 @@ $("streakv").addEventListener("click", e => { if (e.target.closest("[data-cards]
   const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
   const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews"].includes(tabNow) ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   if (e.target.closest("[data-snd]")) { G.snd = G.snd === 0 ? 1 : 0; save(); renderSet(); if (G.snd) RW.chime(1); return }

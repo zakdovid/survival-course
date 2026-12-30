@@ -5,7 +5,6 @@ const PREDICT=["Crouch et al.: Classroom demonstrations, learning tools or enter
 const U=[
  {t:"What it’s all made of",g:"A quick look at the tiny pieces, before starting from the big things.",L:[]},
  {t:"Simple machines and forces",g:"Levers, pulleys, valves and the forces behind them.",L:[
-  {t:"Do it: the toilet tank",open:1,s:[PREDICT],do:{once:1,x:["Lift the lid off the toilet tank","Find the float and the flapper at the bottom","Predict: when you flush, which moves first?","Flush and watch","Say out loud why the water stops by itself"],ok:"Predicted, then watched",safe:"Only the tank lid. Put it down gently; it’s heavy and breaks easily."}}
  ]},
  {t:"Energy and heat",g:"Energy, work, heat and why engines waste some of it.",L:[]},
  {t:"Electricity",g:"Current, voltage, circuits and motors.",L:[
@@ -22,5 +21,7 @@ const U=[
  {t:"The smallest particles",g:"Quarks, electrons and the four forces: the payoff.",L:[]},
  {t:"Everyday machines and finding faults",g:"Fridges, microwaves, phones and cars, and how to find what broke.",L:[]}
 ];
-return {id:"physics",short:"Physics",icon:"atom",title:"Physics: how things work",blurb:"From machines you know down to the smallest particles.",color:"#4d9bff", deep:"#2456c9",modules:U,counts:[1,5,5,5,4,4,4,6]};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab.
+const REAL=[{id:"toilet-tank",was:"1-0",after:2,icon:"toilet",t:"Predict a flush, then watch it",m:"About 5 minutes",s:[PREDICT],x:["Lift the lid off the toilet tank","Find the float, and the flapper at the bottom","Predict: when you flush, which moves first?","Flush and watch","Say out loud why the water stops by itself"],ok:"you predicted first, then watched.",safe:"Only the tank lid. Put it down gently; it’s heavy and breaks easily."}];
+return {id:"physics",short:"Physics",icon:"atom",title:"Physics: how things work",blurb:"From machines you know down to the smallest particles.",color:"#4d9bff", deep:"#2456c9",modules:U,real:REAL,counts:[1,4,5,5,4,4,4,6]};
 })());

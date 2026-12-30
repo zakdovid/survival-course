@@ -41,8 +41,7 @@ window.CAN={
  "Structure it: tags, roles, long documents":"put a long document and a question in the right order",
  "Scenario: rescue a vague prompt":"turn a vague request into a clear one",
  "Test many inputs, not one":"tell if a prompt works or just got lucky",
- "Scenario: find the first break":"trace a bad AI answer back to its first mistake",
- "Do it: one prompt, 10 real inputs":"test a prompt on real work"
+ "Scenario: find the first break":"trace a bad AI answer back to its first mistake"
 },
 "finance":{
  "Interest and compounding":"work out how long money takes to double",
@@ -50,15 +49,13 @@ window.CAN={
  "Leverage":"see how a 10% drop can cost you 40%",
  "Risk and return":"explain why risky borrowers pay more",
  "Liquidity":"say why cash today is worth something extra",
- "Do it: your own balance sheet":"read your own balance sheet",
  "What a share is":"explain what you own when you buy a share",
  "Price vs market cap":"tell which company is bigger, whatever its share price",
  "Revenue, profit and margins":"tell a big company from a profitable one",
  "Capex and free cash flow":"explain why a profitable company can be short on cash",
  "P/E and valuation":"say what a high P/E is really telling you",
  "Dividends and buybacks":"name two ways a company pays its owners back",
- "Index funds and ETFs":"explain why small fees matter so much",
- "Do it: read a real earnings report":"find the four numbers that matter in an annual report"
+ "Index funds and ETFs":"explain why small fees matter so much"
 },
 "real-estate":{
  "Getting licensed":"list what it takes to get a New York license",
@@ -79,7 +76,6 @@ window.CAN={
  "Investment property":"work out what a rental building earns"
 },
 "physics":{
- "Do it: the toilet tank":"explain how a toilet knows when to stop filling",
  "Is current used up?":"explain why a light comes on at once"
 },
 "survival":{
@@ -89,32 +85,33 @@ window.CAN={
  "Get found: signaling":"signal for help in a way rescuers know",
  "The survival mindset":"break a scary situation into small jobs",
  "Scenario: lost before dark":"make the calls when you’re lost before dark",
- "Do it: leave a trip plan":"leave a plan that gets help sent",
  "How your body loses heat":"say how your body loses heat, and stop it",
  "Cotton kills: dressing in layers":"dress for a cold, wet hike",
  "Spotting hypothermia":"spot hypothermia and act on it",
  "Picking a shelter spot":"pick a safe spot to sleep outside",
  "Debris huts and tarps":"build a shelter from leaves or a tarp",
  "Scenario: soaked at dusk":"handle getting soaked far from the car",
- "Build your first fire":"build a fire, and put it out for good",
- "Do it: build and drown a campfire":"light a campfire and leave it cold"
+ "Build your first fire":"build a fire, and put it out for good"
 },
 "plants":{
  "Leaves of three":"tell poison ivy from its look-alikes",
  "White flowers":"tell deadly hemlock from wild carrot"
 },
+"handyman":{
+ "Flush a toilet and see inside it":"open a toilet tank and know what every part does",
+ "Why a breaker trips":"get the lights back on, and know when to stop trying"
+},
 "animals":{
- "Bears":"tell a black bear from a grizzly",
+ "Black bear or grizzly?":"tell a black bear from a grizzly by its shoulders",
+ "Bears":"tell four bears apart",
  "Wolves and jackals":"tell a coyote from a wolf",
  "Snakes":"tell a copperhead from a milksnake",
  "Hawks":"tell four hawks apart"
 },
 "builds":{
- "Fans spin, screen is black":"find out why a computer’s screen stays black",
- "Do it: reseat the RAM":"take out a computer’s memory and put it back"
+ "Fans spin, screen is black":"find out why a computer’s screen stays black"
 },
 "medical":{
- "Do it: book a class":"say your CPR class is booked",
  "Hands-only CPR":"do hands-only CPR until help comes",
  "Choking: the 2025 steps":"help someone who is choking"
 },
@@ -181,7 +178,6 @@ window.CAN={
  "Common injuries":"tell an ache you can train around from one you can’t"
 },
 "nutrition":{
- "One tub or two?":"read a label for the whole tub",
- "Do it: guess, then measure":"guess a serving size and know how far off you are"
+ "One tub or two?":"read a label for the whole tub"
 }
 };

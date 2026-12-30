@@ -73,8 +73,7 @@ const U = [
    {t:"Run toward the voices in the dark",to:"end3",ok:-1,w:"Running at night on rocky ground is how a sore ankle becomes a broken one."}]},
   end:{end:1,x:"The searchers answer your whistle and reach you 20 minutes later. You walk out with them, cold but fine. You stayed calm, called early, stayed put and got warm before you got lost in the details."},
   end2:{end:1,x:"After a lot of shouting, the searchers find you. You're hoarse but fine. Next time, carry a whistle: it's louder and you can keep it up for hours."},
-  end3:{end:1,x:"You trip in the dark and hurt your wrist. The searchers find you, but the walk out is slow and painful. In the dark, let rescuers come to you and use sound to guide them."}}}},
- {t:"Do it: leave a trip plan",s:[["NPS Outdoor Emergency Plan","https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf"]],do:{once:1,x:["Fill in a trip plan: where, route, who, when you’ll be back","Give it to someone who will call for help if you’re late","Pack your essentials in the bag you’d take"],ok:"Plan is with someone"}}
+  end3:{end:1,x:"You trip in the dark and hurt your wrist. The searchers find you, but the walk out is slow and painful. In the dark, let rescuers come to you and use sound to guide them."}}}}
 ]},
 {t:"Shelter and staying warm",g:"Stay warm and dry, the skill that saves the most lives.",L:[
  {t:"How your body loses heat",s:[["Minnesota Sea Grant: Hypothermia","https://seagrant.umn.edu/programs/recreation-and-water-safety-program/hypothermia"],["Mayo Clinic: Hypothermia first aid","https://www.mayoclinic.org/first-aid/first-aid-hypothermia/in-depth/art-20056624"]],c:[
@@ -144,7 +143,7 @@ const U = [
    {t:"Give them the sweet tea and candy, then wrap them in everything dry you have",to:"end",ok:1,w:"Sugar is fuel for shivering, and wrapping them up traps the heat they make."},
    {t:"Save the food in case you're out here for days",to:"end2",ok:0,w:"Food is low priority for you, but for someone hypothermic it's medicine. Use it now."}]},
   end:{end:1,x:"An hour later your friend is warm, clear-headed and annoyed about the whole thing, which is a great sign. When the rain eases, you walk slowly back to the car together."},
-  end2:{end:1,x:"Your friend warms up, but slowly. Once you share the food they perk up faster. Next time, give sugar and warm drinks early. They help the body make heat."}}}},
+  end2:{end:1,x:"Your friend warms up, but slowly. Once you share the food they perk up faster. Next time, give sugar and warm drinks early. They help the body make heat."}}}}
 ]},
 {t:"Water",g:"Find water and make it safe to drink.",L:[]},
 {t:"Fire",g:"Light a fire reliably, even when it's wet.",L:[
@@ -167,8 +166,7 @@ const U = [
      {q:"Kindling is sticks...",o:["Thinner than about 1 inch","As thick as your leg","Still green and bendy"],a:0,w:"Kindling is under about 1 inch thick. Fuel wood goes up to wrist-thick."},
      {k:"order",q:"Put the steps for putting out a fire in order.",o:["Drown","Stir","Drown again","Feel for heat"],w:"Drown, stir, drown, feel."},
      {q:"How far should a fire be from your tent?",o:["3 feet","At least 15 feet","It doesn't matter"],a:1,w:"Smokey Bear says at least 15 feet from tents, bushes and low branches."},
-     {q:"True or false: covering a fire with dirt is enough to put it out.",o:["True","False"],a:1,w:"False. Dirt can hide hot coals. Use water, stir and feel."}]},
- {t:"Do it: build and drown a campfire",s:[["Smokey Bear: How to build your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-build-your-campfire"],["Smokey Bear: How to put out your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-maintain-and-extinguish-your-campfire"]],do:{x:["Gather tinder, kindling and fuel wood","Build a teepee in an existing fire ring","Light it with a lighter","Keep it going 10 minutes","Drown, stir, drown, feel until cold"],ok:"Lit it and put it out cold",safe:"Only where fires are allowed. Water and a shovel next to the ring the whole time."}}
+     {q:"True or false: covering a fire with dirt is enough to put it out.",o:["True","False"],a:1,w:"False. Dirt can hide hot coals. Use water, stir and feel."}]}
 ]},
 {t:"Navigation",g:"Read a topo map and walk a compass bearing.",L:[]},
 {t:"First aid",g:"Handle the injuries that happen far from help.",L:[]},
@@ -221,7 +219,7 @@ ${stick(258,40,340,40,12,"#6b4a2e")}${stick(258,64,340,64,14,"#6b4a2e")}<text x=
 "Step 6: Drown, stir, drown, feel":`<svg viewBox="0 0 360 150" role="img" aria-label="Four panels: drown with water, stir, drown again, feel with the back of your hand"><g font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">
 ${["Drown","Stir","Drown","Feel"].map((w,i)=>`<g transform="translate(${8+i*88} 10)"><rect width="80" height="100" rx="12" fill="#8a6a4a"/><ellipse cx="40" cy="80" rx="28" ry="10" fill="#555"/>${i===0||i===2?`<path d="M20 10q20 0 20 20M28 10q16 4 16 24" stroke="#3a8fd6" stroke-width="5" fill="none" stroke-linecap="round"/>`:""}${i===1?`<path d="M56 20L36 76" stroke="#c9a26b" stroke-width="5" stroke-linecap="round"/><path d="M24 78q16 8 32 0" stroke="#fff" stroke-width="2" fill="none"/>`:""}${i===3?`<path d="M22 50h36v10H22z" fill="#f1c9a5"/><path d="M30 66v6M40 66v6M50 66v6" stroke="#ff6a13" stroke-width="2"/>`:""}<text x="40" y="124">${i+1}. ${w}</text></g>`).join("")}</g></svg>`
 });
-const COUNTS=[7,6,5,7,6,6,6,6,8];
+const COUNTS=[6,6,5,6,6,6,6,6,8];
 const V=[
  {id:"hw140",t:"140 Tips Every Hiker and Backpacker Should Know",s:"Homemade Wanderlust · YouTube",u:"https://youtu.be/utrdFl7E5aI"},
  {id:"aitw",t:"Alone in the Wilderness",s:"Dick Proenneke builds a cabin alone in Alaska · free on Plex",u:"https://watch.plex.tv/show/alone-in-the-wilderness/season/0/episode/1"},
@@ -243,5 +241,9 @@ const HERO=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria
         <g transform="translate(300 152)"><path d="M0 44 L40 0 L80 44Z" fill="#ff6a13"/><path d="M40 0 L80 44 H58 L40 14Z" fill="#d65200"/><path d="M34 44 L40 26 L46 44Z" fill="#2c1a10"/></g>
         <g transform="translate(400 182)"><path d="M0 14 L10 0 L20 14Z" fill="#ffb347"/><path d="M5 14 L10 5 L15 14Z" fill="#fff1a8"/><rect x="-4" y="13" width="28" height="4" rx="2" fill="#5a3a22"/></g>
       </svg>`;
-return {id:"survival",short:"Survival",icon:"tent",title:"Survival skills",blurb:"Stay alive, stay found: priorities, shelter, water, fire, navigation and first aid.",color:"#58cc02", deep:"#317a00",modules:U,counts:COUNTS,videos:V,pics:PICS,hero:HERO};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab.
+const REAL=[
+ {id:"trip-plan",was:"0-6",after:1,icon:"clipboard-list",t:"Leave a trip plan with someone",m:"About 15 minutes",s:[["NPS Outdoor Emergency Plan","https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf"]],x:["Fill in a trip plan: where, which route, who, and when you’ll be back","Give it to someone who will call for help if you’re late","Pack your essentials in the bag you’d take"],ok:"someone else has the plan and knows when to worry."},
+ {id:"campfire",was:"3-1",after:4,icon:"flame",t:"Build a campfire and put it out cold",m:"About an hour",s:[["Smokey Bear: How to build your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-build-your-campfire"],["Smokey Bear: How to put out your campfire","https://smokeybear.com/en/prevention-how-tos/campfire-safety/how-to-maintain-and-extinguish-your-campfire"]],x:["Gather tinder, kindling and fuel wood","Build a teepee in an existing fire ring","Light it with a lighter","Keep it going 10 minutes","Drown, stir, drown, and feel until it’s cold"],ok:"it burned for 10 minutes and the ashes are cold to touch.",safe:"Only where fires are allowed. Keep water and a shovel next to the ring the whole time."}];
+return {id:"survival",short:"Survival",icon:"tent",title:"Survival skills",blurb:"Stay alive, stay found: priorities, shelter, water, fire, navigation and first aid.",color:"#58cc02", deep:"#317a00",modules:U,real:REAL,counts:COUNTS,videos:V,pics:PICS,hero:HERO};
 })());

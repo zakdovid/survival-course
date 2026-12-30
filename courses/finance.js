@@ -89,8 +89,7 @@ const U=[
    Q:[{q:"Liquidity means…",o:["How fast it turns into cash without losing much","How much it’s worth","How risky it is"],a:0,w:"Speed and price together."},
     {k:"order",q:"Most liquid to least",o:["Savings account","Shares of a big fund","A CD","A house"],w:"Cash now → sell today → penalty → months."},
     {q:"A private company stake vs public shares, same value. Which should pay more?",o:["The private stake","The public shares","Same"],a:0,w:"Hard to sell, so investors want extra return."},
-    {q:"Recall: equity =",o:["Assets − debt","Debt ÷ assets","Loan ÷ value"],a:0,w:"From 1.2."}]},
-  {t:"Do it: your own balance sheet",s:[BND,STK],do:{once:1,x:["List what you own and its value","List what you owe, with rates","Assets − debts = your equity","Mark each asset: liquid in a week, or not"],ok:"Done, on paper",safe:"Keep it on paper or in your own files, not in this app."}}
+    {q:"Recall: equity =",o:["Assets − debt","Debt ÷ assets","Loan ÷ value"],a:0,w:"From 1.2."}]}
  ]},
  {t:"Stocks",g:"What you own, how companies are measured, and how they pay you.",L:[
   L4("What a share is",[STK,K10],
@@ -114,13 +113,34 @@ const U=[
    ["Net margin = net income ÷ revenue. Apple: 132.2 ÷ 478.8 ≈ 28 cents of profit per dollar of sales."],
    [{q:"Profit after all costs?",o:["Net income","Revenue","Gross margin"],a:0,w:"Net income is the bottom line."},
     {q:"Apple FY26 net margin?",o:["About 28%","About 49%","About 3%"],a:0,w:"49% is gross margin."}]),
-  L4("Capex and free cash flow",[FCF,AAPL],
-   ["<b>Capex</b> (capital expenditures): money spent to buy, keep up or improve long-lasting assets, like factories and equipment.","<b>Free cash flow</b> = operating cash flow − capex."],
-   ["Apple, fiscal 2026: operating cash flow $145.1B − capex $9.0B = free cash flow ≈ $136.1B."],
-   ["<b>Company</b>: capex builds future growth.","<b>Investors</b>: free cash flow is what can come back to them."],
-   ["A chipmaker building a new factory can show big profits but little free cash flow, because the factory eats the cash."],
-   [{q:"Operating cash flow $50B, capex $20B. FCF?",o:["$30B","$70B","$20B"],a:0,w:"50 − 20."},
-    {q:"Capex is spending on…",o:["Long-lasting assets","Salaries","Dividends"],a:0,w:"Factories, equipment, buildings."}]),
+  // Capex is met with start pages (`nw`), then used with money, then on a real company.
+  {t:"Capex and free cash flow",s:[FCF,AAPL],
+   ask:[["Is capex a cost?","It’s money going out, but the company gets something that lasts for it. So it’s counted apart from everyday costs like pay."],["Is a lot of capex bad?","Not by itself. It can mean the company is building for later. It does mean less free cash flow now."],["What is operating cash flow?","The cash a business has left from running day to day, before it buys long-lasting things."]],
+   p:[
+   {nw:"word",w:"Capex",x:"Capex is money spent on something that <b>lasts for years</b>.",q:"Which one is capex?",
+    o:[{p:"flour",n:"Flour",s:"Used up by Friday"},{p:"oven",n:"A new oven",s:"Bakes for years"},{p:"pay",n:"Staff pay",s:"Due again next month"},{p:"bill",n:"Electric bill",s:"Due again next month"}],a:1,
+    f:["Flour is gone in days. The oven stays for years.","Yes. You buy it once and it works for years.","Pay comes around every month. The oven is bought once.","That bill comes around every month. The oven is bought once."]},
+   {nw:"hear",p:"pay",line:"We spent $20,000 on [[capex]] this year.",w:"Capex. Money spent on something that lasts for years.",say:"We spent twenty thousand dollars on capex this year.",q:"What did the bakery do?",
+    o:["Paid its staff","Bought something that lasts","Bought more flour"],a:1,f:["Pay is a cost that comes back every month. Capex buys something that stays.","Right. An oven, a van, a new roof: something that stays.","Flour gets used up. Capex buys something that stays."]},
+   {nw:"isit",q:"Is it capex?",yes:"Capex",no:"Not capex",y:"It lasts for years, so it’s capex.",n:"It doesn’t last, so it isn’t capex.",rule:"See the pattern? Lasts for years: capex. Used up or due again soon: not capex.",
+    o:[{p:"van",n:"A delivery van",s:"Drives for years",ok:1},{p:"milk",n:"Milk",s:"Gone this week"},{p:"roof",n:"A new roof",s:"Keeps the rain out for years",ok:1},{p:"rent",n:"This month’s rent",s:"Due again next month"}]},
+   {tag:"Now use it",sit:"Two bakeries each have $50,000 left after paying their bills.",two:[["oven","Ana","Needs a new $20,000 oven this year"],["pay","Ben","His oven is nearly new"]],
+    q:"Who can take home more this year?",o:["Ana","Ben","They’re the same"],a:1,f:["Ana has to buy the oven first, so she can take $30,000.","","They start the same, but Ana’s oven takes $20,000 of hers."],w:"Ana’s oven takes $20,000 of hers. That’s why people ask about capex."},
+   {st:{icon:"wallet",title:"What’s left after the oven?",x:[
+     {b:"Ana’s bakery has <b>$50,000</b> left from running all year. That’s after the flour, the pay and the bills.",pic:{t:"Ana’s year",bars:[["From running it",50,"$50,000","hi"]]}},
+     {q:"She buys the $20,000 oven. How much could she take home?",try:1,o:["$30,000","$50,000","$70,000"],a:0,f:["Yes.","The oven has to be paid for first.","Buying the oven takes money out, it doesn’t add any."]},
+     {b:"50,000 − 20,000 = <b>$30,000</b>. Nobody is waiting for that money, so she’s free to use it.",pic:{t:"Ana’s year",bars:[["From running it",50,"$50,000","hi"],["The oven",20,"$20,000","lo"],["Free",30,"$30,000","hi"]]}},
+     {pt:["Free cash flow","The cash left from running the business, minus capex."]},
+     {b:"Companies call the first number <b>operating cash flow</b>. So: operating cash flow − capex = free cash flow."},
+     {q:"Operating cash flow $50B, capex $20B. Free cash flow?",o:["$30B","$70B","$20B"],a:0,f:["","Capex is money going out, so take it away.","That’s the capex. Take it away from the $50B."],w:"50 − 20 = 30, the same sum as Ana’s bakery."}]}},
+   {st:{icon:"trending-up",title:"The same sum at Apple",x:[
+     {b:"In fiscal 2026 Apple had <b>$145.1 billion</b> of operating cash flow, and spent <b>$9.0 billion</b> on capex."},
+     {q:"So its free cash flow was about…",try:1,o:["$136 billion","$154 billion","$9 billion"],a:0,f:["Right.","That adds them. Capex goes out.","That’s the capex itself."]},
+     {b:"145.1 − 9.0 = <b>$136.1 billion</b>.",pic:{t:"Apple, fiscal 2026",bars:[["Operating cash flow",145.1,"$145.1B","hi"],["Capex",9,"$9.0B","lo"],["Free cash flow",136.1,"$136.1B","hi"]]}},
+     {pt:["Why each side cares","The company spends capex to grow later. Investors watch free cash flow, because that’s what can come back to them now."]},
+     {q:"A chipmaker reports big profits, but very little free cash flow. What’s the likeliest reason?",o:["It’s building an expensive new factory","It sold too many chips","Its share price went up"],a:0,f:["","Selling more brings cash in. Something big is taking it out.","The share price doesn’t change the cash the business makes."],w:"The factory is capex, and it eats the cash before it can reach the owners."}]}},
+   {q:"Two companies each have $10B of operating cash flow. One needs new planes every year, the other sells software. Which one usually has more free cash flow?",o:["The software company","The airline","Always the same"],a:0,f:["","Planes are capex. They come out before anything is free.","They start the same, but the planes take a big bite."],w:"Same cash coming in, but the software company has far less capex."}
+  ]},
   L4("P/E and valuation",[PE,YH,AAPL],
    ["<b>P/E</b> = share price ÷ earnings per share (EPS). How many dollars you pay per $1 of yearly profit."],
    ["Share price $100, EPS $4 → P/E 25."],
@@ -142,8 +162,7 @@ const U=[
    ["<b>Investor</b>: spread out risk at low fees.","<b>Fund company</b>: earns a small fee on a lot of money."],
    ["Investor.gov: even small differences in fees can mean large differences in returns over time."],
    [{q:"Main point of an index fund?",o:["Own the whole market cheaply","Beat the market","Avoid all risk"],a:0,w:"Passive, diversified, low fees."},
-    {q:"True or false: small fee differences add up.",o:["True","False"],a:0,w:"Fees compound against you."}]),
-  {t:"Do it: read a real earnings report",s:[AAPL,FCF],do:{x:["Pick any public company you know","Open its latest annual report (10-K) or results release","Find revenue, net income, operating cash flow and capex","Compute net margin and free cash flow"],ok:"Found all four",safe:"This is practice reading numbers, not a reason to buy or sell anything."}}
+    {q:"True or false: small fee differences add up.",o:["True","False"],a:0,w:"Fees compound against you."}])
  ]},
  {t:"Bonds and rates",g:"Yield, ratings, the Fed and the yield curve.",L:[]},
  {t:"Real estate",g:"Mortgages, LTV, NOI, cap rates, commercial loans and REITs.",L:[]},
@@ -151,5 +170,9 @@ const U=[
  {t:"Commodities",g:"Gold, oil, spot vs futures and what moves prices.",L:[]},
  {t:"The complex stuff",g:"Options, shorting, hedge funds and private equity.",L:[]}
 ];
-return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Know what every finance term means, with real examples.",color:"#3fb618", deep:"#2b7d10",modules:U,counts:[6,8,6,7,5,5,5]};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab.
+const REAL=[
+ {id:"balance-sheet",was:"0-5",after:1,icon:"scale",t:"Write your own balance sheet",m:"About 20 minutes",s:[BND,STK],x:["List what you own and what it’s worth","List what you owe, with the interest rates","Take the debts away from what you own. That’s your equity","Mark each thing you own: could it be cash within a week, or not?"],ok:"you can say your equity as one number.",safe:"Keep it on paper or in your own files, not in this app."},
+ {id:"earnings-report",was:"1-7",after:2,icon:"file-text",t:"Read a real earnings report",m:"About 30 minutes",s:[AAPL,FCF],x:["Pick any public company you know","Open its latest annual report (10-K) or results release","Find revenue, net income, operating cash flow and capex","Work out its net margin and free cash flow"],ok:"you found all four numbers.",safe:"This is practice reading numbers, not a reason to buy or sell anything."}];
+return {id:"finance",short:"Finance",icon:"trending-up",title:"Finance, markets and real estate",blurb:"Know what every finance term means, with real examples.",color:"#3fb618", deep:"#2b7d10",modules:U,real:REAL,counts:[5,7,6,7,5,5,5]};
 })());

@@ -61,8 +61,7 @@ const U=[
   b:{x:"Pick the fix.",c:[
    {t:"Make it fetch the current policy",to:"c",ok:1,w:"Fix the break where it starts."},
    {t:"Reword the prompt to be stricter",to:"c",ok:-1,w:"Stricter wording won’t help if it reads a 60-day policy."}]},
-  c:{x:"With the current policy, it now refuses the 40-day refund. Fixed at the source.",end:1}}}},
- {t:"Do it: one prompt, 10 real inputs",s:[["Hamel Husain: Why error analysis matters","https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html"]],do:{x:["Pick a small task you repeat, like summarizing tickets","Save 10 real examples","Run the same prompt on all 10","Mark each answer good or bad","Label every bad one"],ok:"Done, all 10 labeled",safe:"Don’t paste anything confidential into a tool your work hasn’t approved."}}
+  c:{x:"With the current policy, it now refuses the 40-day refund. Fixed at the source.",end:1}}}}
 ]},
 {t:"Building with LLMs",g:"Workflows vs agents, RAG, guardrails and evals.",L:[]},
 {t:"Context layers",g:"Context windows, context engineering, CLAUDE.md and AGENTS.md, and whether they help.",L:[]},
@@ -72,5 +71,7 @@ const U=[
 {t:"Multi-agent work",g:"Subagents and running agents in parallel.",L:[]},
 {t:"Optional: inside the model",g:"Interpretability: features, circuits and tracing a model’s thoughts.",L:[]}
 ];
-return {pre:["0-0","0-1","0-2","0-3","0-4","0-5"],id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#1c9cf0", deep:"#0b6bb8",modules:U,counts:[33,6,3,5,5,4,4,4,2,4]};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab.
+const REAL=[{id:"ten-inputs",was:"2-2",after:3,icon:"list-checks",t:"Test one prompt on 10 real examples",m:"About 30 minutes",s:[["Hamel Husain: Why error analysis matters","https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html"]],x:["Pick a small task you repeat, like summarizing tickets","Save 10 real examples","Run the same prompt on all 10","Mark each answer good or bad","Write down what’s wrong with every bad one"],ok:"all 10 are marked, and each bad one says why.",safe:"Don’t paste anything confidential into a tool your work hasn’t approved."}];
+return {pre:["0-0","0-1","0-2","0-3","0-4","0-5"],id:"ai-prompting",short:"AI",icon:"sparkles",title:"AI and context layers",blurb:"How LLMs work, prompting, building, context and agents.",color:"#1c9cf0", deep:"#0b6bb8",modules:U,real:REAL,counts:[33,6,2,5,5,4,4,4,2,4]};
 })());

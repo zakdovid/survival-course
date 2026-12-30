@@ -1,7 +1,26 @@
 // Animals and wildlife. Module 1 is the photo quiz; the lessons come after it.
 // File format is described in courses/README.md. Photos: iNaturalist, credited on each one.
+(()=>{
+const BLACK=[29599823,"","Robbie Hannawacker","CC0"],BROWN=[42060021,"","Dale Knox","CC0"],GRIZ=[24160860,"","neotrigonia","CC0"],GRIZ2=[42910945,"","Northcut","CC BY"],HAWK=[11900732,"","Anne Parsons","CC0"],WOLF=[6367395,"","Robbie Hannawacker","CC0"],MOUTH=[23546454,"","Rob Wadsworth","CC0"];
 (window.COURSES=window.COURSES||[]).push({id:"animals",short:"Animals",icon:"paw-print",title:"Animals and wildlife",blurb:"Tell look-alikes apart.",color:"#ff9600", deep:"#c2410c",names:1,
+ // Dec 30, 2026: a new first lesson moved the photo lessons down one place.
+ moved:{"0-0":"0-1","0-1":"0-2","0-2":"0-3","0-3":"0-4"},
  modules:[{t:"Name that animal",g:"Tell look-alikes apart from photos.",L:[
+  // Meets the two bears one at a time before the photo quiz mixes four of them.
+  {t:"Black bear or grizzly?",s:[["National Park Service: bear identification", "https://home.nps.gov/glba/learn/nature/bear-identification.htm"]],safe:"Never walk up to a wild animal to check.",
+   ask:[["Can I just go by color?","No. Black bears can be black, brown or blond, and grizzlies run from blond to nearly black. Look at the shoulders and the face."],["What is the hump?","It’s muscle over the front legs. Grizzlies have it and black bears don’t."],["Is a grizzly the same as a brown bear?","Yes. Grizzly is the name for brown bears that live inland in North America."]],
+   p:[
+   {nw:"word",tag:"New animal",w:"Black bear",x:"A bear with tall ears and <b>no hump</b> on its shoulders.",q:"Which one is the black bear?",
+    o:[{p:HAWK,n:"Hawk"},{p:BLACK,n:"Black bear"},{p:MOUTH,n:"Snake"},{p:WOLF,n:"Wolf"}],a:1,f:["That’s a hawk. The bear is the big furry one.","Yes, that’s a black bear.","That’s a snake. The bear is the big furry one.","Close, but that’s a wolf. The bear is rounder and heavier."]},
+   {nw:"signs",q:"How to know a black bear",p:BLACK,dots:[[43,22,"No hump","The line over its shoulders is smooth."],[86,17,"Tall ears","They stand up from its head."]]},
+   {nw:"word",tag:"New animal",w:"Grizzly",x:"A bear with a <b>big hump</b> over its shoulders.",q:"Which one is the grizzly?",
+    o:[{p:WOLF,n:"Wolf"},{p:HAWK,n:"Hawk"},{p:GRIZ,n:"Grizzly"},{p:BLACK,n:"Black bear"}],a:2,f:["That’s a wolf. Look for the bear with a hump.","That’s a hawk. Look for the bear with a hump.","Yes, that’s a grizzly.","That’s the black bear you just met. No hump."]},
+   {nw:"signs",q:"How to know a grizzly",p:GRIZ,dots:[[50,20,"The hump","It’s muscle, right above the front legs."],[80,24,"A scooped face","It dips in between the eyes and the nose."]]},
+   {nw:"pick",q:"You know both now. Tap the grizzly.",o:[{p:BLACK,alt:"First photo"},{p:GRIZ,alt:"Second photo"}],a:1,f:["No hump on this one, so it’s the black bear.","Yes. The hump gives it away."]},
+   {tag:"Tricky one",photo:BROWN,ring:[52,24,"No hump"],q:"This bear is brown. Which is it?",o:["Black bear","Grizzly"],a:0,f:["","It’s brown, but there’s no hump."],w:"Black bears can be brown too, so look at the shoulders."},
+   {tag:"One more",photo:GRIZ2,ring:[50,24,"Hump"],q:"And this one?",o:["Black bear","Grizzly"],a:1,f:["Look above the front legs. There’s a hump.",""],w:"The hump sits right above the front legs."},
+   {q:"You see a bear far off. It’s nearly black, with a clear hump over its shoulders. What is it?",o:["A grizzly","A black bear","You can’t tell"],a:0,f:["","The name is about the kind of bear, not its color. Look at the hump.","The hump tells you."],w:"Color can fool you. The hump doesn’t."}
+  ]},
   {t:"Bears",s:[["National Park Service: bear identification", "https://home.nps.gov/glba/learn/nature/bear-identification.htm"], ["National Zoo: Andean bear", "https://www.nationalzoo.si.edu/animals/andean-bear"], ["National Zoo: sloth bear", "https://nationalzoo.si.edu/node/6810"]],safe:"Never walk up to a wild animal to check.",ph:[
    {n:"Black bear",a:"a black bear",p:[
     [29599823, "Straight face, tall ears, no shoulder hump.", "Robbie Hannawacker", "CC0"],
@@ -72,3 +91,4 @@
     [13134302, "A small head and a flat tail tip.", "Don Loarie", "CC BY"]]}]}
  ]},
  {t:"Lessons",g:"Being written.",L:[]}]});
+})();
