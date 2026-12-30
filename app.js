@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v56"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v57"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -338,12 +338,14 @@ function routeStep() { const A = flat(P.c), i = A.findIndex(x => x.u === P.u && 
 function cardStep(names, always) { const got = G.cards = G.cards || [], x = RW.CARDS.find(y => names.includes(y.n) && !got.includes(y.id)); if (!x || !navigator.onLine) return null;
   if (!always) { G.cn = (G.cn || 0) + 1; if (G.cn < 3) return null; G.cn = 0 }
   got.push(x.id); return {k:"cd", card:x} }
-// Homes (Real estate) are won in order, each a step up, once `at` lessons of the course are done. Anything missed is caught up one per lesson, and all of it at the last.
-// The card without `at` is a rare bonus: 1 lesson in 8 that wins nothing else, and at the latest at lesson `by`.
-function stepCards(c) { const S = RW.CARDS.filter(x => x.c === c.id), got = G.cards = G.cards || [], n = cs(c.id).done.length; if (!S.length || !navigator.onLine) return [];
-  const all = n >= flat(c).length, bonus = S.find(x => !x.at && !got.includes(x.id)); let w = S.filter(x => x.at && x.at <= n && !got.includes(x.id)); if (!all) w = w.slice(0,1);
-  if (bonus && (all || !w.length && (n >= bonus.by || Math.random() < 1/8))) w.push(bonus);
-  return w.map(x => { got.push(x.id); return {k:"cd", card:x} }) }
+// Every unit with lessons has a card (`c` course, `unit` number), won by finishing the unit's last lesson.
+// The card with `by` is a rare bonus: 1 lesson in 8 that wins nothing else, and at the latest at lesson `by`.
+const unitDone = (c, u) => { const m = c.modules[u]; return !!(m && m.L.length) && m.L.every((L,l) => cs(c.id).done.includes(lid(u,l))) };
+function unitCards(c, u) { const got = G.cards = G.cards || [], S = RW.CARDS.filter(x => x.c === c.id && !got.includes(x.id)); if (!S.length || !navigator.onLine) return [];
+  let x = unitDone(c, u) && S.find(y => y.unit === u + 1); if (!x) { x = S.find(y => y.by); if (x && cs(c.id).done.length < x.by && Math.random() >= 1/8) x = null }
+  if (!x) return []; got.push(x.id); return [{k:"cd", card:x}] }
+// A unit finished before its card existed, or while offline: the card goes straight into the album when the app opens.
+for (const x of RW.CARDS) if (x.unit && !(G.cards || []).includes(x.id)) { const c = COURSES.find(y => y.id === x.c); if (c && unitDone(c, x.unit - 1)) (G.cards = G.cards || []).push(x.id) }
 // Version 44 to 52 dealt cards after any lesson. Take back the ones whose species hasn't been studied yet, so they turn up at the right time.
 if (G.cards && !G.cv) G.cards = G.cards.filter(id => { const x = RW.CARDS.find(y => y.id === id); return x && x.c || x && COURSES.some(c => c.modules.some((m,u) => m.L.some((L,l) => L.ph && L.ph.some(y => y.n === x.n) && cs(c.id).done.includes(lid(u,l))))) });
 G.cv = 1;
@@ -362,7 +364,7 @@ const RAR = ["","Common","Uncommon","Rare","Epic","Legendary"];
 const setOf = x => RW.CARDS.filter(y => y.g === x.g);
 const cardFace = (x, mini) => { const S = setOf(x); return `<span class="tc r${x.r} ${mini ? "mini" : ""}"><span class="foil"></span><span class="tci"><span class="tch"><b>${esc(x.n)}</b><i>${RAR[x.r]}</i></span><span class="tcp"><img src="${psrc(x.p)}" alt="" ${mini ? 'loading="lazy"' : ""}><span class="foil"></span></span>
   ${mini ? "" : `<span class="tck">${esc(x.k)}</span><span class="tcx">${esc(x.x)}</span><span class="tcs">${x.st.map(([l,v]) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`).join("")}</span>`}<span class="tcn"><span>${esc(RW.SETS[x.g])}</span><span>${S.indexOf(x)+1}/${S.length}</span></span></span></span>` };
-const cardSrc = x => `Fact: <a href="${x.s[1]}" target="_blank" rel="noopener">${esc(x.s[0])}</a>. Photo: ${x.u ? `<a href="${x.u}" target="_blank" rel="noopener">${esc(x.p[1])}</a>, ${x.lu ? `<a href="${x.lu}" target="_blank" rel="noopener">${x.p[2]}</a>` : x.p[2]}` : credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
+const cardSrc = x => `Fact: ${[x.s, x.s2].filter(Boolean).map(y => `<a href="${y[1]}" target="_blank" rel="noopener">${esc(y[0])}</a>`).join(", ")}. Photo: ${x.u ? `<a href="${x.u}" target="_blank" rel="noopener">${esc(x.p[1])}</a>, ${x.lu ? `<a href="${x.lu}" target="_blank" rel="noopener">${x.p[2]}</a>` : x.p[2]}` : credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
 // Dragging a finger over an open card tilts it and moves the shine.
 function tilt(el) { const c = el.querySelector(".tc"); if (RW.calm) return;
   const set = (x,y) => { c.style.setProperty("--x", x); c.style.setProperty("--y", y) };
@@ -523,7 +525,7 @@ $("next").addEventListener("click", () => {
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
     G.xp += P.gain; if (!didToday(P.c, id)) { G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}) }
-    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1), ...stepCards(P.c)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
+    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1), ...unitCards(P.c, P.u)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
