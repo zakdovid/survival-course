@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v53"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v54"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -328,9 +328,13 @@ function finish(b, gain, replay, perks) { const c = P.c, n = cs(c.id).done.lengt
 // After the finish screen: the marker moves along the route, and now and then a card turns up. Only the first time through a lesson.
 const flat = c => c.modules.flatMap((m,u) => m.L.map((L,l) => ({u, l, L})));
 function routeStep() { const A = flat(P.c), i = A.findIndex(x => x.u === P.u && x.l === P.l), nx = nextLesson(P.c), y = A[i+1]; return y && nx && nx[0] === y.u && nx[1] === y.l ? {k:"rt", A, i} : null }
-function cardStep() { const got = G.cards = G.cards || [], left = RW.CARDS.filter(x => !got.includes(x.id)); if (!left.length || !navigator.onLine) return null;
-  G.cn = (G.cn || 0) + 1; if (got.length && G.cn < 7 && (G.cn < 3 || Math.random() > .25)) return null; // the first lesson brings one, then every 3 to 7
-  G.cn = 0; got.push(left[0].id); return {k:"cd", card:left[0]} }
+// A card is only won by studying its species: finishing the photo lesson it's in, or later naming it in Daily photos (every third round).
+function cardStep(names, always) { const got = G.cards = G.cards || [], x = RW.CARDS.find(y => names.includes(y.n) && !got.includes(y.id)); if (!x || !navigator.onLine) return null;
+  if (!always) { G.cn = (G.cn || 0) + 1; if (G.cn < 3) return null; G.cn = 0 }
+  got.push(x.id); return {k:"cd", card:x} }
+// Version 44 to 52 dealt cards after any lesson. Take back the ones whose species hasn't been studied yet, so they turn up at the right time.
+if (G.cards && !G.cv) G.cards = G.cards.filter(id => { const x = RW.CARDS.find(y => y.id === id); return x && COURSES.some(c => c.modules.some((m,u) => m.L.some((L,l) => L.ph && L.ph.some(y => y.n === x.n) && cs(c.id).done.includes(lid(u,l))))) });
+G.cv = 1;
 function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from, s.i + 3), a = s.i - from, H = 92, WX = [40,72,96,72,48,84], M = P.c.modules[P.u], dn = M.L.filter((x,l) => cs(P.c.id).done.includes(lid(P.u,l))).length;
   const pt = k => [WX[R[k].l % WX.length], H * k + (k > a ? 56 : 42)], seg = k => { const [x,y] = pt(k), [X,Y] = pt(k+1), m = (y+Y)/2; return `M${x} ${y}C${x} ${m} ${X} ${m} ${X} ${Y}` };
   b.innerHTML = `<div class="rtv" style="${cvar(P.c)}"><h2 class="unit"><span>${P.u+1}</span>${M.t}<em>${dn}/${M.L.length + (M.plan || []).length}</em></h2><div class="rtr" style="height:${H*R.length}px"><svg aria-hidden="true">${R.slice(1).map((x,k) => k === a ? `<path d="${seg(k)}"/><path class="on" id="rgo" d="${seg(k)}"/>` : `<path class="${k < a ? "on" : ""}" d="${seg(k)}"/>`).join("")}</svg>
@@ -344,10 +348,10 @@ function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from
 const cardPic = x => `<img src="${psrc(x.p)}" alt="">`;
 const cardSrc = x => `<a href="${x.s[1]}" target="_blank" rel="noopener">${esc(x.s[0])}</a>. Photo: ${credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
 function drawCard(b, nb, x) { nb.textContent = "Finish"; nb.disabled = true;
-  b.innerHTML = `<div class="cdw"><button class="cdx" aria-label="Open the surprise card"><span class="cdb">${lu("sparkles",64,1.8)}Tap to open</span><span class="cdf">${cardPic(x)}<span><b>${esc(x.n)}</b>${esc(x.x)}</span></span></button></div><p class="cdc" hidden>${cardSrc(x)}</p>`;
+  b.innerHTML = `<h2 class="cdh">You won a card!</h2><div class="cdw"><button class="cdx" aria-label="Open the card you won"><span class="cdb">${lu("sparkles",64,1.8)}Tap to open</span><span class="cdf">${cardPic(x)}<span><b>${esc(x.n)}</b>${esc(x.x)}</span></span></button></div><p class="cdc" style="visibility:hidden"><b>Card ${G.cards.length} of ${RW.CARDS.length}. Saved on your Level page.</b>${cardSrc(x)}</p>`;
   const c = b.querySelector(".cdx"), w = b.querySelector(".cdw"); RW.arm(c); b.querySelector(".cdf img").onerror = e => e.target.remove();
   RW.move(w, [{transform:"translateY(-120%) rotate(-14deg)"},{transform:"rotate(3deg)", offset:.75},{transform:"none"}], {duration:650, easing:"ease-out"});
-  c.onclick = () => { if (c.classList.contains("on")) return; c.classList.add("on"); c.setAttribute("aria-label", x.n + ". " + x.x); RW.open(); RW.vib(); nb.disabled = false; b.querySelector(".cdc").hidden = false; setTimeout(() => RW.disarm(b), 0) } }
+  c.onclick = () => { if (c.classList.contains("on")) return; c.classList.add("on"); c.setAttribute("aria-label", x.n + ". " + x.x); RW.open(); RW.vib(); nb.disabled = false; b.querySelector(".cdc").style.visibility = ""; setTimeout(() => RW.disarm(b), 0) } }
 // ---------- visual screens (lesson.v) ----------
 // big: one idea in big type · guess: pick, then the answer shows · lev: leverage slider
 // sides: two cards to flip · steps: tap to reveal one beat at a time
@@ -487,11 +491,12 @@ $("next").addEventListener("click", () => {
     if (!right) { P.miss++; P.steps.splice(P.steps.length-1, 0, {...s, again: 1}) }
     $("next").textContent = "Continue"; return }
   if (s.k === "w" && P.review) { G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
-  if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
+  if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n});
+    const card = cardStep(P.steps.filter(x => x.q && !x.again).map(x => x.q.o[x.q.a])); save(); if (!card) { close(); return } RW.wake(); P.steps.push(card); P.i++; draw(); return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
     G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id});
-    const more = fresh ? [routeStep(), cardStep()].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
+    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);

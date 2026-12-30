@@ -49,7 +49,7 @@ window.RW = (() => {
     move(el, [{transform:`translate(${x}px,${y}px) scale(.4)`, opacity:0},{transform:`translate(${x}px,${y-26}px) scale(1.2)`, opacity:1, offset:.25},{transform:`translate(${x}px,${y-28}px) scale(1.1)`, opacity:1, offset:.5},{transform:`translate(${X}px,${Y}px) scale(.5)`, opacity:.9}], {duration:900, easing:"ease-in-out"}).finished.then(() => { el.remove(); done() }, () => el.remove()) };
 
   // ---------- surprise cards ----------
-  // id is permanent (found cards are saved by it). p: a photo in photos/ with its photographer and license. Every fact is checked against `s`.
+  // id is permanent (found cards are saved by it). n: the species name exactly as in its photo lesson, which decides when the card can be won. p: a photo in photos/ with its photographer and license. Every fact is checked against `s`.
   R.CARDS = [
    {id:"ethiopian-wolf", n:"Ethiopian wolf", p:[50013188,"Forest Botial-Jarvis","CC BY"], x:"The rarest wild dog species on Earth, with fewer than 500 left. It licks nectar from flowers, up to 30 in one trip.", s:["University of Oxford","https://www.ox.ac.uk/news/2024-11-22-ethiopian-wolves-reported-feed-nectar-first-time"]},
    {id:"red-tailed-hawk", n:"Red-tailed hawk", p:[11900732,"Anne Parsons","CC0"], x:"When a hawk or eagle screams in a movie, it’s almost always this bird’s voice.", s:["Cornell Lab, All About Birds","https://www.allaboutbirds.org/guide/Red-tailed_Hawk/overview"]},
