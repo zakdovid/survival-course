@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v59"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v60"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -565,11 +565,10 @@ let newsC = "";
 const fdate = d => { const x = new Date(d+"T12:00"), o = {month:"short", day:"numeric"}; if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return x.toLocaleDateString("en-US", o) };
 // One article: the publisher's own headline, name, date and picture. Tapping it opens the article.
 function frow(s, i) {
-  const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)}</span><b class="ft">${esc(s.t)}</b>`;
+  const inner = `${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="fsrc">${esc(s.by)} · ${s.when || fdate(s.d)} · ${esc(subj(s.c))}${s.full ? " · Opens here" : ""}</span><b class="ft">${esc(s.t)}</b>`;
   return `<article class="fi ${i === 0 && s.img ? "lead" : ""} ${seen(s.id) ? "seen" : ""}" data-s="${s.id}">
     ${s.full ? `<button class="fa" data-read="${s.full}">${inner}</button>` : `<a class="fa" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`}
-    ${s.why ? `<details class="fw"><summary>Why it matters</summary><p>${esc(s.what)}</p><p>${esc(s.why)}</p></details>` : ""}
-    <div class="fm"><span>${s.when || fdate(s.d)} · ${esc(subj(s.c))}${s.full ? " · Opens here" : ""}</span><button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
+    <div class="fm">${s.why ? `<details class="fw"><summary>Why it matters</summary><p>${esc(s.what)}</p><p>${esc(s.why)}</p></details>` : ""}<button data-ask="${s.id}" aria-label="Ask Claude about this article">${lu("message-circle",20,2)}</button></div></article>` }
 const feedList = list => `<div class="feed">${list.map(frow).join("")}</div>`;
 // Tech is a daily pair, grouped by the day it was picked for.
 const newsDays = list => [...new Set(list.map(s => s.day))].sort().reverse().map(d => `<h2 class="fday">${new Date(d+"T12:00").toLocaleDateString("en-US", {weekday:"long", month:"short", day:"numeric"})}</h2>${feedList(list.filter(s => s.day === d))}`).join("");
