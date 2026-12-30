@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v65"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v66"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const ALL = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -185,6 +185,8 @@ ${album()}`;
 const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
 const cvar = c => `--cc:${c.color || "#58cc02"};--cv:${c.deep || c.color || "#317a00"}`; // bright for fills, deep for text and for screens with white text
 const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+// the courses that can still be added; an empty Daily page and the Courses page both show them
+const addCards = () => { const L = NEW(); return !L.length ? "" : `<h2 class="newh">${COURSES.length ? "New courses" : "Add your first course"}</h2>` + L.map(c => `<button class="pcard ctop cadd" data-add="${c.id}" style="${cvar(c)}" aria-label="Add ${esc(c.title)}">${cover(c, 1)}<span class="tx"><b>${c.title}</b><small>${c.blurb}</small><span class="pbtn"><i aria-hidden="true">+</i>Add course</span></span></button>`).join("") };
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const pd = photosDue(); // missed questions are still saved (G.qr) but not shown here: they wait for practice stops inside the courses
@@ -201,7 +203,7 @@ function renderDaily() {
     return drow(c, `${esc(short(c))} ${num(c,u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`, L.t) }).join("");
   $("daily").innerHTML = `
   <div class="dprog" ${COURSES.length ? "" : "hidden"} aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : !COURSES.length ? `<div class="none1"><h2>Nothing to learn yet</h2><button class="btn" data-goadd>Add a course</button></div>` : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
+  ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : !COURSES.length ? addCards() : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
   ${did ? `<div class="dlist">${did}</div>` : ""}
   ${later.length ? `<details class="more"><summary aria-label="${later.length} courses not due yet">+${later.length}${lu("chevron-left",20,2.2)}</summary><div class="dlist">${later.map(c => row(lesson(c, 0))).join("")}</div></details>` : ""}`;
 }
@@ -216,7 +218,7 @@ function renderSet() {
   <details class="plan creds"><summary>Photo credits</summary>${Object.values(window.COVERS || {}).map(v => `<p><a href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}</a>, ${esc(v.by)}, ${v.l}</p>`).join("")}<p>Cropped and recolored.</p></details>`;
 }
 function renderHome() {
-  const add = NEW().map(c => `<button class="pcard ctop cadd" data-add="${c.id}" style="${cvar(c)}" aria-label="Add ${esc(c.title)}">${cover(c, 1)}<span class="tx"><span><b>${c.title}</b><small>${c.blurb}</small></span><i aria-hidden="true">+</i></span></button>`).join("");
+  const add = addCards();
   const did = c => cs(c.id).done.length, last = c => (cs(c.id).hist || []).at(-1) || "";
   const soon = COURSES.filter(c => !hasLessons(c) && !did(c)), live = COURSES.filter(c => !soon.includes(c));
   // the one you studied last comes first and large, then the others you've started, then the rest
@@ -225,10 +227,10 @@ function renderHome() {
   $("home").innerHTML = (top ? `<button class="pcard ctop" data-c="${top.id}" style="${cvar(top)}" ${say(top)}>${cover(top, 1)}<span class="tx"><b>${top.title}</b>${pr(top)}</span></button>` : "")
   + `<div class="cgrid">${rest.map(c => `<button class="ctile" data-c="${c.id}" style="${cvar(c)}" ${say(c)}>${cover(c)}<b>${c.title}</b>${pr(c)}</button>`).join("")}</div>`
   + (soon.length ? `<details class="more soon"><summary><b>Soon</b> ${soon.length}<span class="ics">${soon.map(c => `<i style="${cvar(c)}">${lu(c.icon || "star",20,2)}</i>`).join("")}</span>${lu("chevron-left",20,2.2)}</summary>${soon.map(c => `<button class="srow" data-c="${c.id}" style="${cvar(c)}" aria-label="${esc(c.title)}, coming soon"><i>${lu(c.icon || "star",22,2)}</i>${c.title}</button>`).join("")}</details>` : "")
-  + (add ? `<h2 class="newh">New courses</h2>${add}` : "");
+  + add;
 }
 // ---------- adding a course: why you want it (`why` in the course file), then its route ----------
-let AD = null; // {c, on: the reasons picked}
+let AD = null, addFrom = "home"; // {c, on: the reasons picked}
 function renderAdd() { if (!AD) return; const {c, on} = AD;
   $("add").innerHTML = `<div class="addc" style="${cvar(c)}">${cover(c, 1)}</div><h2>${c.why.q}</h2><p class="note">Pick one or both.</p>
   ${c.why.o.map(o => `<button class="tk wy" data-why="${o.id}" aria-pressed="${on.includes(o.id)}"><i>${lu(o.icon,26,2)}</i><span><b>${o.t}</b><small>${o.s}</small></span><em>${lu("check",18,3.4)}</em></button>`).join("")}
@@ -237,7 +239,7 @@ $("add").addEventListener("click", e => { const w = e.target.closest("[data-why]
   if (w) { const id = w.dataset.why; AD.on = AD.on.includes(id) ? AD.on.filter(x => x !== id) : [...AD.on, id]; renderAdd(); $("add").querySelector(`[data-why="${id}"]`).focus({preventScroll:true}); return }
   if (e.target.closest("[data-addgo]")) { const {c, on} = AD; AD = null; cs(c.id).why = on; G.added = [...(G.added || []), c.id]; COURSES.push(c); G.cur = c.id; save(); tab("path") } });
 // Settings, and the bar shown while looking at the app as new
-document.addEventListener("click", e => { if (e.target.closest("[data-goadd]")) { tab("home"); return } if (!e.target.closest("[data-try]")) return;
+document.addEventListener("click", e => { const a = e.target.closest("[data-add]"); if (a) { addFrom = tabNow; AD = {c: ALL.find(c => c.id === a.dataset.add), on: []}; tab("add"); return } if (!e.target.closest("[data-try]")) return;
   try { sessionStorage.removeItem(K); if (TRY) sessionStorage.removeItem("try"); else sessionStorage.setItem("try", "1"); location.reload() } catch(x) {} });
 $("tryb").hidden = !TRY; document.body.classList.toggle("try", TRY);
 
@@ -649,7 +651,6 @@ $("undo").addEventListener("click", () => { if (!undo) return; Object.assign(und
 $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if (!t) return; const st = cs(G.cur), id = t.dataset.v;
   st.vids = st.vids.includes(id) ? st.vids.filter(x => x !== id) : [...st.vids, id]; save(); render() });
 $("home").addEventListener("click", e => {
-  const a = e.target.closest("[data-add]"); if (a) { AD = {c: ALL.find(c => c.id === a.dataset.add), on: []}; tab("add"); return }
   const c = e.target.closest("[data-c]"); if (c) { G.cur = c.dataset.c; save(); tab("path") } });
 
 // ---------- news feed (articles in feed.js) ----------
@@ -730,7 +731,7 @@ $("streakv").addEventListener("click", e => { if (e.target.closest("[data-cards]
   const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
   const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
 $("b-xp").addEventListener("click", () => sheet("xpv"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews","real","words","add"].includes(tabNow) ? "home" : lastTab) });
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(tabNow === "add" ? addFrom : ["path","vids","cnews","real","words"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
   if (e.target.closest("[data-snd]")) { G.snd = G.snd === 0 ? 1 : 0; save(); renderSet(); if (G.snd) RW.chime(1); return }
