@@ -7,7 +7,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 1. Copy `_template.js` to `courses/<name>.js` and fill it in.
 2. Add `<script src="courses/<name>.js"></script>` to `index.html`, above `app.js`.
 3. Add `"./courses/<name>.js"` to `CORE` in `sw.js`, so it works offline.
-4. Add each lesson's real-life line to `can.js` (see Rewards).
+4. Add each lesson's real-life line to `can.js` (see Rewards), and an icon for each unit and lesson to `lesson-icons.js` (see Icons).
 5. Run `./bump.sh learn-vN` with a new N before pushing. Phones load the new version when the app is opened or brought back while online.
 
 ## What a course file holds
@@ -24,6 +24,7 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - `plan` on a module (optional): names of lessons still to be written, shown as a list under the module. Take a name off when its lesson is added. It replaces `counts`.
 - `real` (optional): optional tasks for outside the app. Each one appears as a side trip on the route after its unit, and in the Real life tab, where it stays locked until that unit is finished. `{id, after:unit number, icon, t, m:"About 5 minutes", s, x:[steps], ok:"you can ...", safe, was}`. `id` is permanent. `was` is only for a task that used to be a lesson: its old place, so a finished one stays finished.
 - `moved` (optional): `{"0-0":"0-1"}`, old place to new place, for lessons that shifted because one was added or removed before them. Finished lessons move with them, once per phone. Prefer this to `rev`.
+- `any:1` (optional): the learner can drag whole units into another order by the six dots on each one, on the road map. Use it only when no unit needs an earlier one, and put `open:1` on its lessons. The file's order is the suggested one. The learner's order is saved on the phone as `ord` and changes the unit numbers and what comes next, never the saved place of a lesson. Don't write "as you saw in unit 2" in such a course.
 - `rev` (optional): raise it when a course is rebuilt and its lessons change places. Finished lessons are saved by position, so this clears that course's ticks on the phone (XP and streaks stay).
 
 ## Lessons
@@ -59,6 +60,10 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
   - `{k:"sides", tag, a:[icon, who, [lines]], b:[...]}`: two cards to flip, one per side of a deal.
   - `{k:"big", tag, icon, big, x}`, `{k:"terms", tag, big, x:[[term, meaning, example]]}`.
   - Widgets: `{k:"eq"}` (leverage price slider), `{k:"cmp"}` (compounding slider), `{k:"lab"}` (borrow, price and rate sliders).
+
+## Icons
+
+Every unit and lesson has its own icon on the road map. They are in `lesson-icons.js`, by course id and the exact title, for written lessons and for the names in `plan`. Pick one that shows what the lesson is about and that no other lesson in its unit uses. The names are from Lucide, and the drawing must be in `icons.js`. Renaming a lesson means renaming its key. Without one, the course's icon shows. A finished lesson shows a check instead.
 
 ## How to write a lesson
 
