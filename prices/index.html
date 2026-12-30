@@ -3,7 +3,7 @@
 <title>Guess the home price</title>
 <meta name="claude:search" content="Florida home prices by metro area and city, with a guessing game. A list opens each area into its cities, for houses or condos. In the game the player sees an aerial photo of a real home with its beds, baths and size, guesses its sale price or its city, then sees the recorded answer beside nearby cities. Like a price-is-right quiz for real estate, in a green and orange phone layout.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ec,#0f1a13);--card:light-dark(#fff,#18271d);--ink:light-dark(#14231a,#eef2e8);--mute:light-dark(#566359,#9fb0a2);--line:light-dark(#dcd8c8,#2a3d30);--moss:light-dark(#2f7a4a,#5fbf82);--hot:light-dark(#c24a00,#ff8a47);--bad:light-dark(#c23020,#ff7a6b)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ec,#0b0b0c);--card:light-dark(#fff,#1a1a1c);--ink:light-dark(#14231a,#f4f4f5);--mute:light-dark(#566359,#a1a1a8);--line:light-dark(#dcd8c8,#2a2a2e);--moss:light-dark(#2f7a4a,#5fbf82);--hot:light-dark(#c24a00,#ff8a47);--bad:light-dark(#c23020,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -17,7 +17,7 @@ h1{font-size:32px;line-height:1.08;margin:0 0 14px;text-wrap:balance}
 .facts{margin:4px 0 14px;color:var(--mute)}
 button,.link{font:inherit;font-weight:650;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;cursor:pointer;width:100%;text-align:left}
 .link{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--moss);margin-bottom:10px;text-align:center}
-.go{background:#1f3d2b;border-color:#1f3d2b;color:#fff;text-align:center;margin-top:14px}
+.go{background:light-dark(#1f3d2b,#34343a);border-color:light-dark(#1f3d2b,#34343a);color:#fff;text-align:center;margin-top:14px}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .opts{display:grid;gap:10px}.opts .yes{border-color:var(--moss)}.opts .no{border-color:var(--bad)}
 #out{display:block;text-align:center;font-size:42px;font-weight:750;line-height:1.1;margin:18px 0 6px;font-variant-numeric:tabular-nums}
@@ -30,7 +30,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
 #back{width:auto;min-height:44px;border:0;background:none;padding:0;color:var(--moss)}header{align-items:center}
 details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer;list-style:none;min-height:48px}summary::-webkit-details-marker{display:none}summary .row{display:block;margin:4px 0}.top{display:flex;justify-content:space-between;font-size:20px;font-weight:700}summary .row i{height:14px;background:var(--moss)}details[open]{padding-bottom:16px}
 
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.seg button{text-align:center;min-height:44px}.seg [aria-pressed=true]{background:#1f3d2b;border-color:#1f3d2b;color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.seg button{text-align:center;min-height:44px}.seg [aria-pressed=true]{background:light-dark(#1f3d2b,#34343a);border-color:light-dark(#1f3d2b,#34343a);color:#fff}
 .shot{aspect-ratio:5/3;background-size:100% auto}.stats{list-style:none;display:flex;margin:12px 0 16px;padding:12px 0;border-block:1px solid var(--line)}.stats li{flex:1;text-align:center;font-size:14px;color:var(--mute)}.stats li+li{border-left:1px solid var(--line)}.stats b{display:block;font-size:20px;color:var(--ink);line-height:1.2}
 .sub{color:var(--mute);font-size:14px;margin:0 0 8px}
 </style></head><body><main id="app"></main>
