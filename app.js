@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v57"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v58"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -135,7 +135,7 @@ let selDay = today(), calM = today().slice(0,7); // the day and the month shown 
 // what you did on a day: exact lessons from now on; for earlier days, which course (or just how many)
 function dayList(k) {
   const row = (c, small, t, at) => `<${at ? "button" : "div"} class="drow" ${at || ""} style="${c ? cvar(c) : ""}">${c ? cover(c) : `<span class="ph none">${lu("rotate-ccw",26,2)}</span>`}<span class="tx">${small ? `<small>${small}</small>` : ""}<b>${t}</b></span>${lu("check",20,3)}</${at ? "button" : "div"}>`;
-  const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`, exact = (G.ld || {})[k] || [];
+  const exact = (G.ld || {})[k] || [];
   const rows = exact.map(x => { if (x.r) return row(null, "Review", many(x.r, "question")); const c = COURSES.find(y => y.id === x.c); if (!c) return "";
     const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l];
     return L ? row(c, `${esc(short(c))} ${num(u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`) : row(c, "", c.title) });
@@ -166,6 +166,7 @@ ${album()}`;
 // Course photos (covers.js). A course without one shows its color and icon instead.
 const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
 const cvar = c => `--cc:${c.color || "#58cc02"};--cv:${c.deep || c.color || "#317a00"}`; // bright for fills, deep for text and for screens with white text
+const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
   const qs = questionsDue(), pd = photosDue();
@@ -177,14 +178,15 @@ function renderDaily() {
     ...due.map(c => lesson(c, dueLeft(c)))];
   const row = x => `<button class="drow" ${x.at} style="${cvar(x.c)}" aria-label="${esc(x.say)}">${cover(x.c)}<span class="tx"><small>${x.again ? lu("repeat",14,2.4) : ""}${x.k}</small><b>${x.t}</b></span>${x.n ? `<span class="n">${x.n}</span>` : ""}</button>`;
   const big = x => `<button class="pcard dbig" ${x.at} style="${cvar(x.c)}" aria-label="Start ${esc(x.say)}">${cover(x.c, 1)}<span class="tx"><small>${x.again ? lu("repeat",15,2.4) : ""}${x.k}${x.n ? `<span class="n">${x.n}</span>` : ""}</small><b>${x.t}</b><span class="pbtn">${lu("play",18,2.4)}Start</span></span></button>`;
-  // finished today: the exact lessons, newest last
-  const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) return `<span class="dd"><span class="ph none">${lu("check",22,3)}</span><span>Review<br>${x.r}</span></span>`;
+  // finished today: the same rows in green, under what's left, newest last
+  const drow = (c, small, t, at, say) => `<${at ? "button" : "div"} class="drow dn" ${at || ""} style="${c ? cvar(c) : ""}" aria-label="Done: ${esc(say)}">${c ? cover(c) : `<span class="ph none">${lu("rotate-ccw",26,2)}</span>`}<span class="tx"><small>${small}</small><b>${t}</b></span><i class="ok">${lu("check",18,3.4)}</i></${at ? "button" : "div"}>`;
+  const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) return drow(null, "Review", many(x.r, "question"), "", `Review, ${many(x.r, "question")}`);
     const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l]; if (!L) return "";
-    return `<button class="dd" data-d="${c.id}" data-u="${u}" data-l="${l}" style="${cvar(c)}" aria-label="Done: ${esc(L.t)}">${cover(c)}${lu("check",22,3)}<span>${esc(short(c))}<br>${num(u,l)}</span></button>` }).join("");
+    return drow(c, `${esc(short(c))} ${num(u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`, L.t) }).join("");
   $("daily").innerHTML = `
   <div class="dprog" aria-label="${tc} of ${tot} lessons done today"><div class="bar"><i style="width:${tot?tc/tot*100:100}%"></i></div><b>${tc}/${tot}</b></div>
-  ${did ? `<div class="did">${did}</div>` : ""}
   ${list.length ? big(list[0]) + `<div class="dlist">${list.slice(1).map(row).join("")}</div>` : `<div class="alldone" aria-label="All caught up">${lu("check",56,3)}</div>`}
+  ${did ? `<div class="dlist">${did}</div>` : ""}
   ${later.length ? `<details class="more"><summary aria-label="${later.length} courses not due yet">+${later.length}${lu("chevron-left",20,2.2)}</summary><div class="dlist">${later.map(c => row(lesson(c, 0))).join("")}</div></details>` : ""}`;
 }
 function renderSet() {
