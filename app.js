@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v55"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v56"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -153,6 +153,7 @@ function renderStreak() {
   const label = selDay === T ? "Today" : sd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
   const name = m.toLocaleDateString("en-US", {month:"long", ...(calM.slice(0,4) === T.slice(0,4) ? {} : {year:"numeric"})});
   $("streakv").innerHTML = `<div class="shero">${lu("flame",52,1.8)}<b>${ds}</b><span>${ds===1?"day":"days"}</span><small>${wk} ${wk===1?"week":"weeks"}<br>Best ${bestStreak()}</small></div>
+  <button class="cgo" data-cards>${lu("sparkles",26,2)}<b>Cards</b><em>${(G.cards || []).length}/${RW.CARDS.length}</em><i>${lu("chevron-left",20,2.4)}</i></button>
   <section class="cal"><div class="calh"><h2>${name}</h2><button data-mon="-1" aria-label="Previous month" ${calM<=first?"disabled":""}>${lu("chevron-left",22,2.4)}</button><button data-mon="1" aria-label="Next month" ${calM>=T.slice(0,7)?"disabled":""}>${lu("chevron-left",22,2.4)}</button></div>
   <div class="calg dow" aria-hidden="true">${["M","T","W","T","F","S","S"].map(x => `<span>${x}</span>`).join("")}</div><div class="calg">${cells}</div></section>
   <h2 class="dayh">${label}</h2>${list || `<p class="note">${off(sd) ? "Shabbat" : selDay === T ? "No lessons yet" : "No lessons"}</p>`}`;
@@ -160,7 +161,7 @@ function renderStreak() {
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
   $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div>
-  ${(G.cards || []).length ? `<h2 class="unit">Cards<em>${G.cards.length}/${RW.CARDS.length}</em></h2><div class="cgrid cards">${RW.CARDS.filter(x => G.cards.includes(x.id)).map(x => `<div class="ctile"><span class="ph">${cardPic(x)}</span><b>${esc(x.n)}</b><p>${esc(x.x)}</p><small>${cardSrc(x)}</small></div>`).join("")}</div>` : ""}`;
+${album()}`;
 }
 // Course photos (covers.js). A course without one shows its color and icon instead.
 const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
@@ -337,8 +338,14 @@ function routeStep() { const A = flat(P.c), i = A.findIndex(x => x.u === P.u && 
 function cardStep(names, always) { const got = G.cards = G.cards || [], x = RW.CARDS.find(y => names.includes(y.n) && !got.includes(y.id)); if (!x || !navigator.onLine) return null;
   if (!always) { G.cn = (G.cn || 0) + 1; if (G.cn < 3) return null; G.cn = 0 }
   got.push(x.id); return {k:"cd", card:x} }
+// Homes (Real estate) are won in order, each a step up, once `at` lessons of the course are done. Anything missed is caught up one per lesson, and all of it at the last.
+// The card without `at` is a rare bonus: 1 lesson in 8 that wins nothing else, and at the latest at lesson `by`.
+function stepCards(c) { const S = RW.CARDS.filter(x => x.c === c.id), got = G.cards = G.cards || [], n = cs(c.id).done.length; if (!S.length || !navigator.onLine) return [];
+  const all = n >= flat(c).length, bonus = S.find(x => !x.at && !got.includes(x.id)); let w = S.filter(x => x.at && x.at <= n && !got.includes(x.id)); if (!all) w = w.slice(0,1);
+  if (bonus && (all || !w.length && (n >= bonus.by || Math.random() < 1/8))) w.push(bonus);
+  return w.map(x => { got.push(x.id); return {k:"cd", card:x} }) }
 // Version 44 to 52 dealt cards after any lesson. Take back the ones whose species hasn't been studied yet, so they turn up at the right time.
-if (G.cards && !G.cv) G.cards = G.cards.filter(id => { const x = RW.CARDS.find(y => y.id === id); return x && COURSES.some(c => c.modules.some((m,u) => m.L.some((L,l) => L.ph && L.ph.some(y => y.n === x.n) && cs(c.id).done.includes(lid(u,l))))) });
+if (G.cards && !G.cv) G.cards = G.cards.filter(id => { const x = RW.CARDS.find(y => y.id === id); return x && x.c || x && COURSES.some(c => c.modules.some((m,u) => m.L.some((L,l) => L.ph && L.ph.some(y => y.n === x.n) && cs(c.id).done.includes(lid(u,l))))) });
 G.cv = 1;
 function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from, s.i + 3), a = s.i - from, H = 92, WX = [40,72,96,72,48,84], M = P.c.modules[P.u], dn = M.L.filter((x,l) => cs(P.c.id).done.includes(lid(P.u,l))).length;
   const pt = k => [WX[R[k].l % WX.length], H * k + (k > a ? 56 : 42)], seg = k => { const [x,y] = pt(k), [X,Y] = pt(k+1), m = (y+Y)/2; return `M${x} ${y}C${x} ${m} ${X} ${m} ${X} ${Y}` };
@@ -350,13 +357,28 @@ function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from
     const f = t => { if (!mk.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / T)); at(k < .5 ? 2*k*k : 1 - (2 - 2*k)**2 / 2); if (k < 1) { requestAnimationFrame(f); return }
       RW.land(); rows[a+1].className = "rr nw"; RW.move(mk.firstChild, [{transform:"scale(.6)"},{transform:"scale(1.3)"},{transform:"scale(1)"}], {duration:450}); RW.move(b.querySelector(".ring"), [{opacity:1, transform:"scale(1)"},{opacity:0, transform:"scale(2.6)"}], {duration:900, easing:"ease-out"}) };
     requestAnimationFrame(f) }, 450) }
-const cardPic = x => `<img src="${psrc(x.p)}" alt="">`;
-const cardSrc = x => `<a href="${x.s[1]}" target="_blank" rel="noopener">${esc(x.s[0])}</a>. Photo: ${credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
-function drawCard(b, nb, x) { nb.textContent = "Finish"; nb.disabled = true;
-  b.innerHTML = `<h2 class="cdh">You won a card!</h2><div class="cdw"><button class="cdx" aria-label="Open the card you won"><span class="cdb">${lu("sparkles",64,1.8)}Tap to open</span><span class="cdf">${cardPic(x)}<span><b>${esc(x.n)}</b>${esc(x.x)}</span></span></button></div><p class="cdc" style="visibility:hidden"><b>Card ${G.cards.length} of ${RW.CARDS.length}. Saved on your Level page.</b>${cardSrc(x)}</p>`;
+// Trading cards. One look everywhere: full size when won or opened, and small (`mini`) in the album on the Level page.
+const RAR = ["","Common","Uncommon","Rare","Epic","Legendary"];
+const setOf = x => RW.CARDS.filter(y => y.g === x.g);
+const cardFace = (x, mini) => { const S = setOf(x); return `<span class="tc r${x.r} ${mini ? "mini" : ""}"><span class="foil"></span><span class="tci"><span class="tch"><b>${esc(x.n)}</b><i>${RAR[x.r]}</i></span><span class="tcp"><img src="${psrc(x.p)}" alt="" ${mini ? 'loading="lazy"' : ""}><span class="foil"></span></span>
+  ${mini ? "" : `<span class="tck">${esc(x.k)}</span><span class="tcx">${esc(x.x)}</span><span class="tcs">${x.st.map(([l,v]) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`).join("")}</span>`}<span class="tcn"><span>${esc(RW.SETS[x.g])}</span><span>${S.indexOf(x)+1}/${S.length}</span></span></span></span>` };
+const cardSrc = x => `Fact: <a href="${x.s[1]}" target="_blank" rel="noopener">${esc(x.s[0])}</a>. Photo: ${x.u ? `<a href="${x.u}" target="_blank" rel="noopener">${esc(x.p[1])}</a>, ${x.lu ? `<a href="${x.lu}" target="_blank" rel="noopener">${x.p[2]}</a>` : x.p[2]}` : credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
+// Dragging a finger over an open card tilts it and moves the shine.
+function tilt(el) { const c = el.querySelector(".tc"); if (RW.calm) return;
+  const set = (x,y) => { c.style.setProperty("--x", x); c.style.setProperty("--y", y) };
+  el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); set(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); c.classList.add("held") });
+  ["pointerleave","pointerup","pointercancel"].forEach(k => el.addEventListener(k, () => { set(.5,.5); c.classList.remove("held") })) }
+function drawCard(b, nb, x) { const S = setOf(x); nb.textContent = "Finish"; nb.disabled = true;
+  b.innerHTML = `<h2 class="cdh">You won a card!</h2><div class="cdw"><button class="cdx" aria-label="Open the card you won"><span class="cdb">${lu("sparkles",64,1.8)}Tap to open</span><span class="cdf">${cardFace(x)}</span></button></div><p class="cdc" style="visibility:hidden"><b>${S.filter(y => G.cards.includes(y.id)).length} of ${S.length} in ${esc(RW.SETS[x.g])}. Saved on your Level page.</b>${cardSrc(x)}</p>`;
   const c = b.querySelector(".cdx"), w = b.querySelector(".cdw"); RW.arm(c); b.querySelector(".cdf img").onerror = e => e.target.remove();
   RW.move(w, [{transform:"translateY(-120%) rotate(-14deg)"},{transform:"rotate(3deg)", offset:.75},{transform:"none"}], {duration:650, easing:"ease-out"});
-  c.onclick = () => { if (c.classList.contains("on")) return; c.classList.add("on"); c.setAttribute("aria-label", x.n + ". " + x.x); RW.open(); RW.vib(); nb.disabled = false; b.querySelector(".cdc").style.visibility = ""; setTimeout(() => RW.disarm(b), 0) } }
+  c.onclick = () => { if (c.classList.contains("on")) return; c.classList.add("on"); c.setAttribute("aria-label", x.n + ". " + x.x); RW.open(); RW.vib(); nb.disabled = false; b.querySelector(".cdc").style.visibility = ""; tilt(c); setTimeout(() => RW.disarm(b), 0) } }
+// The album: every set, with a blank for each one still to win. Tap a card to see it full size.
+const album = () => Object.keys(RW.SETS).map(g => { const S = RW.CARDS.filter(x => x.g === g), n = S.filter(x => (G.cards || []).includes(x.id)).length;
+  return `<h2 class="unit">${esc(RW.SETS[g])}<em>${n}/${S.length}</em></h2><div class="alb">${S.map((x,i) => (G.cards || []).includes(x.id) ? `<button data-card="${x.id}" aria-label="${esc(x.n)}, open card">${cardFace(x,1)}</button>` : `<span class="tcq" aria-label="Card ${i+1}, not won yet">${lu("lock",22,2.2)}<b>${i+1}</b></span>`).join("")}</div>` }).join("");
+document.addEventListener("click", e => { const t = e.target.closest("[data-card]"); if (!t) return; const x = RW.CARDS.find(y => y.id === t.dataset.card), d = document.createElement("dialog"); d.className = "cdd";
+  d.innerHTML = `<div class="cdw">${cardFace(x)}</div><p class="cdc">${cardSrc(x)}</p><button class="btn" autofocus>Close</button>`; document.body.append(d); d.showModal(); tilt(d.querySelector(".cdw"));
+  d.onclick = v => { if (v.target === d || v.target.closest(".btn")) d.close() }; d.onclose = () => d.remove() });
 // ---------- visual screens (lesson.v) ----------
 // big: one idea in big type · guess: pick, then the answer shows · lev: leverage slider
 // sides: two cards to flip · steps: tap to reveal one beat at a time
@@ -501,7 +523,7 @@ $("next").addEventListener("click", () => {
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
     G.xp += P.gain; if (!didToday(P.c, id)) { G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}) }
-    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
+    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1), ...stepCards(P.c)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
@@ -603,7 +625,7 @@ $("gear").addEventListener("click", () => sheet("set"));
 let lastTab = "daily";
 const sheet = w => { if (!["set","streak","xpv"].includes(tabNow)) lastTab = tabNow; tab(w) };
 $("b-streak").addEventListener("click", () => { selDay = today(); calM = selDay.slice(0,7); sheet("streak") });
-$("streakv").addEventListener("click", e => { const again = q => { renderStreak(); const b = $("streakv").querySelector(q); if (b) b.focus({preventScroll:true}) };
+$("streakv").addEventListener("click", e => { if (e.target.closest("[data-cards]")) { tab("xpv"); return } const again = q => { renderStreak(); const b = $("streakv").querySelector(q); if (b) b.focus({preventScroll:true}) };
   const d = e.target.closest("[data-day]"); if (d) { selDay = d.dataset.day; again(`[data-day="${selDay}"]`); return }
   const m = e.target.closest("[data-mon]"); if (m) { const x = new Date(calM+"-01T12:00"); x.setMonth(x.getMonth() + +m.dataset.mon); calM = ymd(x).slice(0,7); again(`[data-mon="${m.dataset.mon}"]`); return }
   const l = e.target.closest("[data-d]"); if (l) { G.cur = l.dataset.d; save(); open(+l.dataset.u, +l.dataset.l) } });
