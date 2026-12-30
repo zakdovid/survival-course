@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v49"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v50"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -235,14 +235,14 @@ function render() {
 
 // ---------- lesson player ----------
 let P = null;
-function open(u,l) { const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
+function open(u,l) { hideUndo(); const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
   P = {c, u, l, L, viv, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
-function openReview() { const Q = questionsDue(); if (!Q.length) return;
+function openReview() { hideUndo(); const Q = questionsDue(); if (!Q.length) return;
   P = {...Q[0], review: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("open"); draw() }
-function openPhotos() { const Q = photosDue(); if (!Q.length) return;
+function openPhotos() { hideUndo(); const Q = photosDue(); if (!Q.length) return;
   P = {...Q[0], photos: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
   $("lesson").classList.add("open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
@@ -495,7 +495,27 @@ $("next").addEventListener("click", () => {
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
-$("units").addEventListener("click", e => { const n = e.target.closest(".node"); if (n && !n.disabled) open(+n.dataset.u, +n.dataset.l) });
+$("units").addEventListener("click", e => { const n = e.target.closest(".node"); if (!n || n.disabled) return;
+  const u = +n.dataset.u, l = +n.dataset.l; if (cs(G.cur).done.includes(lid(u,l))) doneSheet(u,l); else open(u,l) });
+// Tapping a finished lesson: do just that one again, or go back to it. Going back to the first lesson restarts the course.
+// Going back only unticks lessons. Streak, XP, the day log and missed questions stay.
+let DS = null, undo = null, undoT = 0;
+const doneFrom = (c,u,l) => { const d = cs(c.id).done, A = flat(c); return A.slice(A.findIndex(x => x.u === u && x.l === l)).filter(x => d.includes(lid(x.u,x.l))) };
+function doneSheet(u,l) { const c = course(), D = doneFrom(c,u,l), first = !u && !l, z = D.at(-1); DS = {c, u, l, first};
+  const A = flat(c), run = A.indexOf(A.find(x => x.u === z.u && x.l === z.l)) - A.findIndex(x => x.u === u && x.l === l) + 1 === D.length;
+  $("dst").innerHTML = `<small>${num(u,l)}</small>${c.modules[u].L[l].t}`;
+  $("dsback").querySelector("b").textContent = first ? "Restart the course" : "Go back to here";
+  $("dsback").querySelector("small").textContent = (D.length === 1 ? num(u,l) + " becomes unfinished." : run ? `${num(u,l)} to ${num(z.u,z.l)} become unfinished.` : D.length + " lessons become unfinished.") + " Your streak and XP stay.";
+  $("doned").showModal() }
+function goBack() { const {c, u, l, first} = DS, st = cs(c.id), ids = doneFrom(c,u,l).map(x => lid(x.u,x.l)), rev = {};
+  ids.forEach(id => { const k = c.id + "|" + id; if (G.rev && G.rev[k]) { rev[k] = G.rev[k]; delete G.rev[k] } }); // "Do it" repeats wait until the lesson is done again
+  undo = {st, done: st.done, rev}; st.done = st.done.filter(id => !ids.includes(id)); save(); tab("path");
+  $("undot").textContent = first ? short(c) + " restarted" : "Back to " + num(u,l); $("undob").hidden = false; clearTimeout(undoT); undoT = setTimeout(hideUndo, 10000) }
+function hideUndo() { clearTimeout(undoT); undo = null; $("undob").hidden = true }
+$("dsagain").addEventListener("click", () => { $("doned").close(); open(DS.u, DS.l) });
+$("dsback").addEventListener("click", () => { $("doned").close(); goBack() });
+$("doned").addEventListener("click", e => { if (e.target === $("doned")) $("doned").close() });
+$("undo").addEventListener("click", () => { if (!undo) return; undo.st.done = undo.done; G.rev = Object.assign(G.rev || {}, undo.rev); save(); hideUndo(); render() });
 $("vq").addEventListener("click", e => { const t = e.target.closest(".tick"); if (!t) return; const st = cs(G.cur), id = t.dataset.v;
   st.vids = st.vids.includes(id) ? st.vids.filter(x => x !== id) : [...st.vids, id]; save(); render() });
 $("home").addEventListener("click", e => {
@@ -555,7 +575,7 @@ $("gclose").addEventListener("click", () => { $("gamev").classList.remove("open"
 
 // ---------- tabs ----------
 let tabNow = "daily";
-const tab = w => { tabNow = w; const inC = ["path","vids","cnews"].includes(w);
+const tab = w => { if (w !== tabNow) hideUndo(); tabNow = w; const inC = ["path","vids","cnews"].includes(w);
   for (const k of ["daily","home","news","fb"]) $("t-"+k).setAttribute("aria-selected", k === w || (k === "home" && inC));
   for (const k of ["daily","home","news","cnews","path","vids","fb","set","streak","xpv"]) $("v-"+k).hidden = w !== k;
   $("s-path").setAttribute("aria-pressed", w === "path"); $("s-vids").setAttribute("aria-pressed", w === "vids"); $("s-cnews").setAttribute("aria-pressed", w === "cnews");

@@ -426,6 +426,14 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .cdf{transform:rotateY(180deg);display:flex;flex-direction:column;background:#fff;color:#1b1c20;text-align:left}.cdf img{flex:1;min-height:0;width:100%;object-fit:cover}.cdf>span{padding:14px 18px 18px;font-size:17px;line-height:1.4}.cdf b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.03em;margin-bottom:6px}
 .lbody .cdc{margin:14px auto 0;max-width:320px;font-size:13px;line-height:1.4;color:var(--mute)}.cdc a,.cards small a{color:inherit}
 .cards p{margin:4px 0;font-size:14px;line-height:1.4}.cards small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+/* tapping a finished lesson */
+#doned{position:fixed;inset:auto 0 0;width:100%;max-width:640px;margin:0 auto;border:0;border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);padding:24px 20px calc(16px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,-apple-system,sans-serif}
+#doned::backdrop{background:#000a}#doned small{display:block;font-size:14px;line-height:1.35;font-weight:500;color:var(--mute)}
+#doned h2{margin:0 0 14px;font-size:24px;line-height:1.15;letter-spacing:-.03em;font-weight:750;text-wrap:balance}#doned h2 small{margin-bottom:3px;font-size:15px;font-weight:600;letter-spacing:0}
+#doned button{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+#doned i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--lock)}#doned b{display:block;font-size:17px;line-height:1.3;font-weight:650}
+#undob{position:fixed;left:14px;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:7;max-width:612px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:4px 8px 4px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font:600 16px/1.3 Inter,system-ui,-apple-system,sans-serif;box-shadow:0 6px 24px #0006}#undob[hidden]{display:none}
+#undob button{margin-left:auto;min-height:48px;padding:0 12px;border:0;background:none;font-weight:750;text-decoration:underline;text-underline-offset:3px}
 /* ask Claude about this lesson */
 .lfoot{position:relative}
 #lesson .lbody,#reader .lbody{padding-bottom:88px}
@@ -525,6 +533,12 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 <div id="gamev" role="dialog" aria-modal="true" aria-label="Game">
   <div class="lhead"><button class="x" id="gclose" aria-label="Close game">×</button><b id="gname"></b></div>
 </div>
+<dialog id="doned" aria-labelledby="dst">
+  <h2 id="dst"></h2>
+  <button id="dsagain"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><span><b>Do it again</b><small>Just this one. Nothing else changes.</small></span></button>
+  <button id="dsback"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i><span><b></b><small></small></span></button>
+</dialog>
+<div id="undob" role="status" hidden><span id="undot"></span><button id="undo">Undo</button></div>
 <dialog id="askd" aria-labelledby="askt">
   <div class="askh"><h2 id="askt"></h2><button class="x" id="askx" aria-label="Close">×</button></div>
   <div id="askm" aria-live="polite"></div>
