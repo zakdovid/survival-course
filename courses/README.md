@@ -70,7 +70,7 @@ Quizzes follow one rule:
 The engine handles two things, so a course file doesn't have to:
 
 - **Order.** Options are shuffled every time they're shown, so write the right answer anywhere. True/false keeps its order, and "Same", "Both", "Neither" and the like stay last. Don't write "the first one" or "option B" in a question or explanation.
-- **Missed questions.** A quiz question missed in a lesson repeats at the end of that lesson, then comes back on Daily the next day, and after 2, 7 and 30 more days. Missing it again starts over. At most 5 a day, oldest first. It is tracked by the question's exact text, so rewording a question drops its review.
+- **Missed questions.** A quiz question missed in a lesson repeats at the end of that lesson, and is saved with a due date (`qr`) for the planned practice stops inside the course. Daily doesn't show missed questions, so until those stops exist a miss doesn't come back on later days. It is tracked by the question's exact text, so rewording a question drops its review.
 
 
 ## Games

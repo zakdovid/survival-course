@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v58"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v59"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -136,7 +136,7 @@ let selDay = today(), calM = today().slice(0,7); // the day and the month shown 
 function dayList(k) {
   const row = (c, small, t, at) => `<${at ? "button" : "div"} class="drow" ${at || ""} style="${c ? cvar(c) : ""}">${c ? cover(c) : `<span class="ph none">${lu("rotate-ccw",26,2)}</span>`}<span class="tx">${small ? `<small>${small}</small>` : ""}<b>${t}</b></span>${lu("check",20,3)}</${at ? "button" : "div"}>`;
   const exact = (G.ld || {})[k] || [];
-  const rows = exact.map(x => { if (x.r) return row(null, "Review", many(x.r, "question")); const c = COURSES.find(y => y.id === x.c); if (!c) return "";
+  const rows = exact.map(x => { if (x.r) return x.p ? row(COURSES.find(y => y.id === x.p), "Photos", "Name that species") : row(null, "Review", many(x.r, "question")); const c = COURSES.find(y => y.id === x.c); if (!c) return "";
     const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l];
     return L ? row(c, `${esc(short(c))} ${num(u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`) : row(c, "", c.title) });
   if (!exact.length) { COURSES.forEach(c => { const n = (cs(c.id).hist || []).filter(d => d === k).length; for (let i = 0; i < n; i++) rows.push(row(c, "", c.title)) });
@@ -169,18 +169,17 @@ const cvar = c => `--cc:${c.color || "#58cc02"};--cv:${c.deep || c.color || "#31
 const many = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 function renderDaily() {
   const due = COURSES.filter(c => dueLeft(c) > 0), later = COURSES.filter(c => hasLessons(c) && !dueLeft(c));
-  const qs = questionsDue(), pd = photosDue();
-  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (qs.length ? 1 : 0) + (pd.length ? 1 : 0), tot = tc + left;
+  const pd = photosDue(); // missed questions are still saved (G.qr) but not shown here: they wait for practice stops inside the courses
+  const tc = todayCount(), left = due.reduce((a,c) => a + (cad(c.id).per === "day" ? dueLeft(c) : 1), 0) + (pd.length ? 1 : 0), tot = tc + left;
   const lesson = (c, n) => { const [u,l] = nextLesson(c), L = c.modules[u].L[l]; return {c, at:`data-d="${c.id}" data-u="${u}" data-l="${l}"`, k:`${esc(short(c))} ${num(u,l)}`, t:L.t, n: n > 1 ? n : 0, say:`${c.title}: ${L.t}`} };
-  const list = [...(qs.length ? [{c:qs[0].c, at:"data-review", k:"Review", t:"Missed questions", n:qs.length, say:`Review ${qs.length} missed question${qs.length>1?"s":""}`}] : []),
-    ...(pd.length ? [{c:pd[0].c, at:"data-photos", k:"Photos", t:"Name that species", n:0, say:`Name ${pd.length} animals or plants from photos`}] : []),
+  const list = [...(pd.length ? [{c:pd[0].c, at:"data-photos", k:"Photos", t:"Name that species", n:0, say:`Name ${pd.length} animals or plants from photos`}] : []),
     ...reviewsDue().map(r => ({c:r.c, at:`data-d="${r.c.id}" data-u="${r.u}" data-l="${r.l}"`, k:`${esc(short(r.c))} ${num(r.u,r.l)}`, t:r.L.t, n:0, again:1, say:`Redo: ${r.L.t}`})),
     ...due.map(c => lesson(c, dueLeft(c)))];
   const row = x => `<button class="drow" ${x.at} style="${cvar(x.c)}" aria-label="${esc(x.say)}">${cover(x.c)}<span class="tx"><small>${x.again ? lu("repeat",14,2.4) : ""}${x.k}</small><b>${x.t}</b></span>${x.n ? `<span class="n">${x.n}</span>` : ""}</button>`;
   const big = x => `<button class="pcard dbig" ${x.at} style="${cvar(x.c)}" aria-label="Start ${esc(x.say)}">${cover(x.c, 1)}<span class="tx"><small>${x.again ? lu("repeat",15,2.4) : ""}${x.k}${x.n ? `<span class="n">${x.n}</span>` : ""}</small><b>${x.t}</b><span class="pbtn">${lu("play",18,2.4)}Start</span></span></button>`;
   // finished today: the same rows in green, under what's left, newest last
-  const drow = (c, small, t, at, say) => `<${at ? "button" : "div"} class="drow dn" ${at || ""} style="${c ? cvar(c) : ""}" aria-label="Done: ${esc(say)}">${c ? cover(c) : `<span class="ph none">${lu("rotate-ccw",26,2)}</span>`}<span class="tx"><small>${small}</small><b>${t}</b></span><i class="ok">${lu("check",18,3.4)}</i></${at ? "button" : "div"}>`;
-  const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) return drow(null, "Review", many(x.r, "question"), "", `Review, ${many(x.r, "question")}`);
+  const drow = (c, small, t, at, say) => `<${at ? "button" : "div"} class="drow dn" ${at || ""} style="${cvar(c)}" aria-label="Done: ${esc(say)}">${cover(c)}<span class="tx"><small>${small}</small><b>${t}</b></span><i class="ok">${lu("check",18,3.4)}</i></${at ? "button" : "div"}>`;
+  const did = ((G.ld || {})[today()] || []).map(x => { if (x.r) { const c = COURSES.find(y => y.id === x.p); return c ? drow(c, "Photos", "Name that species", "", "Name that species") : "" }
     const c = COURSES.find(y => y.id === x.c); if (!c) return ""; const [u,l] = x.l.split("-").map(Number), L = c.modules[u] && c.modules[u].L[l]; if (!L) return "";
     return drow(c, `${esc(short(c))} ${num(u,l)}`, L.t, `data-d="${c.id}" data-u="${u}" data-l="${l}"`, L.t) }).join("");
   $("daily").innerHTML = `
@@ -522,7 +521,7 @@ $("next").addEventListener("click", () => {
     if (!right) { P.miss++; P.steps.splice(P.steps.length-1, 0, {...s, again: 1}) }
     $("next").textContent = "Continue"; return }
   if (s.k === "w" && P.review) { G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
-  if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n});
+  if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n, p: P.c.id});
     const card = cardStep(P.steps.filter(x => x.q && !x.again).map(x => x.q.o[x.q.a])); save(); if (!card) { close(); return } RW.wake(); P.steps.push(card); P.i++; draw(); return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
