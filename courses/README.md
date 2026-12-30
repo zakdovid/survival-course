@@ -3,7 +3,7 @@
 The app is one engine (`app.js`) plus one file per course in this folder. The engine handles the path, lessons, quizzes, scenarios, pictures, sources, streaks, XP, levels, daily goal, videos and feedback for every course.
 
 
-**Adding a course.** `why:{q, o:[{id, icon, t, s}]}` is the question asked when someone adds the course. The answers are saved in the course's record as `why`. An answer with the id `exam` is special: units and lesson pages marked `exam:1` are left out for someone who added the course without it. For now courses are only added in "See the app as new" (Settings), a pretend first day that never touches saved progress. Everyone else already has every course.
+**Adding a course.** Someone new starts with no courses and adds them from a list of every course (Courses > Add). `G.added` holds the ids. A course with no lessons yet shows under Soon there and can't be added. **A new course file does not appear by itself for anyone: it waits in that list.** Tapping Add opens the course, unless it has `why:{q, o:[{id, icon, t, s}]}`, a question asked first (only Real estate for now). The answers are saved in the course's record as `why`. An answer with the id `exam` is special: units and lesson pages marked `exam:1` are left out for someone who added the course without it. "See the app as new" (Settings) is a pretend first day that never touches saved progress.
 
 ## Add a course
 

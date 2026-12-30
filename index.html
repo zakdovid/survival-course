@@ -377,8 +377,9 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .art{display:block;width:100%;height:auto;max-height:30vh}.art text{font:700 13px Inter,system-ui,sans-serif;fill:#1c1c1f;text-anchor:middle}
 .paper{background:#fff;color:#1c1c1f;border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.38;font-weight:650}.paper ol{list-style:upper-alpha;margin:8px 0 0;padding-left:24px;font-weight:550;font-size:15px}.paper li{padding:2px 5px}.paper li.y{background:var(--good);color:#fff;border-radius:7px;font-weight:750}.paper li.y::marker{color:#1c1c1f}.paper mark{background:#ffd166;color:inherit;border-radius:4px}
 /* adding a course, and looking at the app as new */
-.newh,#add h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin:22px 0 12px}#home>.newh:first-child,#home>.cgrid:empty+.newh{margin-top:6px}
-.cadd{height:330px}.cadd+.cadd{margin-top:12px}.cadd small{display:block;margin-top:4px;font-size:15px;font-weight:600;line-height:1.3}.cadd .pbtn i{font:500 24px/1 Inter,system-ui,sans-serif}#daily>.newh{margin-top:6px}.cgrid:empty{display:none}
+.newh,#add h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin:22px 0 12px}#home>.newh:first-child
+.newh+.srow{margin-top:0}.al{margin-bottom:8px}.al .tx b{margin:0}.al small{color:var(--mute)!important}.ab{flex:none;font-style:normal;display:grid;place-items:center;min-width:64px;height:44px;padding:0 14px;border-radius:14px;background:var(--sun);color:var(--onsun);font-size:16px;font-weight:750}.al.on .ab{background:none;color:var(--good)}
+#list div.srow,#home div.srow,#daily div.srow{color:var(--mute)}.hadd{flex:none;min-height:44px;margin-left:6px;padding:0 10px;border:0;background:none;color:var(--moss);font-size:17px;font-weight:700;letter-spacing:0}#daily>.newh,#home>.newh:first-child{margin-top:6px}.cgrid:empty{display:none}
 .dprog[hidden]{display:none!important}.addc{height:min(190px,17vh);border-radius:22px;overflow:hidden;position:relative;margin-top:4px}.addc .ph{position:absolute;inset:0;width:100%;height:100%}#add h2{margin:18px 0 0}#add .btn{margin-top:18px}#add .btn:disabled{background:var(--lock);color:var(--mute);box-shadow:none}
 .wy em{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);color:transparent}.wy[aria-pressed=true]{border-color:var(--blaze);background:#fff1e8}.wy[aria-pressed=true] em{background:var(--good);border-color:var(--good);color:#fff}
 #tryb{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;background:#ffe7c4;color:var(--ink);font:600 14px/1.2 Inter,system-ui,sans-serif}#tryb[hidden]{display:none}#tryb button{min-height:44px;padding:0 10px;border:0;background:none;color:var(--moss);font-weight:750;text-decoration:underline;text-underline-offset:3px}
@@ -561,6 +562,7 @@ h2 .term-h{padding-bottom:2px;background-size:9px 5px}
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><button class="askset" id="askset"></button><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
+  <section id="v-list" hidden><div id="list"></div></section>
   <section id="v-add" hidden><div id="add"></div></section>
   <div id="chead" hidden><div class="ctabs" role="group" aria-label="Course pages"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-real" aria-pressed="false" hidden>Real life</button><button id="s-words" aria-pressed="false" hidden>Words</button><button id="s-vids" aria-pressed="false">Videos</button><button id="s-cnews" aria-pressed="false" hidden>News<i class="cdot" id="cdot" hidden></i></button></div></div>
   <section id="v-cnews" hidden><div id="cnews"></div></section>
