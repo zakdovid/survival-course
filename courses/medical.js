@@ -6,7 +6,6 @@ const CHOKE=["American Heart Association: 2025 guideline changes, choking (FBAO)
 const TQ=["Tourniquet training trial, 465 stadium staff (PMC)","https://pmc.ncbi.nlm.nih.gov/articles/PMC6583882"];
 const U=[
  {t:"Start with a class",g:"Hands-on practice first; this app keeps it fresh.",L:[
-  {t:"Do it: book a class",s:[TQ,["AHA: Resuscitation education science (2025)","https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/resuscitation-education-science"]],do:{once:1,x:["Find a CPR, AED and first aid class near you","Pick one with manikin practice","Book it"],ok:"Booked",safe:"In one trial, 88% did a tourniquet right after a one-hour class, against 20% with flashcards."}}
  ]},
  {t:"CPR and AED",g:"Recognize cardiac arrest and keep blood moving.",L:[
   {t:"Hands-only CPR",s:[CPR],c:[
@@ -32,5 +31,7 @@ const U=[
  {t:"Burns, breaks and sprains",g:"What to do and what not to do.",L:[]},
  {t:"Heat and cold",g:"Heat illness, hypothermia and frostbite.",L:[]}
 ];
-return {id:"medical",short:"Medical",icon:"heart-pulse",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#ff4b6b", deep:"#c2255c",modules:U,counts:[1,3,3,4,5,3,4,4]};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab. Unit 1 has no lessons, so its task is open from the start.
+const REAL=[{id:"book-class",was:"0-0",after:1,icon:"heart-pulse",t:"Book a first aid class",m:"About 10 minutes",s:[TQ,["AHA: Resuscitation education science (2025)","https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/resuscitation-education-science"]],x:["Find a CPR, AED and first aid class near you","Pick one where you practice on a manikin","Book it"],ok:"it’s in your calendar.",safe:"In one trial, 88% did a tourniquet right after a one-hour class, against 20% with flashcards."}];
+return {id:"medical",short:"Medical",icon:"heart-pulse",title:"Medical and first aid",blurb:"Know what to do when someone is hurt or sick.",color:"#ff4b6b", deep:"#c2255c",modules:U,real:REAL,counts:[0,3,3,4,5,3,4,4]};
 })());

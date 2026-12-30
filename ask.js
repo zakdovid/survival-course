@@ -14,8 +14,8 @@ const plain = t => new DOMParser().parseFromString(String(t), "text/html").body.
 
 // What the lesson covers, in a line or two, from whichever kind of lesson it is.
 function gist(L) {
-  const x = L.p ? L.p.filter(p => p.st).map(p => p.st.x.find(y => y.pt).pt.join(": ")) : L.v ? L.v.flatMap(v => v.k === "steps" ? v.x.map(b => b[1]) : v.k === "terms" ? v.x.map(t => t[0]) : v.k === "big" ? [v.big] : [])
-    : L.c ? L.c.map(c => c.h) : L.sc ? [L.sc.intro] : L.do ? L.do.x : [];
+  const x = L.p ? L.p.filter(p => p.st && p.st.x.some(y => y.pt)).map(p => p.st.x.find(y => y.pt).pt.join(": ")) : L.v ? L.v.flatMap(v => v.k === "steps" ? v.x.map(b => b[1]) : v.k === "terms" ? v.x.map(t => t[0]) : v.k === "big" ? [v.big] : [])
+    : L.c ? L.c.map(c => c.h) : L.sc ? [L.sc.intro] : [];
   return cut(x.map(plain).join("; "), 400);
 }
 // Questions already answered in the lesson: [question, answer] pairs.

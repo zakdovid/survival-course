@@ -22,6 +22,8 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - `terms` (optional): `{word: meaning}`. Writing `[[word]]` in a page makes it tappable. Keys are lowercase.
 - `names:1` (optional): shows the lesson's name in the lesson header, for courses where the name matters, like Gym's lifts. The course page always shows names.
 - `plan` on a module (optional): names of lessons still to be written, shown as a list under the module. Take a name off when its lesson is added. It replaces `counts`.
+- `real` (optional): optional tasks for outside the app. Each one appears as a side trip on the route after its unit, and in the Real life tab, where it stays locked until that unit is finished. `{id, after:unit number, icon, t, m:"About 5 minutes", s, x:[steps], ok:"you can ...", safe, was}`. `id` is permanent. `was` is only for a task that used to be a lesson: its old place, so a finished one stays finished.
+- `moved` (optional): `{"0-0":"0-1"}`, old place to new place, for lessons that shifted because one was added or removed before them. Finished lessons move with them, once per phone. Prefer this to `rev`.
 - `rev` (optional): raise it when a course is rebuilt and its lessons change places. Finished lessons are saved by position, so this clears that course's ticks on the phone (XP and streaks stay).
 
 ## Lessons
@@ -30,13 +32,21 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 - Cards `c`: `{h, b, q}`: heading, paragraphs, and "You might ask" pairs.
 - Quiz `Q`: multiple choice `{q, o, a, w}`, true/false (two options), or order `{k:"order", q, o, w}` with `o` in the right order.
 - Scenario: `{t, s, sc:{start, intro, N}}`. Each node is `{x, c:[{t, to, ok, w}]}` or `{x, end:1}`. `ok` is 1 good, 0 okay, -1 bad.
-- Do it (a real-life task): `{t, s, do:{x:[steps], ok:"pass label", safe:"safety note", once:1}}`. Passing brings it back after 2, 7 and 30 days; "Not yet" brings it back in 2. `once:1` is for one-off tasks that shouldn't repeat. End each module with one.
+- There is no "do this in your house" lesson. Anything done outside the app goes in the course's `real` list (below) and never blocks a lesson.
 - `ask` (optional, any lesson): `[["Likely question?","Short answer."], ...]`. The **?** button shows these as saved answers, along with each card's `q` pairs. They are free and work offline. Aim for three, using the lesson's own example.
-- `open:1` on a lesson unlocks it right away.
+- `open:1` on a lesson unlocks it right away. In a course whose lessons can be done in any order, like Handyman, put it on every lesson. The first unfinished one is still shown as the suggested next.
 - Page lesson: `{t, s, ask, p}`, the format for new lessons. `p` is a list of pages, and each page holds everything needed to answer it:
   - Idea page `{st:{icon, title, x:[...]}}`: unfolds a tap at a time. Beats: `{b}` text, `{q, o, a, try:1, f}` a guess that isn't scored, `{rc:[title, [steps]]}` a short list, `{pt:[name, meaning]}` the idea's name, `{q, o, a, f, w}` a new problem that is scored. Every idea page needs one `pt` and one scored question after it. `f` has a reply for each option.
   - `pic` on a beat changes the pinned picture: `{bars:[[label, size, text, "hi"|"lo"]], t}` or `{body:{chest:1, triceps:2}, main, help}` (1 main muscle, 2 helper, names in `body.js`).
   - `{k:"sort", q, bins:[A,B], o:[[thing, 0|1]], w}`, `{k:"say", q, o:[points to tick]}` (not scored), and multiple choice `{q, o, a, f, w}`.
+  - Meeting something new (`start.js` plays these; the first tries aren't scored):
+    - `{nw:"word", tag, w, x, q, o:[{p, n, s}], a, f}`: a name, one plain sentence, and four picture cards that speak when tapped. The wrong cards should be clearly wrong. `p` is a drawing's name from `PICS` in `scenes.js` or a photo `[id, "", photographer, license]`.
+    - `{nw:"hear", p, line, w, say, q, o, a, f}`: someone uses the word in a sentence. Put the word in `[[ ]]` inside `line`.
+    - `{nw:"isit", q, yes, no, y, n, rule, o:[{p, n, s, ok}]}`: one thing at a time, is it or isn't it, then the rule.
+    - `{nw:"signs", q, p:photo, dots:[[x%, y%, title, text]]}`: tap the dots to see how to recognize it. Look at the page to check that each dot sits on its feature.
+    - `{nw:"pick", q, o:[{p, alt}], a, f}`: tap the right photo.
+    - `{nw:"scene", id}`: a drawing you work yourself, for a thing with parts or something that happens. Each one is code in `SCENE` in `scenes.js`. Label every part, say what to do next, and let every tap change something.
+  - Extras on a scored multiple choice question: `tag` ("Now use it"), `sit` (the situation, above the question), `two:[[picture, name, detail], ...]` two cards to compare, `photo` with `ring:[x%, y%, text]`, a circle that appears after the answer.
   - A scored question can come back days later on its own, so write it to make sense without the rest of its page.
 - Gym is split over several files. `gym.js` holds the course, the first module and the first Push lessons. The other lift lessons are in `gym-push`, `gym-pull`, `gym-legs`, `gym-core` and `gym-more.js`, written with the short builders in `gym-kit.js` (`idea`, `b`, `guess`, `rc`, `pt`, `quiz`, `sort`, `say`, `body`, `bars`). They load before `gym.js`. Add new lessons at the end of a module: a lesson's position is what saved progress points to.
 - Photo lesson: `{t, s, safe, ph}`. The learner names the species in a photo. `ph` is four species that really get confused with each other, `{n:name, a:"a name", p:[[iNaturalist photo id, tip, photographer, license], ...]}`, with three or more photos each from different angles.

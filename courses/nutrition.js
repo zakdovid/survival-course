@@ -9,8 +9,7 @@ const U=[
   ],Q:[
    {q:"Yogurt: 2 servings per tub, 8 g added sugar each. You eat the tub. Added sugar?",o:["16 g","8 g","12 g"],a:0,w:"2 × 8 = 16 g, over the 10 g per meal guideline."},
    {q:"Better swap?",o:["Plain yogurt with fruit","Half the tub of the same yogurt","A sweetened drink"],a:0,w:"Fruit sugar doesn’t count as added sugar."}
-  ]},
-  {t:"Do it: guess, then measure",s:[["Portion-size training study, 76 people (PMC)","https://pmc.ncbi.nlm.nih.gov/articles/PMC1894914"]],do:{x:["Pour your usual amount of rice (or pasta)","Guess how many cups","Measure it","Note how far off you were"],ok:"Measured it",safe:"Skip food tracking if you have any history of disordered eating, and stop if it brings guilt."}}
+  ]}
  ]},
  {t:"Cook and plan",g:"One simple meal a week, then a plan.",L:[]},
  {t:"Myths and evidence",g:"Judge diet claims, including where experts disagree.",L:[]},
@@ -19,5 +18,7 @@ const U=[
  {t:"Vitamins, minerals and water",g:"Micronutrients and hydration.",L:[]},
  {t:"Eating for training",g:"Fueling workouts and recovery.",L:[]}
 ];
-return {id:"nutrition",short:"Nutrition",icon:"apple",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#7ac70c", deep:"#4a7a05",modules:U,counts:[2,4,4,4,5,4,5]};
+// Optional tasks for outside the app: a side trip after their unit, and the Real life tab.
+const REAL=[{id:"measure-rice",was:"0-1",after:1,icon:"scale",t:"Guess a portion, then measure it",m:"About 5 minutes",s:[["Portion-size training study, 76 people (PMC)","https://pmc.ncbi.nlm.nih.gov/articles/PMC1894914"]],x:["Pour your usual amount of rice or pasta","Guess how many cups it is","Measure it","Note how far off you were"],ok:"you know how far off your guess was.",safe:"Skip food tracking if you have any history of disordered eating, and stop if it brings guilt."}];
+return {id:"nutrition",short:"Nutrition",icon:"apple",title:"Nutrition",blurb:"What food does in your body and how to eat for your goals.",color:"#7ac70c", deep:"#4a7a05",modules:U,real:REAL,counts:[1,4,4,4,5,4,5]};
 })());
