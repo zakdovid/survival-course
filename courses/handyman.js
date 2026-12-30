@@ -51,5 +51,5 @@ const U=[
 const REAL=[
  {id:"open-tank",after:1,icon:"toilet",t:"Open your toilet tank and name the parts",m:"About 5 minutes",s:[HSW],x:["Lift the lid off the tank and lay it down flat","Find the flapper, the chain, the float and the overflow tube","Flush, and watch them move in order"],ok:"you can point to all four without looking them up.",safe:"The lid is heavy and breaks easily, so use both hands. Some tanks have a tower instead of a flapper."},
  {id:"find-breakers",after:5,icon:"zap",t:"Find your breaker box and read the labels",m:"About 10 minutes",s:[FH],x:["Find the small metal door with rows of switches","Read the labels. Which one is your kitchen?","Look at how the switches line up when nothing has tripped"],ok:"you could find the right switch in the dark with a flashlight.",safe:"Open the little door only. Never take off the metal cover behind it."}];
-return {id:"handyman",short:"Handyman",icon:"wrench",title:"Handyman",blurb:"Find what broke, fix it, and know when to call.",color:"#ff9f1c", deep:"#b34700",modules:U,real:REAL};
+return {id:"handyman",short:"Handyman",icon:"wrench",title:"Handyman",blurb:"Find what broke, fix it, and know when to call.",color:"#ff9f1c", deep:"#b34700",any:1,modules:U,real:REAL};
 })());
