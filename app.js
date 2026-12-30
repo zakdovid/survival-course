@@ -522,13 +522,8 @@ $("next").addEventListener("click", () => {
     const card = cardStep(P.steps.filter(x => x.q && !x.again).map(x => x.q.o[x.q.a])); save(); if (!card) { close(); return } RW.wake(); P.steps.push(card); P.i++; draw(); return }
   if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
-<<<<<<< Updated upstream
     G.xp += P.gain; if (!didToday(P.c, id)) { G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}) }
-    const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
-=======
-    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id});
     const more = fresh ? [routeStep(), P.L.ph && cardStep(P.L.ph.map(x => x.n), 1), ...stepCards(P.c)].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
->>>>>>> Stashed changes
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
