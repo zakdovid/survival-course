@@ -374,6 +374,16 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .pich{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
 .bods{display:flex;justify-content:center;gap:34px}.bods svg{height:150px;width:auto}.bods polygon{fill:rgba(255,255,255,.2)}.bods .m1{fill:#ffd166}.bods .m2{fill:#ff9a8b}
 .keyl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:6px;font-size:14px;font-weight:800}.keyl span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.keyl .m1::before{background:#ffd166}.keyl .m2::before{background:#ff9a8b}
+.art{display:block;width:100%;height:auto;max-height:30vh}.art text{font:700 13px Inter,system-ui,sans-serif;fill:#1c1c1f;text-anchor:middle}
+.paper{background:#fff;color:#1c1c1f;border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.38;font-weight:650}.paper ol{list-style:upper-alpha;margin:8px 0 0;padding-left:24px;font-weight:550;font-size:15px}.paper li{padding:2px 5px}.paper li.y{background:var(--good);color:#fff;border-radius:7px;font-weight:750}.paper li.y::marker{color:#1c1c1f}.paper mark{background:#ffd166;color:inherit;border-radius:4px}
+/* adding a course, and looking at the app as new */
+.newh,#add h2,.none1 h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin:22px 0 12px}#home>.newh:first-child,#home>.cgrid:empty+.newh{margin-top:6px}
+.cadd{height:270px}.cadd+.cadd{margin-top:12px}.cadd .tx{display:flex;align-items:center;gap:14px}.cadd .tx>span{flex:1}.cadd small{display:block;margin-top:4px;font-size:15px;font-weight:600;line-height:1.3}.cadd .tx>i{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#1c1c1f;font:500 32px/43px Inter,system-ui,sans-serif;text-align:center}
+.dprog[hidden]{display:none!important}.addc{height:min(190px,17vh);border-radius:22px;overflow:hidden;position:relative;margin-top:4px}.addc .ph{position:absolute;inset:0;width:100%;height:100%}#add h2{margin:18px 0 0}#add .btn{margin-top:18px}#add .btn:disabled{background:var(--lock);color:var(--mute);box-shadow:none}
+.wy em{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);color:transparent}.wy[aria-pressed=true]{border-color:var(--blaze);background:#fff1e8}.wy[aria-pressed=true] em{background:var(--good);border-color:var(--good);color:#fff}
+.none1{text-align:center;padding:56px 0 0}
+#tryb{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;background:#ffe7c4;color:var(--ink);font:600 14px/1.2 Inter,system-ui,sans-serif}#tryb[hidden]{display:none}#tryb button{min-height:44px;padding:0 10px;border:0;background:none;color:var(--moss);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.try main{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}.try #undob{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 .hbars{display:grid;gap:7px}.hbars>div{display:grid;grid-template-columns:minmax(84px,34%) 1fr minmax(48px,auto);gap:8px;align-items:center;font-size:14px;font-weight:800;line-height:1.15}.hbars i{display:block;height:24px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}.hbars em{display:block;height:100%;border-radius:7px;background:rgba(255,255,255,.4)}.hbars em.hi{background:#ffd166}.hbars em.lo{background:#ff9a8b}.hbars b{font-size:16px;text-align:right}
 .bt,.sq,.pt,.rcl{scroll-margin:16px 0 80px;animation:pop .25s ease-out}
 .bt{font-size:19px;line-height:1.42;margin:14px 0}.bt b{color:#ffd166}
@@ -543,6 +553,7 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><button class="askset" id="askset"></button><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
+  <section id="v-add" hidden><div id="add"></div></section>
   <div id="chead" hidden><div class="ctabs" role="group" aria-label="Course pages"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-real" aria-pressed="false" hidden>Real life</button><button id="s-vids" aria-pressed="false">Videos</button><button id="s-cnews" aria-pressed="false" hidden>News<i class="cdot" id="cdot" hidden></i></button></div></div>
   <section id="v-cnews" hidden><div id="cnews"></div></section>
   <section id="v-real" hidden><div id="real"></div></section>
@@ -568,6 +579,7 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
     <div class="vq" id="vq"></div>
   </section>
 </main>
+  <div id="tryb" hidden>Viewing as new<button data-try>Back to my app</button></div>
   <nav role="tablist">
     <button id="t-daily" role="tab" aria-selected="true" aria-label="Daily"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /></svg><span>Daily</span></button>
     <button id="t-home" role="tab" aria-selected="false" aria-label="Courses"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg><span>Courses</span></button>

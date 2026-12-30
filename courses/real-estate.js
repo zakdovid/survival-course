@@ -1,4 +1,5 @@
-// Real estate. Goal: pass the New York real estate salesperson exam (New York first, Florida later).
+// Real estate. Goal, from Dovid: buy his own home one day, and pass the real estate license exam. One route serves both.
+// Being rebuilt unit by unit so it teaches first. Working with agents is done and works for any state. The other units are still the older quiz-only lessons for New York.
 // Modules group the state's 19 required subjects; the hours in each goal line add up to the 77-hour course.
 // Quiz-only lessons (empty c). Questions are original, written from the law, regulations and state forms linked in s.
 // File format is described in courses/README.md.
@@ -38,8 +39,71 @@ const HOME=["IRS: Selling your home","https://irs.gov/businesses/small-businesse
 const LSE=["LoopNet: Common commercial leases","https://loopnet.com/cre-explained/finance/the-3-most-common-types-of-commercial-leases"];
 const P527=["IRS Publication 527: Residential rental property","https://www.irs.gov/pub/irs-pdf/p527.pdf"];
 const K1031=["IRS: Like-kind exchanges","https://www.irs.gov/pub/irs-pdf/i8824.pdf"];
+const FLA=["Florida Statutes 475.278: what agents owe you","https://m.flsenate.gov/statutes/475.278"];
+const OPEN=["National Association of Realtors: open houses and written agreements","https://www.nar.realtor/the-facts/consumer-guide-to-open-houses-and-written-agreements"];
+const MASS=["Massachusetts: Dual agency","https://www.mass.gov/info-details/re49r05-dual-agency"];
+const REDFIN=["Redfin: What is dual agency, and where it's banned","https://www.redfin.com/blog/what-is-dual-agency/"];
+const FLR=["Florida Statutes 475.272: dual agency","https://m.flsenate.gov/Statutes/475.272"];
+// the answers of the two worked exam questions
+const HALL=["Tell the buyer, to be honest","Make up another reason","Say it’s private","Tell the buyer once there’s an offer"];
+const PHONE=["Fine, since both agreed","Not OK until both agree in writing","Always illegal in every state","Fine if the commission is lower"];
 const U=[
- {t:"License law",g:"Who needs a license and what it lets you do. 4 of 77 hours.",L:[
+ {t:"Working with agents",g:"Who is on your side, when you buy a home and on the exam.",L:[
+  {t:"Who works for whom",s:[AGY,FLA,OPEN],
+   ask:[["Can I still talk to the seller’s agent?","Yes. Ask anything about the house. Just keep your top price, your deadline and your reasons for moving to yourself."],["What if I have no agent?","Then nobody in the deal works for you. The seller’s agent still can’t lie to you, but their job is to help the seller."],["Is it the same in every state?","Mostly. In some states, like Florida, an agent usually works for the deal and not fully for one side, unless you sign for more. They still have to be honest and keep your top price private."]],
+   p:[
+   {nw:"word",w:"Client",x:"A client is <b>the person an agent works for</b>. Rob sells homes, and Maya hired him.",q:"Who is Rob’s client?",
+    o:[{p:"mail",n:"Mail carrier",s:"Brings letters"},{p:"roof",n:"Maya",s:"Hired Rob to sell her house"},{p:"tooth",n:"Dentist",s:"Fixes teeth"},{p:"bus",n:"Bus driver",s:"Drives the 42"}],a:1,
+    f:["It’s Maya. She hired Rob, so he works for her.","Yes. She hired him, so he works for her.","It’s Maya. She hired Rob, so he works for her.","It’s Maya. She hired Rob, so he works for her."]},
+   {nw:"hear",p:"agent",line:"Maya is my [[client]], so I’ll get her the best price I can.",w:"Client. The person an agent works for.",say:"Maya is my client, so I’ll get her the best price I can.",q:"Maya is selling. What does Rob want the price to be?",
+    o:["As high as possible","As low as possible"],a:0,f:["Right. A higher price is better for Maya.","A low price helps the buyer. Rob works for Maya, and she’s selling."]},
+   {nw:"isit",q:"You’re buying a home. Does this agent work for you?",yes:"Yes",no:"No",y:"You hired her, so you’re her client.",n:"The seller hired him, so the seller is his client.",rule:"Look for who hired them. That person is the client. Being friendly to you doesn’t change it.",
+    o:[{p:"signed",n:"Ana",s:"You signed with her to find you a home",ok:1},{p:"forsale",n:"Rob",s:"His name is on the For Sale sign"},{p:"coffee",n:"Rob again",s:"Gives you a tour, coffee and great advice"},{p:"roof",n:"Ana again",s:"Shows you a house that Rob is selling",ok:1}]},
+   {st:{icon:"user-check",title:"Careful what you tell the other side’s agent",x:[
+     {b:"Rob is selling Maya’s house. You offer <b>$470,000</b>, and mention you could go up to <b>$500,000</b>.",pic:{art:"agent-seller",alt:"Rob works for Maya, the seller. You are the buyer."}},
+     {q:"What can Rob do with that?",try:1,o:["Keep it to himself","Tell Maya","Forget he heard it"],a:1,f:["He doesn’t owe you that. You’re not his client.","Yes.","He works for Maya, and this helps her."]},
+     {b:"He should tell Maya. Getting her more money is his job, so your $500,000 just became her target.",pic:{art:"agent-tells",alt:"Your top price goes from you to Rob, then to Maya."}},
+     {b:"Now flip it. Maya tells Rob she’d take <b>$20,000 less</b>. He can’t tell you. It’s her secret, and sharing it would cost her.",pic:{art:"agent-secret",alt:"Maya’s secret goes to Rob and stops there. It doesn’t reach you."}},
+     {pt:["Fiduciary duties","What an agent owes a client: loyalty, keeping secrets, telling them everything, following lawful instructions, reasonable care, and accounting for their money."]},
+     {b:"There’s a limit. Rob can’t lie to you. If he knows the basement floods, in most states he has to tell you, even though you’re not his client.",pic:{art:"agent-honest",alt:"Rob has to tell you the basement floods."}},
+     {q:"Ana is your agent, and you told her you must move by June. The seller’s agent asks her if you’re in a hurry. Ana should…",pic:0,o:["Say yes, to be honest","Keep it private","Say you’re in no rush"],a:1,f:["Honest means she can’t lie. It doesn’t mean giving away your secrets.","","That’s a lie. She works for you, but she still owes the other side honesty."],w:"You’re her client, so your deadline stays with her."}]}},
+   {exam:1,st:{icon:"graduation-cap",title:"How the exam asks it",x:[
+     {b:"Exam questions are wordier, but three checks solve this kind. A <b>broker</b> is an agent with a higher license.",pic:{paper:"A broker has a listing on Mr. Hall’s home. A buyer asks why he’s selling. Mr. Hall told the broker privately that he’s behind on his mortgage. The broker should…",o:HALL}},
+     {b:"<b>1. Who hired the agent?</b> “Has a listing” means Mr. Hall did. He’s the client.",pic:{paper:"A broker <mark>has a listing on Mr. Hall’s home</mark>. A buyer asks why he’s selling. Mr. Hall told the broker privately that he’s behind on his mortgage. The broker should…",o:HALL}},
+     {b:"<b>2. Who’s asking?</b> A buyer. Not the client.",pic:{paper:"A broker has a listing on Mr. Hall’s home. <mark>A buyer asks</mark> why he’s selling. Mr. Hall told the broker privately that he’s behind on his mortgage. The broker should…",o:HALL}},
+     {b:"<b>3. A secret, or a problem with the house?</b> Being behind on a loan is Mr. Hall’s secret. The house is fine.",pic:{paper:"A broker has a listing on Mr. Hall’s home. A buyer asks why he’s selling. Mr. Hall <mark>told the broker privately that he’s behind on his mortgage</mark>. The broker should…",o:HALL}},
+     {b:"So the broker says it’s private. That keeps the secret without a lie.",pic:{paper:"A broker has a listing on Mr. Hall’s home. A buyer asks why he’s selling. Mr. Hall told the broker privately that he’s behind on his mortgage. The broker should…",o:HALL,a:2}},
+     {pt:["Three checks","Who hired the agent? Who’s asking? Is it a secret, or a problem with the house?"]},
+     {q:"A seller’s agent knows the roof leaks. The seller says, “Don’t mention it.” A buyer asks about the roof. The agent should…",pic:0,o:["Say nothing, because the seller is the client","Tell the buyer it leaks","Say the roof is fine","Say to ask the seller, and leave it there"],a:1,f:["Loyalty covers the seller’s secrets. It doesn’t cover hiding a problem with the house.","","That’s a lie, and an agent owes a buyer honesty.","The agent knows, so passing the question along still hides it."],w:"It’s a problem with the house, so it has to come out."}]}},
+   {q:"Which one is NOT a duty an agent owes their client?",o:["A guaranteed sale price","Undivided loyalty","Confidentiality","Obedience"],a:0,f:["","That is one. The client comes first.","That is one. Agents keep a client’s secrets.","That is one. Agents follow a client’s lawful instructions."],w:"An agent can work hard, but nobody can promise a price."}]},
+  {t:"Dual agency",s:[AGY,MASS,REDFIN,FLR],
+   ask:[["Should I agree to it?","It’s your choice. You can say no and bring your own agent. If you agree, nobody in the deal is there to push only for you."],["Is it allowed where I live?","It depends on the state. Many allow it when both sides agree in writing. Florida doesn’t allow it at all. Your state’s real estate office has the rule."],["What can a dual agent still do for me?","Explain the paperwork, tell you what they know about the house, and deal with you honestly. They can’t tell you what to offer."]],
+   p:[
+   {nw:"word",w:"Dual agency",x:"Dual agency is when <b>one agent works for both the buyer and the seller</b> of the same home.",q:"Which one is dual agency?",
+    o:[{p:"sideL",n:"Rob and the buyer",s:"He works for the buyer only"},{p:"sideB",n:"Rob and both of them",s:"He works for buyer and seller"},{p:"sideR",n:"Rob and the seller",s:"He works for the seller only"},{p:"mail",n:"Mail carrier",s:"Works for neither"}],a:1,
+    f:["That’s one side only. Dual means two.","Yes. One agent, both sides.","That’s one side only. Dual means two.","Dual agency is one agent working for both sides."]},
+   {nw:"hear",p:"agent",line:"You want me to help you buy the house I’m selling? That’s [[dual agency]].",w:"Dual agency. One agent working for both the buyer and the seller.",say:"You want me to help you buy the house I’m selling? That’s dual agency.",q:"If you say yes, who does Rob work for?",
+    o:["Only you","Only the seller","Both of you"],a:2,f:["The seller hired him first, and still has him.","He’d be your agent too.","Right. One agent, both sides."]},
+   {nw:"isit",q:"Is it dual agency?",yes:"Yes",no:"No",y:"One agent has both sides of the same sale.",n:"No agent here has both sides of the same sale.",rule:"One agent, both sides, the same home. Leave out any part and it isn’t dual agency.",
+    o:[{p:"sideB",n:"Rob sells Maya’s house",s:"He also represents the person buying it",ok:1},{p:"signed",n:"Ana works for you",s:"Rob, from another company, works for Maya"},{p:"roof",n:"Ana helps you buy a house",s:"She helps your friend buy a different one"},{p:"forsale",n:"You call the number on the sign",s:"You both sign, and that agent now represents you too",ok:1}]},
+   {st:{icon:"users",title:"What do you give up?",x:[
+     {b:"You love Maya’s house. Rob is selling it, and he offers to be your agent too. It sounds easier.",pic:{art:"dual",alt:"Rob works for both you and Maya."}},
+     {q:"You say yes, then ask him the lowest price Maya would take. What does he do?",try:1,o:["Tells you, since you’re his client now","Says he can’t tell you","Takes a guess for you"],a:1,f:["Maya is his client too, and it’s her secret.","Right.","Even a hint would give away Maya’s secret."]},
+     {b:"He can’t say. Maya is his client too. He also can’t tell her how high you’d go, so both secrets stop with him.",pic:{art:"dual-secret",alt:"Your limit and Maya’s limit both stop with Rob."}},
+     {b:"He can explain the papers and tell you what he knows about the house. He can’t tell you what to offer, because that would hurt Maya."},
+     {pt:["Undivided loyalty","Having an agent who is only on your side. In dual agency, the buyer and the seller both give it up."]},
+     {b:"That’s a lot to give up, so states that allow it usually want both sides to agree <b>in writing</b> first. Some, like Florida, don’t allow it at all."},
+     {q:"Rob is selling Dee’s condo and also represents Sam, who’s buying it. Sam says he’d pay $15,000 more if he had to. Rob should…",pic:0,o:["Tell Dee, since she hired him first","Keep it to himself","Raise Sam’s offer for him"],a:1,f:["Who came first doesn’t matter. Sam is his client too.","","He can’t change an offer on his own, and it would give Sam’s secret away."],w:"Both are his clients, so neither one’s limit gets shared."}]}},
+   {exam:1,st:{icon:"graduation-cap",title:"How the exam asks it",x:[
+     {b:"Most of these come down to who agreed, and how.",pic:{paper:"In a state that allows dual agency, a salesperson lists a house. A buyer asks the same salesperson to represent them on it. Both sides say yes by phone. This is…",o:PHONE}},
+     {b:"<b>1. How many sides?</b> The same salesperson has the seller and the buyer. That’s dual agency.",pic:{paper:"In a state that allows dual agency, a salesperson <mark>lists a house</mark>. A buyer asks <mark>the same salesperson</mark> to represent them on it. Both sides say yes by phone. This is…",o:PHONE}},
+     {b:"<b>2. Is it allowed there?</b> The question says so. That rules out “always illegal”.",pic:{paper:"In <mark>a state that allows dual agency</mark>, a salesperson lists a house. A buyer asks the same salesperson to represent them on it. Both sides say yes by phone. This is…",o:PHONE}},
+     {b:"<b>3. Did both agree in writing?</b> Both agreed, but only by phone. The <b>commission</b>, what the agent gets paid, doesn’t change that.",pic:{paper:"In a state that allows dual agency, a salesperson lists a house. A buyer asks the same salesperson to represent them on it. Both sides <mark>say yes by phone</mark>. This is…",o:PHONE}},
+     {b:"So it’s not OK until both sign.",pic:{paper:"In a state that allows dual agency, a salesperson lists a house. A buyer asks the same salesperson to represent them on it. Both sides say yes by phone. This is…",o:PHONE,a:1}},
+     {pt:["Three checks","How many sides does one agent have? Is it allowed there? Did both agree in writing?"]},
+     {q:"In a state that allows dual agency, a broker gets the seller’s written consent, then represents the buyer too. The buyer is never told. What’s wrong?",pic:0,o:["Nothing, the seller agreed","The buyer never agreed in writing","The broker should have asked for a lower commission"],a:1,f:["It takes both. The buyer gives up loyalty too.","","The commission isn’t the problem. The buyer doesn’t know."],w:"Both sides have to know, and both have to agree in writing."}]}},
+   {q:"What do both clients give up under dual agency?",o:["The right to an inspection","The right to a lawyer","Honest dealing","Undivided loyalty"],a:3,f:["You can still have the home inspected.","You can still have your own lawyer.","A dual agent still has to be honest with both.",""],w:"Nobody can be fully loyal to two opposite sides."}]}]},
+ {t:"License law",exam:1,g:"Who needs a license and what it lets you do. 4 of 77 hours.",L:[
   {t:"Getting licensed",s:[DOS,LAW],c:[],Q:[
    {q:"How old must you be to get a New York salesperson license?",o:["21","18","20","19"],a:1,w:"18 for a salesperson. A broker must be 20."},
    {q:"How many hours is the required salesperson course?",o:["45","60","77","152"],a:2,w:"77 hours. The broker course is 152."},
@@ -58,26 +122,7 @@ const U=[
    {q:"A broker wants to buy a house listed with them. First they must…",o:["Quit the listing for a year","Get a court order","Tell the owner they are the buyer","Offer above the asking price"],a:2,w:"They have to disclose their position to the listing owner before buying."},
    {q:"Which line breaks the advertising rules?",o:["“Sunny two-bedroom”","“Guaranteed 8% profit a year”","“Listed by Oak Brokerage”","“Near the park” (it is)"],a:1,w:"Ads can't guarantee future profits, and descriptions must be honest and accurate."},
    {q:"Whose name must always be in a salesperson's ad?",o:["The seller's","The state's","The buyer's","The broker's"],a:3,w:"You can appear in it, but the broker or brokerage name has to be there too."}]}]},
- {t:"Agency",g:"Who you work for and what you owe them. 11 of 77 hours, the biggest single subject.",L:[
-  {t:"Who works for whom",s:[AGY,R(24,"Exclusive listings"),LAW],c:[],Q:[
-   {q:"A seller's agent works for…",o:["Both sides equally","The buyer","The seller","The bank"],a:2,w:"The seller hired them, so the seller's interests come first."},
-   {q:"Which one is NOT a duty an agent owes their client?",o:["A guaranteed sale price","Undivided loyalty","Confidentiality","Obedience"],a:0,w:"The duties are reasonable care, undivided loyalty, confidentiality, full disclosure, obedience and a duty to account."},
-   {q:"You're the seller's agent. The seller says they'd take $20,000 less. A buyer asks. You…",o:["Tell them, honesty comes first","Hint at it","Tell them if they ask twice","Keep it private"],a:3,w:"It's confidential, and you owe loyalty to the seller."},
-   {q:"You're the seller's agent and know the basement floods. A buyer is interested. You…",o:["Say nothing","Disclose it","Mention it after closing","Say “ask the seller” and stop"],a:1,w:"You don't represent the buyer, but you must deal honestly and disclose known facts that affect the property's value."},
-   {q:"Sam works at another firm and helps the listing agent find buyers. Sam is a…",o:["Dual agent","Buyer's agent","Broker's agent","Property manager"],a:2,w:"A broker's agent is directed by the listing or buyer's agent, not by the seller or buyer."},
-   {q:"You sign an exclusive right to sell, then find the buyer yourself. Do you owe the commission?",o:["Yes","No","Half","Only if the buyer has an agent"],a:0,w:"With an exclusive right to sell, the broker is paid no matter who finds the buyer."},
-   {q:"Same story, but it was an exclusive agency listing. Do you owe it?",o:["Yes","Half","Only after 90 days","No"],a:3,w:"With an exclusive agency, an owner who finds the buyer alone owes no commission."},
-   {q:"New York's agency disclosure law applies to…",o:["Office towers","Residential property","Farmland only","Every kind of property"],a:1,w:"Section 443 covers residential real property only."}]},
-  {t:"Dual agency",s:[AGY],c:[],Q:[
-   {q:"One broker represents both the buyer and the seller. That's…",o:["Always illegal","A net listing","Dual agency","Broker's agency"],a:2,w:"It's allowed, with conditions."},
-   {q:"What makes dual agency legal in New York?",o:["Informed consent from both, in writing","A handshake","The seller's consent alone","A lower commission"],a:0,w:"Both sides have to agree in writing after the role is explained."},
-   {q:"What do both clients give up under dual agency?",o:["The right to an inspection","The right to a lawyer","Honest dealing","Undivided loyalty"],a:3,w:"Nobody can be fully loyal to two opposite sides."},
-   {q:"A dual agent's buyer asks, “What's the lowest they'd take?” The agent…",o:["Answers, the buyer is a client","Can't reveal it","Answers only in writing","Answers after an offer"],a:1,w:"The seller is a client too, and that number is confidential."},
-   {q:"A broker assigns Ann to the buyer and Lee to the seller, with written consent. Ann and Lee are…",o:["Broker's agents","Unlicensed assistants","Designated sales agents","Co-owners"],a:2,w:"Each one argues for their own side while the broker supervises both."},
-   {q:"With designated sales agents, does each client get full undivided loyalty?",o:["No","Yes","Only the seller does","Only the buyer does"],a:0,w:"They still can't give the full range of duties, and they have to explain that."},
-   {q:"Can a client agree to dual agency in advance?",o:["Never","Only for rentals","Only through a judge","Yes, on the disclosure form"],a:3,w:"The state's form has a box for advance consent."},
-   {q:"You represent only the buyer. Toward the seller you must…",o:["Share your buyer's top price","Deal honestly and fairly","Follow their instructions","Avoid all contact"],a:1,w:"You don't represent the seller, but you still owe honesty and fair dealing."}]}]},
- {t:"Ownership, contracts and leases",g:"Deeds, titles, liens and what makes a contract hold. 13 of 77 hours.",L:[
+ {t:"Ownership, contracts and leases",exam:1,g:"Deeds, titles, liens and what makes a contract hold. 13 of 77 hours.",L:[
   {t:"Owning property together",s:[EPT,JT,DEED,QC,EAS,MECH],c:[],Q:[
    {q:"Two friends buy a house. The deed doesn't say how they own it. In New York they're…",o:["Joint tenants", "Tenants by the entirety", "Tenants in common", "Partners in a co-op"],a:2,w:"That's the default for co-owners who aren't married, unless the deed says joint tenancy."},
    {q:"A married couple buys a house and the deed says nothing more. They own it as…",o:["Tenants by the entirety", "Tenants in common", "Net lessees", "Life tenants"],a:0,w:"That's the default for a married couple in New York."},
@@ -96,7 +141,7 @@ const U=[
    {q:"The most a landlord can charge for an application and background check is…",o:["$20", "$50", "$100", "One week's rent"],a:0,w:"And the tenant must get a copy of the report."},
    {q:"A seller of a single-family house must give the property condition disclosure…",o:["At closing", "Before the buyer signs the contract", "Within a year of the sale", "Only if the buyer asks"],a:1,w:"The buyer has to get it before signing a binding contract."},
    {q:"A roofer isn't paid for work on a house. What can they put on the property?",o:["An easement", "A variance", "A quitclaim", "A mechanic's lien"],a:3,w:"It's a claim on the property for unpaid labor or materials."}]}]},
- {t:"Fair housing",g:"Who is protected and what you can't say or do. 6 of 77 hours.",L:[
+ {t:"Fair housing",exam:1,g:"Who is protected and what you can't say or do. 6 of 77 hours.",L:[
   {t:"Who is protected",s:[AGF,HUD,SRC],c:[],Q:[
    {q:"Which of these is protected by the federal Fair Housing Act?",o:["Credit score", "Being a smoker", "Owning a boat", "Familial status"],a:3,w:"The seven are race, color, national origin, religion, sex, familial status and disability."},
    {q:"“Familial status” protects…",o:["Married couples only", "Homes with children under 18", "People with famous relatives", "Anyone over 62"],a:1,w:"A landlord generally can't turn a family away for having kids."},
@@ -115,7 +160,7 @@ const U=[
    {q:"A blind tenant has a guide dog. The building bans pets. The landlord should…",o:["Refuse, rules are rules", "Allow the dog", "Charge double rent", "Ask the neighbors to vote"],a:1,w:"A reasonable accommodation means bending a rule when a disability calls for it."},
    {q:"A tenant in a wheelchair wants grab bars in the bathroom and will pay. Under federal law the landlord…",o:["Can refuse", "Can refuse in old buildings", "Must allow it", "Must evict them"],a:2,w:"It's a reasonable modification, at the tenant's expense."},
    {q:"Your seller says, “Don't show it to families with kids.” You…",o:["Refuse to follow that", "Follow it, they're your client", "Follow it quietly", "Raise the price for families"],a:0,w:"Obedience covers lawful instructions only."}]}]},
- {t:"Mortgages, value and math",g:"Loans, pricing a home and the exam's math. 10 of 77 hours.",L:[
+ {t:"Mortgages, value and math",exam:1,g:"Loans, pricing a home and the exam's math. 10 of 77 hours.",L:[
   {t:"Mortgages",s:[KEY,PMI,KIT],c:[],Q:[
    {q:"A $400,000 home with an $80,000 down payment. What's the loan-to-value?",o:["80%", "20%", "75%", "120%"],a:0,w:"The loan is $320,000. $320,000 ÷ $400,000 = 80%."},
    {q:"With a conventional loan, you usually pay for private mortgage insurance when you put down…",o:["More than 20%", "Exactly half", "Less than 20%", "Any amount"],a:2,w:"Under 20% down, the lender sees more risk."},
@@ -134,7 +179,7 @@ const U=[
    {q:"A home sells for $600,000 at a 5% commission. The total commission is…",o:["$3,000", "$50,000", "$30,000", "$12,000"],a:2,w:"$600,000 × 0.05."},
    {q:"That $30,000 is split evenly between two firms. Yours pays you 60% of its half. You get…",o:["$18,000", "$15,000", "$6,000", "$9,000"],a:3,w:"Half is $15,000. 60% of that is $9,000."},
    {q:"A lot is 100 ft by 217.8 ft. How many acres? (1 acre = 43,560 sq ft)",o:["1 acre", "Half an acre", "2 acres", "A quarter acre"],a:1,w:"100 × 217.8 = 21,780 sq ft, half of 43,560."}]}]},
- {t:"Land and buildings",g:"Zoning, construction, hazards, city agencies and insurance. 11 of 77 hours.",L:[
+ {t:"Land and buildings",exam:1,g:"Zoning, construction, hazards, city agencies and insurance. 11 of 77 hours.",L:[
   {t:"Zoning and land use",s:[ZBA,EMD,CO],c:[],Q:[
    {q:"You want to open a shop in a homes-only zone. You need a…",o:["Area variance", "Use variance", "Quitclaim deed", "Building inspection"],a:1,w:"It lets land be used for something the zone doesn't allow."},
    {q:"Your new shed would sit 2 feet too close to the property line. You need an…",o:["Use variance", "Easement", "Eviction", "Area variance"],a:3,w:"It's about size and distance, not what the land is used for."},
@@ -153,7 +198,7 @@ const U=[
    {q:"A new building has no certificate of occupancy, not even a temporary one. Can people move in?",o:["Yes", "Yes, if they sign a waiver", "Only on weekends", "No"],a:3,w:"No one may legally occupy it until one is issued."},
    {q:"A river floods a home with a normal homeowners policy. The flood damage is…",o:["Usually not covered", "Always covered", "Covered up to half", "Covered after a year"],a:0,w:"Flood insurance is a separate policy."},
    {q:"You buy a federal flood policy today for the home you've owned for years. It usually starts in…",o:["1 day", "6 months", "30 days", "1 year"],a:2,w:"Waiting until a storm is coming is too late."}]}]},
- {t:"Condos, co-ops and managing property",g:"The kinds of ownership New York City runs on. 6 of 77 hours.",L:[
+ {t:"Condos, co-ops and managing property",exam:1,g:"The kinds of ownership New York City runs on. 6 of 77 hours.",L:[
   {t:"Co-op or condo",s:[COOP,CONDO,PCD,OFF],c:[],Q:[
    {q:"When you buy a co-op, what do you actually own?",o:["The apartment itself", "The land under it", "Shares in a corporation", "The hallway"],a:2,w:"The shares come with a long-term lease on your apartment."},
    {q:"The lease a co-op owner gets is called a…",o:["Proprietary lease", "Net lease", "Ground lease", "Sublease"],a:0,w:"It ties your shares to your apartment."},
@@ -172,7 +217,7 @@ const U=[
    {q:"An unregulated tenant of 3 years gets a 10% rent increase. How much notice?",o:["90 days", "30 days", "60 days", "None"],a:0,w:"Increases above 5% need notice: 30 days under a year, 60 for one to two years, 90 beyond that."},
    {q:"In New York City, rent stabilization generally covers buildings with 6 or more units built before…",o:["1920", "1974", "1990", "2010"],a:1,w:"Before January 1, 1974."},
    {q:"Rent is due on the 1st. A late fee is allowed only once it's more than…",o:["1 day late", "15 days late", "30 days late", "5 days late"],a:3,w:"Then the cap is $50 or 5% of the rent, whichever is less."}]}]},
- {t:"Taxes and investment property",g:"Property tax, income tax and commercial deals. 16 of 77 hours.",L:[
+ {t:"Taxes and investment property",exam:1,g:"Property tax, income tax and commercial deals. 16 of 77 hours.",L:[
   {t:"Property and sale taxes",s:[PTAX,EQR,TRT,HOME],c:[],Q:[
    {q:"A home is assessed at $200,000 after exemptions. The rate is $25 per $1,000. The yearly tax?",o:["$2,500", "$8,000", "$50,000", "$5,000"],a:3,w:"200 × $25."},
    {q:"A town needs $2 million and has $40 million of taxable assessments. The rate per $1,000 is…",o:["$20", "$50", "$5", "$80"],a:1,w:"$2 million ÷ $40 million × 1,000."},
@@ -192,5 +237,20 @@ const U=[
    {q:"What part of a rental can't be depreciated?",o:["The roof", "The walls", "The land", "The plumbing"],a:2,w:"Land doesn't wear out."},
    {q:"In a 1031 exchange you swap one investment property for another. You must name the new one within…",o:["45 days", "10 days", "180 days", "1 year"],a:0,w:"Name it in 45 days, and close within 180 or by your tax return's due date if that's sooner."}]}]}
 ];
-return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Study for the New York salesperson exam.",color:"#ff7a3d", deep:"#c53f0f",game:{t:"Guess the home price",s:"Real Florida homes and what they sold for",u:"prices/"},modules:U};
+return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Buy your own home, and pass the license exam.",color:"#ff7a3d", deep:"#c53f0f",game:{t:"Guess the home price",s:"Real Florida homes and what they sold for",u:"prices/"},// asked when the course is added. Without "exam", everything marked exam:1 is left out
+ why:{q:"Why do you want to study real estate?",o:[{id:"home",icon:"house",t:"Buy my own home",s:"Know who’s on your side and what to say"},{id:"exam",icon:"graduation-cap",t:"Pass the license exam",s:"Adds exam questions. Practice is New York for now"}]},
+ // Agents moved to the front and was rebuilt on December 30, 2026, so its two old quiz lessons don't count as done
+ moved:{"0-0":"1-0","0-1":"1-1","1-0":null,"1-1":null},
+ terms:{
+  "agent":{x:"Someone with a license who helps people buy, sell or rent property.",at:"Who works for whom"},
+  "broker":{x:"An agent with a higher license, who can run the company other agents work for.",at:"Who works for whom"},
+  "commission":{x:"What an agent gets paid for a sale, usually a share of the price.",at:"Dual agency"},
+  "client":"The person an agent works for.",
+  "seller's agent":{x:"The agent the seller hired. Their job is to get the seller the best deal.",at:"Who works for whom"},
+  "buyer's agent":{x:"The agent the buyer hired. Their job is to get the buyer the best deal.",at:"Who works for whom"},
+  "listing":{x:"The agreement where a seller hires an agent to sell their home. Also the home that’s for sale.",at:"Who works for whom"},
+  "fiduciary duties":"What an agent owes a client: loyalty, keeping secrets, telling them everything, following lawful instructions, reasonable care, and accounting for their money.",
+  "dual agency":"When one agent works for both the buyer and the seller of the same home.",
+  "undivided loyalty":"Having an agent who is only on your side."},
+ modules:U};
 })());

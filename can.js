@@ -61,7 +61,7 @@ window.CAN={
  "Getting licensed":"list what it takes to get a New York license",
  "Money and ads":"say where a client’s deposit has to go, and how fast",
  "Who works for whom":"say who an agent is really working for",
- "Dual agency":"spot when one broker is on both sides",
+ "Dual agency":"spot when one agent is on both sides, and what you lose",
  "Owning property together":"say who gets the house when a co-owner dies",
  "Contracts and leases":"tell which deals need to be in writing",
  "Who is protected":"say who fair housing law protects",
