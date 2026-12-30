@@ -387,6 +387,45 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .mp{display:flex;gap:12px;align-items:center;width:100%;font:inherit;font-size:17px;line-height:1.35;text-align:left;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:14px;padding:12px;margin-top:8px}.mp i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center}.mp i svg{opacity:0}.mp.on i{background:#2f9e55}.mp.on i svg{opacity:1}
 @media(max-height:760px){#sbar:not(:empty){position:static}}
 .vivid .srcbox>summary,.vivid .srcl{color:#fff}.vivid .perks span{color:#14231a;background:#fff1e8}
+/* rewards */
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+#lesson .lhead{position:relative;z-index:1}#lesson .lhead .bar{overflow:visible}#lesson .lhead .bar i{transition:width .4s,background .3s,box-shadow .3s}
+#lesson .bar.g1 i{background:#ffd166;box-shadow:0 0 12px #ffc23db0}
+#lesson .bar.g2 i{background:linear-gradient(90deg,#ffd166,#ff9f43);box-shadow:0 0 18px 3px #ffb84dcc}
+#lesson .bar.g3 i{background:linear-gradient(90deg,#fff3c4,#ffd166,#ff7a2f,#ffd166,#fff3c4);background-size:200% 100%;box-shadow:0 0 24px 6px #ffae42;animation:run 1s linear infinite}
+@keyframes run{to{background-position:-200% 0}}
+.lxp{display:flex;align-items:center;gap:3px;font-size:16px;color:var(--blaze2)}.vivid .lxp{color:#ffd166}.lxp[hidden],.fin .lxp,.after .lxp{display:none}.lxp b{font-weight:900}
+#lesson{overflow:hidden}#lesson .lhead .bar{flex:1 0 84px}#lesson .lnum{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+#combo{position:absolute;z-index:3;top:calc(66px + env(safe-area-inset-top,0px));left:50%;margin-left:-70px;width:140px;opacity:0;pointer-events:none;text-align:center;padding:6px 0;border-radius:99px;background:#ffd166;color:#14231a;font-weight:900}
+.fly{position:absolute;z-index:4;left:0;top:0;padding:4px 12px;border-radius:99px;background:#ffd166;color:#14231a;font-weight:900;font-size:20px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0004}
+#hz{position:fixed;left:0;top:0;margin:0;opacity:0;pointer-events:none;z-index:-1}
+.nbw{position:relative;max-width:640px;margin:auto}.hzw{position:relative;display:grid}label.hz{position:absolute;inset:0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}label.hz[hidden]{display:none}
+.ph .gry,.ph .col{position:absolute;inset:0}.ph .gry{filter:grayscale(1) contrast(.9) brightness(.85)}
+.ph .col{mask-image:linear-gradient(90deg,#000 calc(var(--p) - 9%),#0000 var(--p));-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) - 9%),#0000 var(--p));transition:--p 1.5s cubic-bezier(.3,.1,.2,1)}
+#lesson.fin,#lesson.after{font-family:Inter,system-ui,-apple-system,sans-serif}
+#lesson.fin{background:#12181a;color:#fff}.fin .lnum,.fin .x{color:#fff}.fin .lnum,.fin .lhead .bar,.after .lhead .bar{visibility:hidden}.fin .lfoot,.after .lfoot{z-index:1;border-color:transparent;background:none}.fin .askb,.after .askb{display:none}
+.fin .lfoot .btn{background:#fff;color:#1b1c20;box-shadow:none}.after .lfoot .btn{background:var(--ink);color:var(--bg);box-shadow:none}.after .lfoot .btn:disabled{background:var(--lock);color:var(--mute)}
+#lesson.fin .lbody{display:flex;padding-bottom:4px}
+.finp{position:absolute;inset:0}.finp .ph{height:100%}.finp .ph.none{padding-bottom:40%}.finp::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1480,#0a0e1400 18%,#0a0e1433 38%,#0a0e14e6 72%,#0a0e14f5)}
+.fint{position:relative;margin-top:auto;width:100%}.gain{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:750;margin-bottom:12px}.gain i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2f9e57}
+.fint .perks{justify-content:flex-start;margin:0 0 14px;color:#14231a}.fint .perks span{background:#fff1e8}
+.fint small{display:block;font-size:18px;font-weight:600}.fint h2{margin:2px 0 14px;font-size:36px;line-height:1.06;font-weight:770;letter-spacing:-.04em;text-wrap:balance}.fint h2 span{display:inline-block}
+.fint .pr{display:flex;color:#fff;font-size:15px;font-weight:600}.fint .pr .bar{flex:1;height:5px;background:#ffffff59}.fint .pr .bar i{background:#fff}
+.fint .safe{background:#ffffff24;margin:12px 0 0}.fint .safe svg{color:#ffd166}.fint .srcbox{background:#ffffff24;border:0}.fint .srcbox>summary,.fint .srcl{color:#fff}
+#lesson.after .lbody{display:flex;flex-direction:column;justify-content:center;padding-bottom:8px}
+.rtv{--ct:light-dark(color-mix(in srgb,var(--cc) 82%,#000),color-mix(in srgb,var(--cc) 45%,#fff));--cd:light-dark(color-mix(in srgb,var(--cc) 82%,#000),color-mix(in srgb,var(--cc) 88%,#fff))}
+.rtr{position:relative;margin-top:14px}.rtr>svg{position:absolute;left:0;top:0;width:136px;height:100%;overflow:visible;fill:none;stroke:light-dark(#dfe2de,#2f4135);stroke-width:6}.rtr>svg .on{stroke:var(--cd)}
+.rr{position:absolute;left:150px;right:0;transform:translateY(-50%)}.rr small{display:block;font-size:14px;line-height:1.3;font-weight:600;color:var(--mute)}.rr b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:16px;line-height:1.2;font-weight:620;letter-spacing:-.01em}
+.rr.dn b{font-weight:500;color:var(--mute)}.rr.nw b{font-size:20px;line-height:1.12;font-weight:740;letter-spacing:-.025em}.rr.nw small{color:var(--ct)}
+.nd{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:4px solid light-dark(#dfe2de,#2f4135);color:var(--mute)}.nd.dn{background:var(--cd);border:0;color:#fff}
+.mk,.ring{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%}.mk{left:0;top:0;display:grid;place-items:center;padding-left:4px;background:var(--cd);color:#fff;box-shadow:0 0 0 5px var(--bg),0 0 0 9px var(--cd)}.ring{border:5px solid #ffb84d;opacity:0;pointer-events:none}
+.cdw{width:min(100%,320px);height:min(440px,60dvh);margin:0 auto;perspective:1000px}.cdw .hzw{height:100%}
+.cdx{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}.cdx.on{transform:rotateY(180deg)}
+.cdb,.cdf{position:absolute;inset:0;border-radius:24px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 30px #0004}
+.cdb{display:grid;place-items:center;align-content:center;gap:14px;background:#ffd166;color:#4b3d66;font-size:22px;font-weight:760}.cdb::before{content:"";position:absolute;inset:12px;border:3px solid;border-radius:14px}
+.cdf{transform:rotateY(180deg);display:flex;flex-direction:column;background:#fff;color:#1b1c20;text-align:left}.cdf img{flex:1;min-height:0;width:100%;object-fit:cover}.cdf>span{padding:14px 18px 18px;font-size:17px;line-height:1.4}.cdf b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.03em;margin-bottom:6px}
+.lbody .cdc{margin:14px auto 0;max-width:320px;font-size:13px;line-height:1.4;color:var(--mute)}.cdc a,.cards small a{color:inherit}
+.cards p{margin:4px 0;font-size:14px;line-height:1.4}.cards small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
 /* ask Claude about this lesson */
 .lfoot{position:relative}
 #lesson .lbody,#reader .lbody{padding-bottom:88px}
@@ -472,10 +511,11 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 
 
 <div id="lesson" role="dialog" aria-modal="true" aria-label="Lesson">
-  <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><b id="lnum" class="lnum"></b><div class="bar"><i id="lbar" style="width:0"></i></div><button class="x" id="lfb" aria-label="Leave feedback on this lesson"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></button></div>
+  <div class="lhead"><button class="x" id="close" aria-label="Close lesson">×</button><b id="lnum" class="lnum"></b><div class="bar"><i id="lbar" style="width:0"></i></div><span id="lxp" class="lxp" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></svg><b id="lxpn">0</b></span><button class="x" id="lfb" aria-label="Leave feedback on this lesson"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></button></div>
   <div id="lfbbox" hidden><textarea id="lfbtxt" rows="3" placeholder="What should change in this lesson?"></textarea><button class="btn" id="lfbsave">Save note</button></div>
+  <div id="combo" aria-live="polite"></div>
   <div class="lbody" id="lbody"></div>
-  <div class="lfoot" id="lfoot"><button class="askb" aria-label="Ask Claude about this lesson"></button><div class="fb" id="fb"></div><button class="btn" id="next">Continue</button></div>
+  <div class="lfoot" id="lfoot"><button class="askb" aria-label="Ask Claude about this lesson"></button><div class="fb" id="fb"></div><div class="nbw"><button class="btn" id="next">Continue</button><label class="hz" for="hz" id="nbz" aria-hidden="true" hidden></label></div></div>
 </div>
 <div id="reader" role="dialog" aria-modal="true" aria-label="Article">
   <div class="lhead"><button class="x" id="rclose" aria-label="Back to the news">×</button><div class="bar"><i id="rbar" style="width:0"></i></div></div>
@@ -509,6 +549,8 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 <script src="icons.js"></script>
 <script src="body.js"></script>
 <script src="covers.js"></script>
+<script src="rewards.js"></script>
+<script src="can.js"></script>
 <script src="courses/ai-email-lessons.js"></script>
 <script src="courses/ai-prompting.js"></script>
 <script src="courses/ui.js"></script>
