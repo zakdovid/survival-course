@@ -18,7 +18,7 @@
 --bg:#fff8ec;--card:#fff;--ink:#1c1c1f;--mute:#66656b;--line:#ffe0bd;--lock:#ffe0bd;
 --sun:linear-gradient(120deg,#ff6b4a,#ffb02e);--onsun:#1c1c1f;--pine:#c93516;--moss:#c93516;--blaze:#ff6b4a;--blaze2:#b03f1c;--good:#26884a;--bad:#d1301f}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
@@ -377,11 +377,14 @@ nav #ndot{top:7px;left:calc(50% + 7px)}#fbn{position:absolute;top:4px;left:calc(
 .art{display:block;width:100%;height:auto;max-height:30vh}.art text{font:700 13px Inter,system-ui,sans-serif;fill:#1c1c1f;text-anchor:middle}
 .paper{background:#fff;color:#1c1c1f;border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.38;font-weight:650}.paper ol{list-style:upper-alpha;margin:8px 0 0;padding-left:24px;font-weight:550;font-size:15px}.paper li{padding:2px 5px}.paper li.y{background:var(--good);color:#fff;border-radius:7px;font-weight:750}.paper li.y::marker{color:#1c1c1f}.paper mark{background:#ffd166;color:inherit;border-radius:4px}
 /* adding a course, and looking at the app as new */
-.newh,#add h2,.none1 h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin:22px 0 12px}#home>.newh:first-child,#home>.cgrid:empty+.newh{margin-top:6px}
-.cadd{height:270px}.cadd+.cadd{margin-top:12px}.cadd .tx{display:flex;align-items:center;gap:14px}.cadd .tx>span{flex:1}.cadd small{display:block;margin-top:4px;font-size:15px;font-weight:600;line-height:1.3}.cadd .tx>i{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#1c1c1f;font:500 32px/43px Inter,system-ui,sans-serif;text-align:center}
+.newh,#add h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin:22px 0 12px}#home>.newh:first-child
+.newh+.srow{margin-top:0}.al{margin-bottom:8px}.al .tx b{margin:0}.al small{color:var(--mute)!important}.ab{flex:none;font-style:normal;display:grid;place-items:center;min-width:64px;height:44px;padding:0 14px;border-radius:14px;background:var(--sun);color:var(--onsun);font-size:16px;font-weight:750}button.ab{border:0}#goalgo{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;margin-top:10px;padding:6px 2px;border:0;background:none;color:var(--ct);font-size:16px;font-weight:650;line-height:1.3;text-align:left}#goalgo[hidden]{display:none}#goalgo svg{flex:none}#goalgo svg:last-child{transform:rotate(180deg);color:var(--mute)}#goalgo+#gamego{margin-top:6px}.ab.on{background:#e6f6df;color:var(--good)}i.ab.on{background:none}
+.cfind{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:3;background:var(--bg);padding:4px 0 12px}.cfind label{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--mute)}.cfind label:focus-within{border-color:var(--blaze)}.cfind input{flex:1;height:100%;border:0;outline:0;background:none;color:var(--ink);font:600 17px Inter,system-ui,sans-serif;-webkit-appearance:none;appearance:none}.cfind input::placeholder{color:var(--mute);opacity:1}
+.crows{min-height:60vh;padding-bottom:64px}.nof{padding:32px 0;text-align:center;color:var(--mute);font-weight:600;overflow-wrap:anywhere}
+#addbar{position:fixed;left:14px;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:7;max-width:612px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 6px 6px 18px;border-radius:18px;background:var(--ink);color:#fff;font:650 16px/1.3 Inter,system-ui,sans-serif;box-shadow:0 6px 24px #0004}#addbar[hidden]{display:none}#addbar button{margin-left:auto;min-height:48px;min-width:88px;border:0;border-radius:13px;background:var(--sun);color:var(--onsun);font-weight:750}.try #addbar{bottom:calc(114px + env(safe-area-inset-bottom,0px))}#addbar:not([hidden])~nav{box-shadow:none}
+#list div.srow,#home div.srow,#daily div.srow{color:var(--mute)}.cplus .ph{display:grid;place-items:center;border:2px dashed #e9b98a;background:none;color:var(--mute)}.cplus i{font:400 38px/1 Inter,system-ui,sans-serif}.cplus b{color:var(--mute)}#daily>.newh,#home>.newh:first-child{margin-top:6px}.cgrid:empty{display:none}
 .dprog[hidden]{display:none!important}.addc{height:min(190px,17vh);border-radius:22px;overflow:hidden;position:relative;margin-top:4px}.addc .ph{position:absolute;inset:0;width:100%;height:100%}#add h2{margin:18px 0 0}#add .btn{margin-top:18px}#add .btn:disabled{background:var(--lock);color:var(--mute);box-shadow:none}
 .wy em{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);color:transparent}.wy[aria-pressed=true]{border-color:var(--blaze);background:#fff1e8}.wy[aria-pressed=true] em{background:var(--good);border-color:var(--good);color:#fff}
-.none1{text-align:center;padding:56px 0 0}
 #tryb{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;background:#ffe7c4;color:var(--ink);font:600 14px/1.2 Inter,system-ui,sans-serif}#tryb[hidden]{display:none}#tryb button{min-height:44px;padding:0 10px;border:0;background:none;color:var(--moss);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .try main{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}.try #undob{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 .hbars{display:grid;gap:7px}.hbars>div{display:grid;grid-template-columns:minmax(84px,34%) 1fr minmax(48px,auto);gap:8px;align-items:center;font-size:14px;font-weight:800;line-height:1.15}.hbars i{display:block;height:24px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}.hbars em{display:block;height:100%;border-radius:7px;background:rgba(255,255,255,.4)}.hbars em.hi{background:#ffd166}.hbars em.lo{background:#ff9a8b}.hbars b{font-size:16px;text-align:right}
@@ -562,6 +565,7 @@ h2 .term-h{padding-bottom:2px;background-size:9px 5px}
   <section id="v-xpv" hidden><div id="xpv"></div></section>
   <section id="v-set" hidden><button class="askset" id="askset"></button><div id="set"></div></section>
   <section id="v-home" hidden><div id="home"></div></section>
+  <section id="v-list" hidden><div id="list"></div></section>
   <section id="v-add" hidden><div id="add"></div></section>
   <div id="chead" hidden><div class="ctabs" role="group" aria-label="Course pages"><button id="s-path" aria-pressed="true">Lessons</button><button id="s-real" aria-pressed="false" hidden>Real life</button><button id="s-words" aria-pressed="false" hidden>Words</button><button id="s-vids" aria-pressed="false">Videos</button><button id="s-cnews" aria-pressed="false" hidden>News<i class="cdot" id="cdot" hidden></i></button></div></div>
   <section id="v-cnews" hidden><div id="cnews"></div></section>
@@ -569,6 +573,7 @@ h2 .term-h{padding-bottom:2px;background-size:9px 5px}
   <section id="v-words" hidden><div id="words"></div></section>
   <section id="v-news" hidden><div id="news"></div></section>
   <section id="v-path" hidden>
+    <button id="goalgo" hidden></button>
     <button id="gamego" hidden></button>
     <div id="units"></div>
   </section>
@@ -589,6 +594,7 @@ h2 .term-h{padding-bottom:2px;background-size:9px 5px}
     <div class="vq" id="vq"></div>
   </section>
 </main>
+  <div id="addbar" role="status" hidden><span></span><button id="adddone">Done</button></div>
   <div id="tryb" hidden>Viewing as new<button data-try>Back to my app</button></div>
   <nav role="tablist">
     <button id="t-daily" role="tab" aria-selected="true" aria-label="Daily"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /></svg><span>Daily</span></button>
@@ -644,6 +650,7 @@ h2 .term-h{padding-bottom:2px;background-size:9px 5px}
 <script src="icons.js"></script>
 <script src="body.js"></script>
 <script src="covers.js"></script>
+<script src="goals.js"></script>
 <script src="lesson-icons.js"></script>
 <script src="rewards.js"></script>
 <script src="can.js"></script>

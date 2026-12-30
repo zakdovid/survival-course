@@ -237,8 +237,7 @@ const U=[
    {q:"What part of a rental can't be depreciated?",o:["The roof", "The walls", "The land", "The plumbing"],a:2,w:"Land doesn't wear out."},
    {q:"In a 1031 exchange you swap one investment property for another. You must name the new one within…",o:["45 days", "10 days", "180 days", "1 year"],a:0,w:"Name it in 45 days, and close within 180 or by your tax return's due date if that's sooner."}]}]}
 ];
-return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Buy your own home, and pass the license exam.",color:"#ff7a3d", deep:"#c53f0f",game:{t:"Guess the home price",s:"Real Florida homes and what they sold for",u:"prices/"},// asked when the course is added. Without "exam", everything marked exam:1 is left out
- why:{q:"Why do you want to study real estate?",o:[{id:"home",icon:"house",t:"Buy my own home",s:"Know who’s on your side and what to say"},{id:"exam",icon:"graduation-cap",t:"Pass the license exam",s:"Adds exam questions. Practice is New York for now"}]},
+return {id:"real-estate",short:"Real estate",icon:"house",title:"Real estate",blurb:"Buy your own home, and pass the license exam.",color:"#ff7a3d", deep:"#c53f0f",game:{t:"Guess the home price",s:"Real Florida homes and what they sold for",u:"prices/"},// the goals to choose from are in goals.js
  // Agents moved to the front and was rebuilt on December 30, 2026, so its two old quiz lessons don't count as done
  moved:{"0-0":"1-0","0-1":"1-1","1-0":null,"1-1":null},
  terms:{
