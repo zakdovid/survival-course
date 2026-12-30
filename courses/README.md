@@ -7,7 +7,8 @@ The app is one engine (`app.js`) plus one file per course in this folder. The en
 1. Copy `_template.js` to `courses/<name>.js` and fill it in.
 2. Add `<script src="courses/<name>.js"></script>` to `index.html`, above `app.js`.
 3. Add `"./courses/<name>.js"` to `CORE` in `sw.js`, so it works offline.
-4. Run `./bump.sh learn-vN` with a new N before pushing. Phones load the new version when the app is opened or brought back while online.
+4. Add each lesson's real-life line to `can.js` (see Rewards).
+5. Run `./bump.sh learn-vN` with a new N before pushing. Phones load the new version when the app is opened or brought back while online.
 
 ## What a course file holds
 
@@ -105,6 +106,16 @@ One article is one object:
 - `full` (optional): the name of a file in `articles/` with the whole text, which then opens in the app. **Only when the license allows copying, such as CC BY.** Credit the authors, the license and any changes.
 
 News is checked once a day. When stories are added, run `./bump.sh` too, so apps already open pick them up. Tech keeps the last 14 days; AI and Gym keep articles until something newer replaces them or they pass 120 days.
+
+## Rewards
+
+The engine plays these for every course (`rewards.js` holds the sounds, buzz, movement and cards; `app.js` decides when). A course author writes only the real-life line.
+
+- **Real-life line: write one for every new lesson.** The finish screen says "You can now" and then the words in `can.js`, under the course id and the lesson's exact title: `"finance":{"Leverage":"see how a 10% drop can cost you 40%"}`. Start with a verb, name one thing the learner can do in real life, keep it under 60 letters, and claim only what the lesson taught. Renaming a lesson means renaming its key. Without a line, the finish screen shows the lesson's title.
+- **Right answers.** Each one in a row dings a note higher, bounces and buzzes. At 3, 5 and 10 in a row the progress bar glows. A scored question right the first time adds 2 XP, which flies to the counter at the top. A miss starts the row over. Guesses (`try:1`) only bounce and buzz.
+- **Finish.** The course photo is in color as far as the learner has come and gray for the rest, here and at the top of the course page. Then the marker moves along the route to the next lesson with a short tune. The route is skipped for a repeated lesson, or when the next lesson isn't the one right after.
+- **Surprise cards.** The list is `CARDS` in `rewards.js`: `{id, n:name, p:[photo id, photographer, license], x:fact, s:[source name, url]}`. **Every card needs a source that states the fact**; open the page and check it. `id` is permanent. The photo follows the rules for photo lessons. The first new lesson brings a card, then every 3 to 7 lessons, in list order, so add new ones at the end. Found cards are on the Level page.
+- **Sound switch.** Settings has "Lesson sounds". Sounds play even when an iPhone's ringer is off, which also pauses music from other apps.
 
 ## Progress
 

@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v43"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v44"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const COURSES = window.COURSES || [];
 const $ = i => document.getElementById(i);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -29,6 +29,7 @@ COURSES.forEach(c => { const st = G.c[c.id]; if (!c.rev || (st && st.rev === c.r
 // `pre`: lessons already finished elsewhere (like the AI email lessons), ticked once on first load.
 COURSES.forEach(c => { if (!c.pre) return; const st = cs(c.id); if (st.pre === c.pre.join()) return;
   c.pre.forEach(id => { if (!st.done.includes(id)) st.done.push(id) }); st.pre = c.pre.join() });
+RW.on = () => G.snd !== 0;
 const course = () => COURSES.find(c => c.id === G.cur);
 
 // ---------- streaks, weeks, levels ----------
@@ -136,7 +137,8 @@ function renderStreak() {
 }
 function renderXP() {
   const lv = level(), into = G.xp % PER_LEVEL;
-  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div>`;
+  $("xpv").innerHTML = `<div class="panel" style="margin-top:18px"><p class="goal"><b>Level ${lv}</b></p><div class="pbig" style="margin:0"><div class="bar"><i style="width:${into}%"></i></div><b>${into}/${PER_LEVEL}</b></div></div>
+  ${(G.cards || []).length ? `<h2 class="unit">Cards<em>${G.cards.length}/${RW.CARDS.length}</em></h2><div class="cgrid cards">${RW.CARDS.filter(x => G.cards.includes(x.id)).map(x => `<div class="ctile"><span class="ph">${cardPic(x)}</span><b>${esc(x.n)}</b><p>${esc(x.x)}</p><small>${cardSrc(x)}</small></div>`).join("")}</div>` : ""}`;
 }
 // Course photos (covers.js). A course without one shows its color and icon instead.
 const cover = (c, wide) => { const v = (window.COVERS || {})[c.id]; return v ? `<span class="ph"><img src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}"></span>` : `<span class="ph none">${lu(c.icon || "star", wide ? 96 : 28, wide ? 1.4 : 2)}</span>` };
@@ -165,7 +167,7 @@ function renderDaily() {
 function renderSet() {
   const pause = lu("pause",22,2.2);
   const play = lu("play",22,2.2);
-  $("set").innerHTML = `<div class="panel" style="margin-top:18px">
+  $("set").innerHTML = `<button class="askset" data-snd aria-pressed="${G.snd !== 0}">${lu(G.snd === 0 ? "volume-x" : "volume-2",22,2)}Lesson sounds<span>${G.snd === 0 ? "Off" : "On"}</span></button><div class="panel" style="margin-top:18px">
   ${COURSES.map(c => { const k = cad(c.id), off = k.per === "off";
     return `<div class="cad" style="--cc:${c.color}"><h3><i class="ci sm">${cicon(c)}</i>${c.title}</h3><button class="x pz" style="color:var(--ink)" data-cp="${c.id}" data-p="${off?"day":"off"}" aria-label="${off?"Resume":"Pause"} ${esc(c.title)}">${off?play:pause}</button>
     <div class="ctl ${off?"off":""}"><div class="step"><button data-cn="${c.id}" data-dn="-1" aria-label="Fewer">−</button><b>${k.n}</b><button data-cn="${c.id}" data-dn="1" aria-label="More">+</button></div>
@@ -196,7 +198,7 @@ function render() {
   document.body.classList.toggle("inc", inC); headBar();
   const n = st.done.length, T = total(c), next = nextLesson(c);
   $("hero").hidden = !inC; $("hero").style.cssText = cvar(c); $("units").style.cssText = cvar(c);
-  if (inC) $("hero").innerHTML = cover(c, 1) + `<div class="tx"><h2>${c.title}</h2>${T ? `<span class="pr">${n}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>` : ""}</div>`;
+  if (inC) $("hero").innerHTML = (T ? reveal(c, 1, n) : cover(c, 1)) + `<div class="tx"><h2>${c.title}</h2>${T ? `<span class="pr">${n}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>` : ""}</div>`;
   $("gamego").hidden = !c.game; if (c.game) $("gamego").innerHTML = `<i class="ci sm" style="background:${c.color}">${cicon(c)}</i><span><b>${esc(c.game.t)}</b><small>${esc(c.game.s)}</small></span>`;
   // The route: each lesson is a row that draws its own piece of the line, so rows can be any height.
   const WX = [40,72,96,72,48,84], wx = i => WX[i % WX.length];
@@ -216,22 +218,23 @@ function render() {
 
 // ---------- lesson player ----------
 let P = null;
-function open(u,l) { const c = course(), L = c.modules[u].L[l];
-  P = {c, u, l, L, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.classList.toggle("vivid", !!(L.v || L.p || L.ph)); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
+function open(u,l) { const c = course(), L = c.modules[u].L[l], viv = !!(L.v || L.p || L.ph);
+  P = {c, u, l, L, viv, steps: L.do ? [{k:"d"}, {k:"w"}] : L.rd ? [{k:"r"}, ...(L.Q||[]).map(q => ({k:"q", q})), {k:"w"}] : L.ph ? [...photoRound(L).map(q => ({k:"q", q})), {k:"w"}] : L.p ? [...L.p.map(p => p.st ? {k:"st", st:p.st} : {k:"q", q:p}), {k:"w"}] : L.v ? [...L.v.map(v => ({k:"v", v})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}] : L.sc ? [{k:"s", n:L.sc.start, first:1}, {k:"w"}] : [...L.c.map((x,i) => ({k:"c", c:x, first:i===0})), ...L.Q.map(q => ({k:"q", q})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lnum").textContent = num(u,l) + " " + (c.names ? L.t : short(c)); const le = $("lesson"); le.style.setProperty("--cc", c.color); le.classList.add("open"); draw() }
 // a short round of questions missed on earlier days, from any course
 function openReview() { const Q = questionsDue(); if (!Q.length) return;
-  P = {...Q[0], review: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lesson").classList.add("vivid", "open"); draw() }
+  P = {...Q[0], review: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lesson").classList.add("open"); draw() }
 function openPhotos() { const Q = photosDue(); if (!Q.length) return;
-  P = {...Q[0], photos: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
-  $("lesson").classList.add("vivid", "open"); draw() }
+  P = {...Q[0], photos: 1, viv: 1, n: 0, steps: [...Q.map(r => ({k:"q", q:r.q, r})), {k:"w"}], i:0, sel:null, checked:false, miss:0, pick:[]};
+  $("lesson").classList.add("open"); draw() }
 function close() { $("lesson").classList.remove("open"); $("lfbbox").hidden = true; P = null; render() }
 function draw() {
-  const s = P.steps[P.i];
+  const s = P.steps[P.i], fin = s.k === "w" && !P.review && !P.photos, end = ["w","rt","cd"].includes(s.k);
+  const le = $("lesson"); le.classList.toggle("fin", fin); le.classList.toggle("after", s.k === "rt" || s.k === "cd"); le.classList.toggle("vivid", !!P.viv && !fin && s.k !== "rt" && s.k !== "cd"); if (!P.i) glow(0); setXP();
   if (s.r) { Object.assign(P, {c:s.r.c, u:s.r.u, l:s.r.l, L:s.r.L}); $("lnum").textContent = num(P.u,P.l) + " " + short(P.c); $("lesson").style.setProperty("--cc", P.c.color) }
   const f = $("lfoot"), b = $("lbody"), pics = P.c.pics || {}; f.className = "lfoot"; $("fb").innerHTML = "";
-  $("lbar").style.width = (P.i/(P.steps.length-1)*100)+"%";
+  $("lbar").style.width = (end ? 100 : P.i/(P.steps.length-1)*100)+"%";
   const nb = $("next"); nb.disabled = false; nb.hidden = false;
   if (s.k === "d") {
     const D = P.L.do;
@@ -250,6 +253,8 @@ function draw() {
     const n = P.L.sc.N[s.n];
     b.innerHTML = `${s.first?`<p class="intro">${P.L.sc.intro}</p>`:""}<div class="scene ${n.end?"end":""}">${n.x}</div>${n.end?"":`<div class="opts">${mix(n.c.map(c => c.t)).map(i => `<button class="opt" data-i="${i}">${n.c[i].t}</button>`).join("")}</div>`}<div class="extras">${srcBox(P.L)}</div>`;
     if (n.end) nb.textContent = "Continue"; else { nb.textContent = "Choose"; nb.disabled = true; P.sel = null; P.checked = false }
+  } else if (s.k === "rt") { drawRoute(b, s); nb.textContent = "Continue";
+  } else if (s.k === "cd") { drawCard(b, nb, s.card);
   } else if (s.k === "q" && s.q.k === "order") {
     P.pick = []; P.checked = false; P.bank = s.q.o.map((x,i) => i).sort(() => Math.random()-.5);
     if (P.bank.every((x,i) => x===i)) P.bank.reverse();
@@ -260,15 +265,72 @@ function draw() {
     b.innerHTML = `<h2>${terms(s.q.q)}</h2><div class="opts">${mix(s.q.o).map(i => `<button class="opt" data-i="${i}">${s.q.o[i]}</button>`).join("")}</div>`;
     nb.textContent = "Check"; nb.disabled = true; P.sel = null; P.checked = false;
   } else {
-    const replay = cs(P.c.id).done.includes(lid(P.u,P.l)), gain = P.review || P.photos || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2); P.gain = gain;
+    const replay = isReplay(), gain = (P.review || P.photos || replay ? 5 : 10 + Math.max(0, 5 - P.miss*2)) + (P.got || 0); P.gain = gain;
     const first = todayCount() === 0, hitGoal = !P.review && !P.photos && dueLeft(P.c) === 1 && COURSES.filter(c => dueLeft(c) > 0).length === 1, newLv = Math.floor((G.xp+gain)/PER_LEVEL) + 1 > level();
     const ds = first ? dayStreak() + 1 : dayStreak();
-    const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${level()+1}!</b>` : ""].filter(Boolean);
-    b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><div class="big">+${gain} XP</div>${perks.length?`<div class="perks">${perks.map(p => `<span>${p}</span>`).join("")}</div>`:""}</div><div class="extras" style="justify-content:center">${srcBox(P.L)}</div>${P.L.safe && !P.review && !P.photos ? `<p class="safe">${lu("triangle-alert",18,2.4)} ${P.L.safe}</p>` : ""}`;
-    nb.textContent = "Finish";
+    const perks = [first ? `${ICON.flame}<b>${ds}-day streak</b>` : "", hitGoal ? "<b>All caught up</b>" : "", newLv ? `<b>Level ${Math.floor((G.xp+gain)/PER_LEVEL) + 1}!</b>` : ""].filter(Boolean).map(p => `<span>${p}</span>`).join("");
+    if (fin) finish(b, gain, replay, perks);
+    else b.innerHTML = `<div class="win"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--moss)"/><path d="M60 22l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd166"/></svg><div class="big">+${gain} XP</div>${perks ? `<div class="perks">${perks}</div>` : ""}</div>`;
+    nb.textContent = fin && !replay ? "Continue" : "Finish";
   }
-  b.scrollTop = 0;
+  b.scrollTop = 0; $("nbz").hidden = true;
+  if (s.k === "q" && s.q.k === "photo") RW.arm(optAt(s.q.a)); else if (s.k === "v" && s.v.k === "guess") RW.arm(optAt(s.v.a, "g"));
 }
+// ---------- rewards (sounds, buzz and movement are in rewards.js, the "You can now" lines in can.js) ----------
+const isReplay = () => cs(P.c.id).done.includes(lid(P.u,P.l));
+const PER_ANSWER = 2; // XP for a scored question right the first time
+function setXP() { $("lxp").hidden = !P.got; if (P.got) $("lxpn").textContent = P.got }
+function glow(n) { $("lesson").querySelector(".lhead .bar").className = "bar" + (n >= 10 ? " g3" : n >= 5 ? " g2" : n >= 3 ? " g1" : "");
+  if (n === 3 || (n && n % 5 === 0)) { const c = $("combo"); c.textContent = n + " in a row"; RW.move(c, [{opacity:0, transform:"scale(.4)"},{opacity:1, transform:"scale(1)", offset:.2},{opacity:1, transform:"scale(1)", offset:.8},{opacity:0, transform:"scale(1)"}], {duration:1800}) } }
+// A right answer: el bounces, the ding is a note higher than the last one, and XP flies up when it counts.
+function good(el, xp) { P.run = (P.run || 0) + 1; RW.chime(P.run); RW.vib(); glow(P.run); if (!el) return; RW.bounce(el);
+  if (!xp || (!P.review && !P.photos && isReplay())) return;
+  const p = P; P.got = (P.got || 0) + PER_ANSWER; $("lxp").hidden = false;
+  RW.fly($("lesson"), el, $("lxp"), `+${PER_ANSWER} XP`, () => { if (P === p) { setXP(); RW.bounce($("lxp")) } }) }
+const missed = () => { P.run = 0; glow(0) };
+// The Check button buzzes only when the answer about to be checked is right.
+function armCheck() { const s = P && P.steps[P.i]; let ok = false;
+  if (s && !P.checked && !$("next").disabled) {
+    if (s.k === "q" && s.q.k === "sort") ok = s.q.o.every((x,i) => P.so[i] === x[1]);
+    else if (s.k === "q" && s.q.k === "order") ok = P.pick.every((x,i) => x === i);
+    else if (s.k === "q" && s.q.k !== "say" && s.q.k !== "photo") ok = P.sel === s.q.a;
+    else if (s.k === "s" && !P.L.sc.N[s.n].end) ok = P.sel != null && P.L.sc.N[s.n].c[P.sel].ok > 0;
+    else if (s.k === "d") ok = P.sel === 0 }
+  $("nbz").hidden = !(ok && RW.sw) }
+// The finish screen: the course photo, in color as far as you've come, and what you can do now.
+const inColor = (n, T) => !n ? "0%" : n >= T ? "114%" : Math.max(12, n / T * 100) + "%";
+const reveal = (c, wide, n) => { const v = (window.COVERS || {})[c.id]; if (!v) return cover(c, wide);
+  const im = k => `<img class="${k}" src="photos/covers/${v.f || c.id}.jpg" alt="" style="object-position:${(wide && v.h) || v.p || "50% 50%"}${k === "col" ? ";--p:" + inColor(n, total(c)) : ""}">`; return `<span class="ph">${im("gry")}${im("col")}</span>` };
+function finish(b, gain, replay, perks) { const c = P.c, n = cs(c.id).done.length, m = replay ? n : n + 1, T = total(c), can = !(P.L.do && P.sel !== 0) && ((window.CAN || {})[c.id] || {})[P.L.t];
+  b.innerHTML = `<div class="finp" style="${cvar(c)}">${reveal(c, 0, n)}</div><div class="fint"><div class="gain"><i>${lu("check",22,3)}</i>+${gain} XP</div>${perks ? `<div class="perks">${perks}</div>` : ""}
+    ${can ? `<small>You can now</small><h2>${can.split(" ").map(w => `<span>${esc(w)}</span>`).join(" ")}</h2>` : `<h2>${P.L.t}</h2>`}<span class="pr">${m}/${T}<span class="bar"><i style="width:${n/T*100}%"></i></span></span>
+    ${P.L.safe ? `<p class="safe">${lu("triangle-alert",18,2.4)} ${P.L.safe}</p>` : ""}<div class="extras">${srcBox(P.L)}</div></div>`;
+  RW.move(b.querySelector(".gain i"), [{transform:"scale(0)"},{transform:"scale(1.2)"},{transform:"scale(1)"}], {duration:450});
+  b.querySelectorAll(".fint h2 span").forEach((x,i) => RW.move(x, [{opacity:0, transform:"translateY(14px)"},{opacity:1, transform:"none"}], {duration:400, delay:250 + i*70, easing:"ease-out"}));
+  setTimeout(() => { if (!b.isConnected) return; const col = b.querySelector(".finp .col"), bar = b.querySelector(".fint .pr i"); if (col) col.style.setProperty("--p", inColor(m, T)); if (bar) bar.style.width = m/T*100 + "%" }, 500) }
+// After the finish screen: the marker moves along the route, and now and then a card turns up. Only the first time through a lesson.
+const flat = c => c.modules.flatMap((m,u) => m.L.map((L,l) => ({u, l, L})));
+function routeStep() { const A = flat(P.c), i = A.findIndex(x => x.u === P.u && x.l === P.l), nx = nextLesson(P.c), y = A[i+1]; return y && nx && nx[0] === y.u && nx[1] === y.l ? {k:"rt", A, i} : null }
+function cardStep() { const got = G.cards = G.cards || [], left = RW.CARDS.filter(x => !got.includes(x.id)); if (!left.length || !navigator.onLine) return null;
+  G.cn = (G.cn || 0) + 1; if (got.length && G.cn < 7 && (G.cn < 3 || Math.random() > .25)) return null; // the first lesson brings one, then every 3 to 7
+  G.cn = 0; got.push(left[0].id); return {k:"cd", card:left[0]} }
+function drawRoute(b, s) { const from = Math.max(0, s.i - 1), R = s.A.slice(from, s.i + 3), a = s.i - from, H = 92, WX = [40,72,96,72,48,84], M = P.c.modules[P.u], dn = M.L.filter((x,l) => cs(P.c.id).done.includes(lid(P.u,l))).length;
+  const pt = k => [WX[R[k].l % WX.length], H * k + (k > a ? 56 : 42)], seg = k => { const [x,y] = pt(k), [X,Y] = pt(k+1), m = (y+Y)/2; return `M${x} ${y}C${x} ${m} ${X} ${m} ${X} ${Y}` };
+  b.innerHTML = `<div class="rtv" style="${cvar(P.c)}"><h2 class="unit"><span>${P.u+1}</span>${M.t}<em>${dn}/${M.L.length + (M.plan || []).length}</em></h2><div class="rtr" style="height:${H*R.length}px"><svg aria-hidden="true">${R.slice(1).map((x,k) => k === a ? `<path d="${seg(k)}"/><path class="on" id="rgo" d="${seg(k)}"/>` : `<path class="${k < a ? "on" : ""}" d="${seg(k)}"/>`).join("")}</svg>
+    ${R.map((x,k) => { const [X,Y] = pt(k); return `<i class="nd ${k <= a ? "dn" : ""}" style="left:${X}px;top:${Y}px">${lu(k <= a ? "check" : "lock", k <= a ? 20 : 15, k <= a ? 3 : 2.4)}</i><div class="rr ${k < a ? "dn" : k === a ? "nw" : ""}" style="top:${Y}px"><small>${num(x.u,x.l)}</small><b>${x.L.t}</b></div>` }).join("")}<i class="ring" style="left:${pt(a+1)[0]}px;top:${pt(a+1)[1]}px"></i><i class="mk">${lu("play",28,2.2)}</i></div></div>`;
+  const go = $("rgo"), len = go.getTotalLength(), mk = b.querySelector(".mk"), rows = b.querySelectorAll(".rr");
+  const at = k => { const p = go.getPointAtLength(len*k); mk.style.transform = `translate(${p.x}px,${p.y}px)`; go.style.strokeDasharray = `${len*k} ${len+9}`; go.style.opacity = k ? 1 : 0 }; at(0);
+  setTimeout(() => { if (!mk.isConnected) return; RW.tune(); rows[a].className = "rr dn"; const t0 = performance.now(), T = RW.calm ? 1 : 850;
+    const f = t => { if (!mk.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / T)); at(k < .5 ? 2*k*k : 1 - (2 - 2*k)**2 / 2); if (k < 1) { requestAnimationFrame(f); return }
+      RW.land(); rows[a+1].className = "rr nw"; RW.move(mk.firstChild, [{transform:"scale(.6)"},{transform:"scale(1.3)"},{transform:"scale(1)"}], {duration:450}); RW.move(b.querySelector(".ring"), [{opacity:1, transform:"scale(1)"},{opacity:0, transform:"scale(2.6)"}], {duration:900, easing:"ease-out"}) };
+    requestAnimationFrame(f) }, 450) }
+const cardPic = x => `<img src="${psrc(x.p)}" alt="">`;
+const cardSrc = x => `<a href="${x.s[1]}" target="_blank" rel="noopener">${esc(x.s[0])}</a>. Photo: ${credit([x.p[0], "", x.p[1], x.p[2]])}, cropped`;
+function drawCard(b, nb, x) { nb.textContent = "Finish"; nb.disabled = true;
+  b.innerHTML = `<div class="cdw"><button class="cdx" aria-label="Open the surprise card"><span class="cdb">${lu("sparkles",64,1.8)}Tap to open</span><span class="cdf">${cardPic(x)}<span><b>${esc(x.n)}</b>${esc(x.x)}</span></span></button></div><p class="cdc" hidden>${cardSrc(x)}</p>`;
+  const c = b.querySelector(".cdx"), w = b.querySelector(".cdw"); RW.arm(c); b.querySelector(".cdf img").onerror = e => e.target.remove();
+  RW.move(w, [{transform:"translateY(-120%) rotate(-14deg)"},{transform:"rotate(3deg)", offset:.75},{transform:"none"}], {duration:650, easing:"ease-out"});
+  c.onclick = () => { if (c.classList.contains("on")) return; c.classList.add("on"); c.setAttribute("aria-label", x.n + ". " + x.x); RW.open(); RW.vib(); nb.disabled = false; b.querySelector(".cdc").hidden = false; setTimeout(() => RW.disarm(b), 0) } }
 // ---------- visual screens (lesson.v) ----------
 // big: one idea in big type · guess: pick, then the answer shows · lev: leverage slider
 // sides: two cards to flip · steps: tap to reveal one beat at a time
@@ -294,7 +356,7 @@ function ideaOpen(s, b) { const S = s.st; P.si = 0; P.sq = null; P.bm = 0;
 function ideaNext() { const s = P.steps[P.i], S = s.st, x = S.x[P.si], nb = $("next");
   if (!x) { if (P.bm) P.steps.splice(P.steps.length-1, 0, {...s, again:1}); P.i++; draw(); return }
   const el = document.createElement("div"); nb.textContent = "Continue"; nb.disabled = false; P.sq = null;
-  if (x.q) { el.className = "sq"; el.innerHTML = `<small>${x.try ? "Your guess" : "Now you"}</small><p>${terms(x.q)}</p><div class="opts">${mix(x.o).map(i => `<button class="opt" data-s="${i}">${x.o[i]}</button>`).join("")}</div>`; P.sq = x; nb.disabled = true }
+  if (x.q) { el.className = "sq"; el.innerHTML = `<small>${x.try ? "Your guess" : "Now you"}</small><p>${terms(x.q)}</p><div class="opts">${mix(x.o).map(i => `<button class="opt" data-s="${i}">${x.o[i]}</button>`).join("")}</div>`; P.sq = x; nb.disabled = true; RW.arm(el.querySelector(`[data-s="${x.a}"]`)) }
   else if (x.pt) { el.className = "pt"; el.innerHTML = `${lu("lightbulb",26,2.2)}<div><b>${x.pt[0]}</b><span>${x.pt[1]}</span></div>` }
   else if (x.rc) { el.className = "rcl"; el.innerHTML = `<b>${x.rc[0]}</b><ol>${x.rc[1].map(y => `<li>${y}</li>`).join("")}</ol>` }
   else { el.className = "bt"; el.innerHTML = terms(x.b) }
@@ -302,7 +364,9 @@ function ideaNext() { const s = P.steps[P.i], S = s.st, x = S.x[P.si], nb = $("n
   $("slines").appendChild(el); P.si++; $("lbar").style.width = ((P.i + P.si / S.x.length) / (P.steps.length-1) * 100) + "%"; if (P.si > 2) showEnd(el) }
 function ideaTap(e) { const o = e.target.closest("[data-s]"), x = P.sq; if (!o || !x) return; P.sq = null; const box = o.closest(".sq"), k = +o.dataset.s, ok = k === x.a;
   box.querySelectorAll(".opt").forEach(y => { y.disabled = true; if (+y.dataset.s === x.a) y.classList.add("ok") });
+  setTimeout(() => RW.disarm(box), 0);
   if (!ok) o.classList.add(x.try ? "meh" : "no");
+  if (x.try) { if (ok) { RW.vib(); RW.bounce(o) } } else if (ok) good(o, !P.steps[P.i].again); else missed();
   if (!x.try) { if (!ok) { P.miss++; P.bm++ } if (!P.steps[P.i].again && !ok) noteAnswer(P.c, x, false) }
   box.insertAdjacentHTML("beforeend", `<p class="why">${terms([x.f && x.f[k], x.w].filter(Boolean).join(" "))}</p>`); $("next").disabled = false; showEnd(box) }
 // Sort: put each thing in one of two groups
@@ -366,7 +430,7 @@ $("lbody").addEventListener("click", e => {
   if (P && P.steps[P.i].q?.k === "sort") { sortTap(e); return }
   if (P && P.steps[P.i].q?.k === "say") { const l = e.target.closest(".mp"); if (l) l.setAttribute("aria-pressed", l.classList.toggle("on")); return }
   if (P && P.steps[P.i].k === "v") { const v = P.steps[P.i].v;
-    const g = e.target.closest("[data-g]"); if (g && !P.checked) { P.checked = true; const os = document.querySelectorAll("[data-g]"); os.forEach(x => x.disabled = true);
+    const g = e.target.closest("[data-g]"); if (g && !P.checked) { P.checked = true; const os = document.querySelectorAll("[data-g]"); os.forEach(x => x.disabled = true); setTimeout(() => RW.disarm($("lbody")), 0); if (+g.dataset.g === v.a) { RW.vib(); RW.bounce(g) }
       optAt(v.a, "g").classList.add("ok"); if (+g.dataset.g !== v.a) g.classList.add("no"); document.querySelector(".vans").hidden = false; $("next").disabled = false }
     const f = e.target.closest(".flip"); if (f) { f.classList.toggle("on"); f.dataset.seen = 1; if (document.querySelectorAll(".flip[data-seen]").length === 2) $("next").disabled = false }
     return }
@@ -374,11 +438,13 @@ $("lbody").addEventListener("click", e => {
   const o = e.target.closest(".opt"); if (!o || !P || P.checked) return;
   document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); o.classList.add("sel"); P.sel = +o.dataset.i; $("next").disabled = false;
   if (P.steps[P.i].q?.k === "photo") { $("next").hidden = false; $("next").click() } });
+$("lbody").addEventListener("click", armCheck);
 $("next").addEventListener("click", () => {
-  const s = P.steps[P.i], f = $("lfoot");
+  const s = P.steps[P.i], f = $("lfoot"); $("nbz").hidden = true;
+  if (s.k === "rt" || s.k === "cd") { if (P.i === P.steps.length-1) close(); else { P.i++; draw() } return }
   if (s.k === "v" && s.v.k === "steps" && P.rev < s.v.x.length) { document.querySelectorAll(".beat")[P.rev++].hidden = false; if (P.rev === s.v.x.length) $("next").textContent = "Continue"; return }
   if (s.k === "d" && !P.checked) { P.checked = true; const pass = P.sel === 0; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
-    document.querySelectorAll(".opt")[P.sel].classList.add(pass ? "ok" : "meh"); f.classList.add(pass ? "ok" : "meh");
+    document.querySelectorAll(".opt")[P.sel].classList.add(pass ? "ok" : "meh"); f.classList.add(pass ? "ok" : "meh"); if (pass) good(document.querySelectorAll(".opt")[0]);
     const once = P.L.do.once && pass, days = once ? 0 : schedule(P.c.id, lid(P.u,P.l), pass);
     $("fb").innerHTML = (pass ? "Logged." : "No problem.") + `<span>${days ? "It comes back in " + days + " days." : once ? "Done for good." : "That was the last repeat. It's yours."}</span>`;
     $("next").textContent = "Continue"; return }
@@ -386,7 +452,7 @@ $("next").addEventListener("click", () => {
     if (n.end) { P.i++; draw(); return }
     if (!P.checked) { const ch = n.c[P.sel]; P.checked = true; document.querySelectorAll(".opt").forEach(x => x.disabled = true);
       const cls = ch.ok > 0 ? "ok" : ch.ok < 0 ? "no" : "meh"; if (ch.ok < 0) P.miss++;
-      optAt(P.sel).classList.add(cls);
+      optAt(P.sel).classList.add(cls); if (ch.ok > 0) good(optAt(P.sel), 1); else if (ch.ok < 0) missed();
       f.classList.add(cls); $("fb").innerHTML = `${ch.ok>0?"Good call.":ch.ok<0?"That went badly.":"Okay, but not the best move."}<span>${ch.w}</span>`;
       $("next").textContent = "Continue"; P.steps.splice(P.i+1, 0, {k:"s", n:ch.to}); return }
     P.i++; draw(); return }
@@ -397,16 +463,18 @@ $("next").addEventListener("click", () => {
     if (s.q.k === "sort") right = sortCheck(s.q);
     else if (s.q.k === "order") { right = P.pick.every((x,i) => x === i); document.querySelectorAll(".chip").forEach((c,i) => c.classList.add(P.pick[i] === i ? "ok" : "no")) }
     else { right = P.sel === s.q.a; const os = document.querySelectorAll(".opt"); os.forEach(x => x.disabled = true); optAt(s.q.a).classList.add("ok"); if (!right) optAt(P.sel).classList.add("no"); if (s.ph) photoShow(s, right) }
-    f.classList.add(right ? "ok" : "no");
+    f.classList.add(right ? "ok" : "no"); setTimeout(() => RW.disarm($("lbody")), 0);
+    if (right) good(s.q.k === "sort" ? document.querySelector(".srt") : s.q.k === "order" ? $("ans") : optAt(s.q.a), !s.again); else missed();
     $("fb").innerHTML = (right ? "Nice." : s.q.k === "sort" ? "Not quite. The orange ones are fixed for you." : s.q.k === "order" ? "Right order: " + s.q.o.join(" → ") : s.ph ? "It’s " + s.q.L.ph[s.q.a].a + "." : "Answer: " + s.q.o[s.q.a]) + `<span>${!right && s.q.f && s.q.f[P.sel] ? s.q.f[P.sel] + " " : ""}${s.ph ? s.ph[1] : s.q.w}</span>`;
     if (!s.again) { if (P.review) { G.qd = {d: today(), n: reviewedToday() + 1}; P.n++ } if (P.photos) P.n++; if (!right || P.review) noteAnswer(P.c, s.q, right) }
     if (!right) { P.miss++; P.steps.splice(P.steps.length-1, 0, {...s, again: 1}) }
     $("next").textContent = "Continue"; return }
   if (s.k === "w" && P.review) { G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
   if (s.k === "w" && P.photos) { G.pd = today(); G.xp += P.gain; G.log[today()] = todayCount() + 1; ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({r: P.n}); save(); close(); return }
-  if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l);
+  if (s.k === "w") { const st = cs(P.c.id), id = lid(P.u,P.l), fresh = !st.done.includes(id); RW.wake();
     if (!st.done.includes(id)) st.done.push(id);
-    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id}); save(); close(); return }
+    G.xp += P.gain; G.log[today()] = todayCount() + 1; (st.hist = st.hist || []).push(today()); ((G.ld = G.ld || {})[today()] = G.ld[today()] || []).push({c: P.c.id, l: id});
+    const more = fresh ? [routeStep(), cardStep()].filter(Boolean) : []; save(); if (!more.length) { close(); return } P.steps.push(...more); P.i++; draw(); return }
   P.i++; draw();
 });
 $("close").addEventListener("click", close);
@@ -493,6 +561,7 @@ $("b-xp").addEventListener("click", () => sheet("xpv"));
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) tab(["path","vids","cnews"].includes(tabNow) ? "home" : lastTab) });
 $("set").addEventListener("click", e => {
   G.cad = G.cad || {};
+  if (e.target.closest("[data-snd]")) { G.snd = G.snd === 0 ? 1 : 0; save(); renderSet(); if (G.snd) RW.chime(1); return }
   const n = e.target.closest("[data-cn]"); if (n) { const k = {...cad(n.dataset.cn)}; k.n = Math.min(10, Math.max(1, k.n + +n.dataset.dn)); if (k.per === "off") k.per = "day"; G.cad[n.dataset.cn] = k; save(); render(); return }
   const p = e.target.closest("[data-cp]"); if (p) { G.cad[p.dataset.cp] = {...cad(p.dataset.cp), per: p.dataset.p}; save(); render() } });
 $("daily").addEventListener("click", e => {
