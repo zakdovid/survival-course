@@ -1,7 +1,7 @@
 // Course engine: works for any course file in courses/ (see courses/README.md).
 // Nothing in here is specific to one subject.
 {
-const APP_V = "learn-v67"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
+const APP_V = "learn-v68"; // keep in step with version.json and CACHE in sw.js (bump.sh does all three)
 const ALL = window.COURSES || [];
 ALL.forEach(c => { c.why = (window.GOALS || {})[c.id] }); // the goals to pick from, goals.js
 const $ = i => document.getElementById(i);

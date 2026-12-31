@@ -1,6 +1,15 @@
 // News tab and each course's News button: real articles, with the publisher's own headline, name, date and picture.
 // What gets in, and how to add one, is in courses/README.md under "News".
 window.FEED = [
+ {id:"ladybird-windows", c:"tech", day:"2026-12-31", d:"2026-12-30", by:"Ladybird", t:"Ladybird is now available for Windows", url:"https://ladybird.org/posts/windows-alpha/",
+  what:"Ladybird is a new web browser with its own engine, the part that turns code into the page you see. It already ran on Mac and Linux, and an early test version now runs on Windows PCs.",
+  why:"You can try it today, but only to explore. The makers say to expect bugs and make no promises about security yet, so keep your normal browser for logins, email and banking."},
+ {id:"nist-curves", c:"tech", day:"2026-12-31", d:"2026-12-30", by:"NIST", t:"Cryptographic Algorithm Transitions", url:"https://csrc.nist.gov/projects/crypto-transitions",
+  what:"NIST, the US agency that sets encryption standards, now advises moving off some of the most common ones, including P-256 and Ed25519. It plans to stop allowing them for most uses after December 31, 2027. The reasons it gives are progress toward quantum computers and new code-breaking research.",
+  why:"If you build or run software, start listing where it uses these two, such as SSH keys and website certificates, and plan to move to the newer ML-KEM and ML-DSA. If you only use apps, there's nothing to change yourself beyond installing updates."},
+ {id:"rest-between-sets", c:"gym", d:"2026-12-01", by:"Frontiers in Physiology", t:"Longer versus shorter interset rest for strength adaptation during resistance training: a systematic review and meta-analysis of randomized trials",
+  url:"https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2026.2032957/full",
+  about:"This review of 21 trials compared longer and shorter rests between sets, from 20 seconds to 5 minutes. It couldn't show that either one builds more strength. The authors suggest resting longer if your weight, reps or form drop from set to set, and shorter when you're low on time. Most of the trials were small, so this doesn't prove the two are equal."},
  {id:"gemini-exfil", c:"tech", day:"2026-12-30", d:"2026-12-29", by:"Google", t:"Unauthorized exfiltration from a testing environment",
   url:"https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
   what:"Google says an attacker got into a cloud testing area on December 24 and 25 and copied code from two of its AI models, Gemini 4 Hydrogen and Gemini 4 Carbon. The way in was a flaw involving an employee's login.",
