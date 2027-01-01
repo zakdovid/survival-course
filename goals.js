@@ -78,5 +78,9 @@ window.GOALS = {
 "geography":{q:"Why do you want to learn geography?",o:[
  {id:"map",icon:"map",t:"Know where places are",s:"Find countries and capitals on a map"},
  {id:"news",icon:"newspaper",t:"Follow world news",s:"Know the places behind the stories"},
- {id:"why",icon:"mountain",t:"Know why places differ",s:"How land, water and weather shape life"}]}
+ {id:"why",icon:"mountain",t:"Know why places differ",s:"How land, water and weather shape life"}]},
+"history":{q:"Why do you want to learn history?",o:[
+ {id:"today",icon:"newspaper",t:"Understand the world today",s:"See how past events led to now"},
+ {id:"order",icon:"list-ordered",t:"Know what happened when",s:"Put the big events in order"},
+ {id:"stories",icon:"book-open",t:"Know the great stories",s:"The people, the choices and what came of them"}]}
 };

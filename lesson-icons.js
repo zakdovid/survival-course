@@ -24,6 +24,9 @@ window.LICON={
 "geography":{
  units:{"Outline coming":"earth"},
  lessons:{}},
+"history":{
+ units:{"Outline coming":"scroll-text"},
+ lessons:{}},
 "finance":{
  units:{"The basics":"coins","Stocks":"chart-candlestick","Bonds and rates":"landmark","Real estate":"house","Mortgage-backed securities":"package","Commodities":"gem","The complex stuff":"puzzle"},
  lessons:{"Interest and compounding":"percent","Assets, debt and equity":"scale","Leverage":"move-diagonal","Risk and return":"dices","Liquidity":"droplets","What a share is":"chart-pie","Price vs market cap":"tag","Revenue, profit and margins":"receipt","Capex and free cash flow":"factory","P/E and valuation":"calculator","Dividends and buybacks":"hand-coins","Index funds and ETFs":"layers"}},
