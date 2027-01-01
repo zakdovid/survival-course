@@ -1,6 +1,16 @@
 // News tab and each course's News button: real articles, with the publisher's own headline, name, date and picture.
 // What gets in, and how to add one, is in courses/README.md under "News".
 window.FEED = [
+ {id:"claude-titles", c:"tech", day:"2027-01-01", d:"2027-01-01", by:"Anthropic", t:"Chat titles and location data erroneously shared with our fraud prevention provider",
+  url:"https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+  what:"Anthropic, the company behind Claude, says it sent the titles of people's chats, projects and artifacts to Sift, a company it uses to spot fake accounts. This ran from June 2024 to December 2026 on the website and the computer app, on every plan. In some cases Sift may also have collected phone location, if you had let the Claude app use it.",
+  why:"A title can repeat what you typed, so private topics may have been shared. Anthropic says full conversations were not, and that Sift is working to delete the data. Update the Claude phone app, refresh any open Claude tabs and restart the computer app. These are the company's own statements and it is still investigating. This summary was written by Claude, which Anthropic makes."},
+ {id:"chatgpt-code", c:"tech", day:"2027-01-01", d:"2027-01-01", by:"OfficeChai", t:"OpenAI Admits ChatGPT Desktop Sent Users' Code Changes To Its Servers Even With Analytics Turned Off",
+  url:"https://officechai.com/ai/openai-admits-chatgpt-desktop-sent-users-code-changes-to-its-servers-even-with-analytics-turned-off",
+  what:"Since June, the coding helper in ChatGPT's computer app sent people's code changes to OpenAI, even for those who had turned that kind of sharing off. A company called Mooth found it. OpenAI called it a mistake, turned the feature off and says it is deleting the data.",
+  why:"If you used it on a project that had passwords or keys in its files, replace those keys, because OpenAI says it can't tell people which files were sent. Work accounts with zero data retention and the separate Codex command-line tool weren't affected. This summary was written by Claude, which is made by an OpenAI competitor."},
+ {id:"grok-5", c:"ai-prompting", d:"2026-12-31", by:"SpaceX Super Intelligence", t:"Introducing Grok 5", url:"https://spacexsi.com/news/grok-5", img:"https://spacexsi.com/images/news-covers/cards/grok-5.png",
+  about:"Grok 5 is a new main model for coding and office-type work, made by the company behind Grok. It is a test version for now, and you can ask for access at grok.com. Most of the results are the company's own and haven't been checked by others, and its own table shows it behind some rivals on certain tests. This summary was written by Claude, which is made by a competitor."},
  {id:"ladybird-windows", c:"tech", day:"2026-12-31", d:"2026-12-30", by:"Ladybird", t:"Ladybird is now available for Windows", url:"https://ladybird.org/posts/windows-alpha/",
   what:"Ladybird is a new web browser with its own engine, the part that turns code into the page you see. It already ran on Mac and Linux, and an early test version now runs on Windows PCs.",
   why:"You can try it today, but only to explore. The makers say to expect bugs and make no promises about security yet, so keep your normal browser for logins, email and banking."},
