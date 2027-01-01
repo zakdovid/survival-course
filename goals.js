@@ -62,5 +62,25 @@ window.GOALS = {
 "nutrition":{q:"Why do you want to learn nutrition?",o:[
  {id:"food",icon:"apple",t:"Know if a food is good for me",s:"Read a label and a plate"},
  {id:"balance",icon:"scale",t:"Eat a balanced day",s:"Spot too much or too little"},
- {id:"train",icon:"dumbbell",t:"Eat for training",s:"What helps you build muscle and recover"}]}
+ {id:"train",icon:"dumbbell",t:"Eat for training",s:"What helps you build muscle and recover"}]},
+"football":{q:"Why do you want to learn football?",o:[
+ {id:"watch",icon:"eye",t:"Follow a game on TV",s:"Know what’s happening on every play"},
+ {id:"talk",icon:"message-circle",t:"Talk about it with friends",s:"Know the teams, the positions and the terms"},
+ {id:"play",icon:"trophy",t:"Play a pickup game",s:"Throw, catch and know where to be"}]},
+"cooking":{q:"Why do you want to learn cooking?",o:[
+ {id:"meals",icon:"utensils",t:"Make good meals at home",s:"A few dishes you can cook any night"},
+ {id:"free",icon:"lightbulb",t:"Cook without a recipe",s:"Know why food turns out the way it does"},
+ {id:"save",icon:"wallet",t:"Spend less on takeout",s:"Shop well and use what you have"}]},
+"stock-market":{q:"Why do you want to learn the stock market?",o:[
+ {id:"start",icon:"wallet",t:"Start investing",s:"Open an account and know what to buy first"},
+ {id:"pick",icon:"search",t:"Judge a stock",s:"Decide if the price makes sense"},
+ {id:"news",icon:"newspaper",t:"Follow market news",s:"Know why prices moved today"}]},
+"geography":{q:"Why do you want to learn geography?",o:[
+ {id:"map",icon:"map",t:"Know where places are",s:"Find countries and capitals on a map"},
+ {id:"news",icon:"newspaper",t:"Follow world news",s:"Know the places behind the stories"},
+ {id:"why",icon:"mountain",t:"Know why places differ",s:"How land, water and weather shape life"}]},
+"history":{q:"Why do you want to learn history?",o:[
+ {id:"today",icon:"newspaper",t:"Understand the world today",s:"See how past events led to now"},
+ {id:"order",icon:"list-ordered",t:"Know what happened when",s:"Put the big events in order"},
+ {id:"stories",icon:"book-open",t:"Know the great stories",s:"The people, the choices and what came of them"}]}
 };
