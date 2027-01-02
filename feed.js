@@ -1,6 +1,13 @@
 // News tab and each course's News button: real articles, with the publisher's own headline, name, date and picture.
 // What gets in, and how to add one, is in courses/README.md under "News".
 window.FEED = [
+ {id:"signals-key", c:"tech", day:"2027-01-02", d:"2027-01-01", by:"37signals", t:"How we exposed customer account details on December 30", url:"https://37signals.com/notice/2026-12-30/post-mortem",
+  what:"37signals, the company behind Basecamp, says an outsider got into its billing system and could see details on 75,868 accounts. That covers names, emails and plans, and for some also billing addresses and the last four digits of a card. The way in was a secret key that had been sitting in its public code for over a year.",
+  why:"If you've had an account with them, be careful with any invoice or payment email that uses your details. The company says passwords, full card numbers and what people stored in its products weren't exposed. If you build software, check that no working key was ever saved in code you made public."},
+ {id:"toy-phone", c:"tech", day:"2027-01-02", d:"2026-12-31", by:"Aaddrick Williams", t:"A Toy Phone That Knows How to Phone Home", url:"https://aaddrick.com/blog/a-toy-phone-that-knows-how-to-phone-home",
+  img:"https://aaddrick.com/og/post/a-toy-phone-that-knows-how-to-phone-home.png",
+  what:"The author took apart the software of a kids' toy phone sold on Amazon under the name KOKODI. Inside was a hidden program built to contact a server, report the SIM card's ID number and send texts when told to. The same program turned up in software files for five other low-cost phones.",
+  why:"Before giving a child a cheap toy phone or watch, leave the SIM card out, and don't use phones like these for login codes. This toy seems to have no way to connect, and nobody has shown the program being used on a real phone. It's one person's research, tested on a simulated phone, and who wrote the program isn't known."},
  {id:"claude-titles", c:"tech", day:"2027-01-01", d:"2027-01-01", by:"Anthropic", t:"Chat titles and location data erroneously shared with our fraud prevention provider",
   url:"https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
   what:"Anthropic, the company behind Claude, says it sent the titles of people's chats, projects and artifacts to Sift, a company it uses to spot fake accounts. This ran from June 2024 to December 2026 on the website and the computer app, on every plan. In some cases Sift may also have collected phone location, if you had let the Claude app use it.",
